@@ -67,8 +67,8 @@ input,textarea{font-family:inherit}
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
             <div id="plAvatar" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#f97316,#d97706);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff">?</div>
             <div style="flex:1;min-width:0">
-                <div id="plName" style="font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Гость</div>
-                <div id="plId" style="font-size:11px;color:#6b7280">Ник/ID: не указан</div>
+                <div id="plName" style="font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@username</div>
+                <div id="plId" style="font-size:11px;color:#6b7280">Игровой ID: не указан</div>
             </div>
             <button class="nav-btn" style="padding:4px" onclick="showSection('profile')"><i class="fas fa-pen" style="font-size:14px"></i></button>
         </div>
@@ -266,14 +266,15 @@ input,textarea{font-family:inherit}
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
                 <div style="width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#f97316,#d97706);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800">P</div>
                 <div>
-                    <div style="display:flex;align-items:center;gap:6px"><span style="background:#ea580c;color:#fff;font-size:9px;padding:2px 6px;border-radius:4px;font-weight:700">PRO</span><span id="profileName" style="font-weight:700">Игрок</span></div>
-                    <div style="font-size:11px;color:#6b7280">ID: <span id="profileIdLabel" style="color:#d1d5db">не указан</span></div>
+                    <div style="display:flex;align-items:center;gap:6px"><span style="background:#ea580c;color:#fff;font-size:9px;padding:2px 6px;border-radius:4px;font-weight:700">PRO</span><span id="profileName" style="font-weight:700">@username</span></div>
+                    <div style="font-size:11px;color:#6b7280">Игровой ID: <span id="profileIdLabel" style="color:#d1d5db">не указан</span></div>
                 </div>
             </div>
             <div style="margin-bottom:14px">
-                <label style="font-size:10px;color:#6b7280;text-transform:uppercase;font-weight:700;display:block;margin-bottom:6px">Никнейм или ID в Placeholder Shooter</label>
-                <input type="text" id="nickInput" placeholder="Например: Shadow или 784512" style="width:100%;background:rgba(0,0,0,.4);border:1px solid #374151;border-radius:12px;padding:11px 12px;font-size:14px;color:#fff;outline:none">
-                <button class="btn-orange" style="width:100%;margin-top:8px;padding:10px;font-size:13px" onclick="saveNickname()">Сохранить ID</button>
+                <label style="font-size:10px;color:#6b7280;text-transform:uppercase;font-weight:700;display:block;margin-bottom:6px">Игровой ID в Placeholder Shooter</label>
+                <input type="text" id="gameNickInput" placeholder="Твой ник в игре (для поиска в лобби)" style="width:100%;background:rgba(0,0,0,.4);border:1px solid #374151;border-radius:12px;padding:11px 12px;font-size:14px;color:#fff;outline:none">
+                <button class="btn-orange" style="width:100%;margin-top:8px;padding:10px;font-size:13px" onclick="saveGameNick()">Сохранить игровой ID</button>
+                <div style="font-size:10px;color:#6b7280;margin-top:6px">Telegram @username: <span id="tgUsernameLabel" style="color:#fb923c;font-weight:700">@—</span> (изменить нельзя)</div>
             </div>
             <div style="font-size:10px;color:#6b7280;text-transform:uppercase;font-weight:700;margin-bottom:8px">Статистика игрока</div>
             <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin-bottom:14px">
@@ -314,7 +315,7 @@ input,textarea{font-family:inherit}
     <div style="display:flex;justify-content:space-around">
         <button class="nav-btn" data-nav="ladder" onclick="showSection('ladder')"><i class="fas fa-chart-simple"></i>Ладдер</button>
         <button class="nav-btn" data-nav="friends" onclick="showSection('friends')"><i class="fas fa-user-group"></i>Друзья</button>
-        <button class="nav-btn active" data-nav="play" onclick="showSection('play')"><i class="fas fa-swords" style="position:relative"><span style="position:absolute;inset:-8px;background:#f97316;border-radius:50%;opacity:.15"></span><i class="fas fa-khanda" style="position:relative;color:#f97316"></i></i>Играть</button>
+        <button class="nav-btn active" data-nav="play" onclick="showSection('play')"><i class="fas fa-khanda" style="color:#f97316"></i>Играть</button>
         <button class="nav-btn" data-nav="shop" onclick="showSection('shop')"><i class="fas fa-bag-shopping"></i>Магазин</button>
         <button class="nav-btn" data-nav="profile" onclick="showSection('profile')"><i class="fas fa-user"></i>Профиль</button>
     </div>
@@ -341,7 +342,7 @@ input,textarea{font-family:inherit}
 <div id="reportModal" class="modal">
     <div class="card" style="width:100%;max-width:320px">
         <h3 style="font-weight:800;margin-bottom:12px"><i class="fas fa-flag" style="color:#f87171"></i> Пожаловаться</h3>
-        <input type="text" id="reportTarget" placeholder="Никнейм нарушителя" style="width:100%;background:rgba(0,0,0,.4);border:1px solid #374151;border-radius:10px;padding:10px;font-size:13px;color:#fff;margin-bottom:8px;outline:none">
+        <input type="text" id="reportTarget" placeholder="@username нарушителя" style="width:100%;background:rgba(0,0,0,.4);border:1px solid #374151;border-radius:10px;padding:10px;font-size:13px;color:#fff;margin-bottom:8px;outline:none">
         <textarea id="reportReason" placeholder="Причина (чит, токсичность, кик...)" rows="3" style="width:100%;background:rgba(0,0,0,.4);border:1px solid #374151;border-radius:10px;padding:10px;font-size:13px;color:#fff;outline:none;resize:none"></textarea>
         <div style="display:flex;gap:10px;margin-top:12px">
             <button class="btn-orange" style="flex:1;padding:11px" onclick="submitReport()">Отправить</button>
@@ -369,10 +370,6 @@ input,textarea{font-family:inherit}
 <script>
 /* ============================================================
    ВСТАВЬ СЮДА КЛЮЧИ НОВОЙ БАЗЫ SUPABASE
-   Пока они пустые — приложение работает в ДЕМО-РЕЖИМЕ
-   на локальном хранилище (localStorage) и НИКОГДА не зависает.
-   Как только создашь проект в Supabase и вставишь ключи —
-   вся синхронизация подхватится автоматически.
    ============================================================ */
 const SUPABASE_URL = 'https://vvcuavhctpuptglhhgiw.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_vPRamWAipTJ1QB8vzsTB_w_CK1v07fv';
@@ -421,16 +418,24 @@ const CASE_ITEMS = [
     {name:'Наклейка «Duel»',    rarity:'common', value:15}
 ];
 
+/* ---------- ИЗВЛЕКАЕМ ДАННЫЕ TELEGRAM ---------- */
+const tgUser = (tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+const TG_ID = tgUser.id || ('guest_' + Math.random().toString(36).slice(2,8));
+// Telegram username — главный идентификатор игрока. Если не задан — используем first_name.
+const TG_USERNAME = tgUser.username ? '@' + tgUser.username : (tgUser.first_name ? tgUser.first_name : 'Гость');
+const TG_FIRST_NAME = tgUser.first_name || 'Гость';
+
 let profile = loadProfile();
 let lobby = { active:false, banned:[], map:null, serverData:'', chat:[], timer:null, seconds:2100 };
 let searching = false, searchTimer = null, searchSec = 0;
 
 function defaultProfile() {
-    const u = (tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
     return {
-        tgId: u.id || 'guest_' + Math.random().toString(36).slice(2,8),
-        name: u.first_name || 'Гость',
-        nick: '', elo: 1000, balance: 0, platform: 'pc', league: '1v1',
+        tgId: TG_ID,
+        username: TG_USERNAME,        // Telegram @username — НЕ РЕДАКТИРУЕТСЯ
+        firstName: TG_FIRST_NAME,
+        gameNick: '',                 // опциональный игровой ID в Placeholder Shooter
+        elo: 1000, balance: 0, platform: 'pc', league: '1v1',
         matches:0, wins:0, kills:0, deaths:0, streak:0,
         caseProgress:0, cases:0, premium:false, isAdmin:false, banned:false,
         inventory:[], friends:[], reports:[], withdrawals:[], history:[], invited:0,
@@ -439,41 +444,101 @@ function defaultProfile() {
 }
 function loadProfile() {
     try {
-        const raw = localStorage.getItem('ph_profile_v1');
-        if (raw) return Object.assign(defaultProfile(), JSON.parse(raw));
+        const raw = localStorage.getItem('ph_profile_v2');
+        if (raw) {
+            const p = Object.assign(defaultProfile(), JSON.parse(raw));
+            // Синхронизируем username из Telegram (если пользователь сменил его в TG)
+            p.username = TG_USERNAME;
+            p.firstName = TG_FIRST_NAME;
+            return p;
+        }
     } catch (e) {}
     return defaultProfile();
 }
 function save() {
-    localStorage.setItem('ph_profile_v1', JSON.stringify(profile));
+    localStorage.setItem('ph_profile_v2', JSON.stringify(profile));
     syncUser();
 }
 
-/* ---------- SUPABASE-ТОЧКИ (безопасные, не ломают демо) ---------- */
+/* ---------- SUPABASE-ТОЧКИ ---------- */
 async function syncUser() {
     if (!sb) return;
-    try { await sb.from('users').upsert({ id: profile.tgId, name: profile.name, nick: profile.nick, elo: profile.elo, balance: profile.balance, platform: profile.platform, kills: profile.kills, deaths: profile.deaths, wins: profile.wins, matches: profile.matches, premium: profile.premium, banned: profile.banned }, { onConflict: 'id' }); } catch (e) {}
+    try {
+        await sb.from('users').upsert({
+            id: String(profile.tgId),
+            username: profile.username,
+            first_name: profile.firstName,
+            game_nick: profile.gameNick || null,
+            elo: profile.elo,
+            balance: profile.balance,
+            platform: profile.platform,
+            kills: profile.kills,
+            deaths: profile.deaths,
+            wins: profile.wins,
+            matches: profile.matches,
+            premium: profile.premium,
+            banned: profile.banned,
+            updated_at: new Date().toISOString()
+        }, { onConflict: 'id' });
+    } catch (e) { console.warn('syncUser error:', e); }
 }
 async function dbMatch(result) {
     if (!sb) return;
-    try { await sb.from('matches').insert({ user_id: profile.tgId, league: lobby.league || profile.league, map: lobby.map, result: result, elo_change: result === 'win' ? '+25' : '-15', platform: profile.platform }); } catch (e) {}
+    try {
+        await sb.from('matches').insert({
+            user_id: String(profile.tgId),
+            username: profile.username,
+            league: lobby.league || profile.league,
+            map: lobby.map,
+            result: result,
+            elo_change: result === 'win' ? 25 : -15,
+            platform: profile.platform
+        });
+    } catch (e) {}
 }
 async function dbChat(text) {
     if (!sb) return;
-    try { await sb.from('lobby_messages').insert({ user_id: profile.tgId, nickname: profile.nick || profile.name, message: text }); } catch (e) {}
+    try {
+        await sb.from('lobby_messages').insert({
+            user_id: String(profile.tgId),
+            username: profile.username,
+            message: text
+        });
+    } catch (e) {}
 }
 async function dbReport(target, reason) {
     if (!sb) return;
-    try { await sb.from('reports').insert({ user_id: profile.tgId, target: target, reason: reason, status: 'open' }); } catch (e) {}
+    try {
+        await sb.from('reports').insert({
+            user_id: String(profile.tgId),
+            reporter_username: profile.username,
+            target: target,
+            reason: reason,
+            status: 'open'
+        });
+    } catch (e) {}
 }
 async function dbWithdraw(amount, wallet) {
     if (!sb) return;
-    try { await sb.from('withdrawals').insert({ user_id: profile.tgId, amount: amount, wallet: wallet, status: 'pending' }); } catch (e) {}
+    try {
+        await sb.from('withdrawals').insert({
+            user_id: String(profile.tgId),
+            username: profile.username,
+            amount: amount,
+            wallet: wallet,
+            status: 'pending'
+        });
+    } catch (e) {}
 }
 async function dbLadder() {
     if (!sb) return null;
     try {
-        const { data, error } = await sb.from('users').select('name,nick,elo').order('elo',{ascending:false}).limit(20);
+        const { data, error } = await sb
+            .from('users')
+            .select('username, first_name, game_nick, elo, platform')
+            .eq('banned', false)
+            .order('elo', { ascending: false })
+            .limit(50);
         return error ? null : data;
     } catch (e) { return null; }
 }
@@ -497,9 +562,9 @@ function showSection(name) {
 /* ---------- РЕНДЕР ШАПКИ/КАРТОЧКИ ---------- */
 function renderHeader() {
     document.getElementById('balancePHC').textContent = profile.balance.toFixed(2) + ' PHC';
-    document.getElementById('plName').textContent = profile.nick || profile.name;
-    document.getElementById('plAvatar').textContent = (profile.nick || profile.name).charAt(0).toUpperCase();
-    document.getElementById('plId').textContent = 'Ник/ID: ' + (profile.nick || 'не указан');
+    document.getElementById('plName').textContent = profile.username;
+    document.getElementById('plAvatar').textContent = (profile.username.replace('@','') || '?').charAt(0).toUpperCase();
+    document.getElementById('plId').textContent = 'Игровой ID: ' + (profile.gameNick || 'не указан');
     document.getElementById('plElo').textContent = profile.elo;
     const intoLevel = profile.elo % 100;
     document.getElementById('plBar').style.width = intoLevel + '%';
@@ -608,7 +673,7 @@ function copyServerData() {
 }
 function addChatMsg(author, text, color) {
     const c = document.getElementById('lobbyChat');
-    if (c.querySelector('span')) c.innerHTML = '';
+    if (c.querySelector('span') && c.querySelector('span').style.fontStyle === 'italic') c.innerHTML = '';
     const d = document.createElement('div');
     d.innerHTML = '<span style="color:' + (color || '#fb923c') + ';font-weight:600">' + esc(author) + ':</span> <span style="color:#d1d5db">' + esc(text) + '</span>';
     c.appendChild(d); c.scrollTop = c.scrollHeight;
@@ -617,9 +682,9 @@ function sendChat() {
     const i = document.getElementById('chatInput');
     const t = i.value.trim(); if (!t) return;
     i.value = '';
-    addChatMsg(profile.nick || profile.name, t);
+    addChatMsg(profile.username, t);
     dbChat(t);
-    setTimeout(() => addChatMsg('Соперник', 'gg wp, заходи на сервер 👍', '#60a5fa'), 1500);
+    setTimeout(() => addChatMsg('@Opponent', 'gg wp, заходи на сервер 👍', '#60a5fa'), 1500);
 }
 function reportResult(res) {
     if (!lobby.active) return;
@@ -669,7 +734,7 @@ function renderParty() {
     const av = document.getElementById('partyAvatars'); av.innerHTML = '';
     const count = profile.partyCode ? 1 : 0;
     if (profile.partyCode) {
-        av.innerHTML = '<div style="width:32px;height:32px;border-radius:50%;background:#ea580c;border:2px solid #12141b;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">Я</div>';
+        av.innerHTML = '<div style="width:32px;height:32px;border-radius:50%;background:#ea580c;border:2px solid #12141b;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700" title="' + esc(profile.username) + '">Я</div>';
         for (let i = 1; i < 5; i++) av.innerHTML += '<div style="width:32px;height:32px;border-radius:50%;background:#1f2430;border:2px solid #12141b;display:flex;align-items:center;justify-content:center;font-size:11px;color:#4b5563">+</div>';
     } else {
         av.innerHTML = '<div style="width:32px;height:32px;border-radius:50%;background:#1f2430;border:2px solid #12141b;display:flex;align-items:center;justify-content:center;font-size:11px;color:#4b5563">+</div>';
@@ -677,26 +742,43 @@ function renderParty() {
     document.getElementById('partyMembers').textContent = count + ' / 5 🔑';
 }
 
-/* ---------- ЛАДДЕР ---------- */
+/* ---------- ЛАДДЕР (только реальные игроки) ---------- */
 async function renderLadder() {
     const list = document.getElementById('ladderList');
+    list.innerHTML = '<div style="text-align:center;color:#6b7280;padding:12px"><i class="fas fa-circle-notch fa-spin"></i> Загрузка...</div>';
+
     let rows = await dbLadder();
+
     if (!rows || !rows.length) {
-        rows = [
-            {name:'Vortex', nick:'Vortex', elo:2841}, {name:'NightHawk', nick:'NightHawk', elo:2690},
-            {name:'S1mpleJr', nick:'S1mpleJr', elo:2455}, {name:'Ghost', nick:'Ghost', elo:2210},
-            {name:'Raven', nick:'Raven', elo:2087}, {name:'T1tan', nick:'T1tan', elo:1954}
-        ];
+        // Если Supabase не подключён или таблица пуста — показываем только себя
+        rows = [];
     }
-    const mine = { name: profile.name, nick: profile.nick, elo: profile.elo, me: true };
-    const all = rows.concat([mine]).sort((a, b) => b.elo - a.elo);
-    const myRank = all.findIndex(r => r.me) + 1;
-    document.getElementById('plRank').textContent = '#' + myRank;
+
+    // Добавляем текущего игрока (если его ещё нет в выборке)
+    const meInList = rows.some(r => String(r.id || r.username) === String(profile.tgId) || r.username === profile.username);
+    const me = { username: profile.username, first_name: profile.firstName, game_nick: profile.gameNick, elo: profile.elo, me: true };
+    if (!meInList) rows.push(me);
+
+    // Сортируем по ELO
+    rows.sort((a, b) => (b.elo || 0) - (a.elo || 0));
+
+    const myRank = rows.findIndex(r => r.me) + 1;
+    document.getElementById('plRank').textContent = '#' + (myRank > 0 ? myRank : rows.length + 1);
+
     list.innerHTML = '';
-    all.slice(0, 15).forEach((r, i) => {
+    if (!rows.length) {
+        list.innerHTML = '<div style="text-align:center;color:#6b7280;padding:16px"><i class="fas fa-users" style="font-size:24px;opacity:.4;display:block;margin-bottom:8px"></i>Пока нет реальных игроков.<br><span style="font-size:11px">Подключите Supabase и выполните SQL-скрипт создания таблиц.</span></div>';
+        return;
+    }
+
+    rows.slice(0, 30).forEach((r, i) => {
+        const rank = i + 1;
+        const isMe = r.me;
+        const displayName = r.username || ('@' + (r.first_name || 'Игрок'));
+        const gameNick = r.game_nick ? ' <span style="font-size:10px;color:#6b7280">(' + esc(r.game_nick) + ')</span>' : '';
         const d = document.createElement('div');
-        d.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;' + (r.me ? 'background:rgba(249,115,22,.12);border:1px solid rgba(249,115,22,.4)' : 'background:rgba(0,0,0,.2)');
-        d.innerHTML = '<span style="width:24px;color:#6b7280;font-weight:700">' + (i + 1) + '</span><span style="flex:1;font-weight:600">' + esc(r.nick || r.name) + (r.me ? ' <span style="color:#fb923c;font-size:10px">(вы)</span>' : '') + '</span><span style="font-weight:700;color:#f97316">' + r.elo + '</span>';
+        d.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;' + (isMe ? 'background:rgba(249,115,22,.12);border:1px solid rgba(249,115,22,.4)' : 'background:rgba(0,0,0,.2)');
+        d.innerHTML = '<span style="width:24px;color:#6b7280;font-weight:700">' + rank + '</span><span style="flex:1;font-weight:600;font-size:13px">' + esc(displayName) + gameNick + (isMe ? ' <span style="color:#fb923c;font-size:10px">(вы)</span>' : '') + '</span><span style="font-weight:700;color:#f97316">' + (r.elo || 0) + '</span>';
         list.appendChild(d);
     });
 }
@@ -712,10 +794,9 @@ function renderFriends() {
 }
 function copyRef() { copyText('https://t.me/ph_faceit_bot?start=ref_' + profile.tgId, 'Реферальная ссылка скопирована'); }
 function addFriend() {
-    const n = prompt('Никнейм игрока:');
+    const n = prompt('@username игрока:');
     if (n && !profile.friends.includes(n)) { profile.friends.push(n); save(); toast(n + ' добавлен в друзья'); }
 }
-/* Реферальный бонус при входе по ссылке ref_ */
 (function checkRef() {
     const start = (tg.initDataUnsafe && tg.initDataUnsafe.start) || '';
     if (start.startsWith('ref_') && !profile.refBonusGiven) {
@@ -821,13 +902,12 @@ function spinCase() {
     if (profile.cases <= 0) return toast('Нет кейсов', true);
     profile.cases--; save(); renderCaseCard();
     const reel = document.getElementById('caseReel');
-    const winIdx = Math.floor(Math.random() * CASE_ITEMS.length);
-    const win = CASE_ITEMS[winIdx];
     requestAnimationFrame(() => {
         reel.style.transition = 'transform 2.2s cubic-bezier(.15,.85,.25,1)';
         reel.style.transform = 'translateY(-' + (18 * 52 + 26) + 'px)';
     });
     setTimeout(() => {
+        const win = CASE_ITEMS[Math.floor(Math.random() * CASE_ITEMS.length)];
         document.getElementById('caseResult').innerHTML = '🎉 ' + win.name + ' <span style="color:' + rarityColor(win.rarity) + ';font-size:11px">[' + win.rarity.toUpperCase() + ']</span>';
         profile.inventory.push({ id: 'case_' + Date.now(), name: win.name, price: win.value, value: Math.floor(win.value / 2), type: 'case' });
         save();
@@ -861,9 +941,10 @@ function openWithdraws() {
 
 /* ---------- ПРОФИЛЬ / АДМИН ---------- */
 function renderProfile() {
-    document.getElementById('profileName').textContent = profile.nick || profile.name;
-    document.getElementById('profileIdLabel').textContent = profile.nick || 'не указан';
-    document.getElementById('nickInput').value = profile.nick;
+    document.getElementById('profileName').textContent = profile.username;
+    document.getElementById('profileIdLabel').textContent = profile.gameNick || 'не указан';
+    document.getElementById('gameNickInput').value = profile.gameNick;
+    document.getElementById('tgUsernameLabel').textContent = profile.username;
     document.getElementById('statMatches').textContent = profile.matches;
     document.getElementById('statWr').textContent = profile.matches ? Math.round(profile.wins / profile.matches * 100) + '%' : '0%';
     document.getElementById('statKd').textContent = profile.deaths ? (profile.kills / profile.deaths).toFixed(2) : '0.00';
@@ -874,11 +955,10 @@ function renderProfile() {
     if (!profile.history.length) { h.innerHTML = '<div style="text-align:center;color:#4b5563;padding:12px"><i class="fas fa-folder-open" style="font-size:22px;opacity:.4;display:block;margin-bottom:6px"></i>Пока нет сыгранных матчей</div>'; return; }
     h.innerHTML = profile.history.map(m => '<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.2);border-left:3px solid ' + (m.result === 'win' ? '#22c55e' : '#ef4444') + ';border-radius:10px;padding:10px"><div><div style="font-weight:700;font-size:12px">' + m.league + ' · ' + m.map + '</div><div style="font-size:10px;color:#6b7280">' + m.date + ' · K/D ' + m.kills + '/' + m.deaths + '</div></div><span style="font-weight:700;color:' + (m.result === 'win' ? '#4ade80' : '#f87171') + '">' + (m.result === 'win' ? 'ПОБЕДА ' : 'ПОРАЖЕНИЕ ') + m.elo + '</span></div>').join('');
 }
-function saveNickname() {
-    const v = document.getElementById('nickInput').value.trim();
-    if (!v) return toast('Введите никнейм или ID', true);
-    profile.nick = v; save(); renderHeader(); renderProfile();
-    toast('Привязано: ' + v);
+function saveGameNick() {
+    const v = document.getElementById('gameNickInput').value.trim();
+    profile.gameNick = v; save(); renderHeader(); renderProfile();
+    toast(v ? 'Игровой ID сохранён: ' + v : 'Игровой ID удалён');
 }
 function adminSave() {
     const e = parseInt(document.getElementById('admElo').value); if (!isNaN(e)) profile.elo = e;
