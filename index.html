@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Placeholder FACEIT</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-main: #0e1015;
+            --bg-card: #181b24;
+            --bg-hover: #222634;
+            --accent: #ff5500;
+            --accent-hover: #e04b00;
+            --text-main: #ffffff;
+            --text-muted: #8b92a5;
+            --success: #00d26a;
+            --danger: #ff3b30;
+            --border: #2a2f3d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding-bottom: 75px;
+            overflow-x: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+        }
+
+        .brand span {
+            color: var(--accent);
+        }
+
+        .elo-badge {
+            background: rgba(255, 85, 0, 0.15);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .container {
+            padding: 16px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .platform-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .platform-btn {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .platform-btn.active {
+            border-color: var(--accent);
+            color: var(--text-main);
+            background: rgba(255, 85, 0, 0.1);
+        }
+
+        .play-btn {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .play-btn:active {
+            transform: scale(0.98);
+        }
+
+        .play-btn.searching {
+            background: var(--danger);
+        }
+
+        .queue-status {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .teams-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .team-box {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .team-header {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .player-row {
+            font-size: 13px;
+            padding: 4px 0;
+            display: flex;
+            justify-content: space-between;
+            color: #d1d5db;
+        }
+
+        .maps-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .map-item {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .map-item.banned {
+            opacity: 0.35;
+            text-decoration: line-through;
+            border-color: var(--danger);
+            pointer-events: none;
+        }
+
+        .map-item.picked {
+            border-color: var(--success);
+            background: rgba(0, 210, 106, 0.15);
+            color: var(--success);
+            pointer-events: none;
+        }
+
+        .server-connect-box {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .server-input {
+            flex: 1;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .copy-btn {
+            background: var(--bg-hover);
+            border: 1px solid var(--border);
+            color: white;
+            padding: 0 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .leaderboard-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .leaderboard-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            text-align: center;
+        }
+
+        .stat-box {
+            background: var(--bg-main);
+            padding: 12px 8px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-val {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .stat-lbl {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 20;
+        }
+
+        .nav-item {
+            color: var(--text-muted);
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="brand">PLACEHOLDER <span>HUB</span></div>
+        <div class="elo-badge" id="user-elo-badge">1000 ELO</div>
+    </div>
+
+    <div class="container">
+        <div id="tab-play" class="tab-content active">
+            <div id="matchmaking-view">
+                <div class="card">
+                    <div class="card-title">1. Выбери дивизион</div>
+                    <div class="platform-selector">
+                        <div class="platform-btn active" onclick="selectPlatform('PC', this)">💻 ПК (Клавиатура)</div>
+                        <div class="platform-btn" onclick="selectPlatform('MOBILE', this)">📱 Телефон (Сенсор)</div>
+                    </div>
+
+                    <div class="card-title">2. Режим: Обезвреживание бомбы (5x5)</div>
+                    <button id="search-btn" class="play-btn" onclick="toggleSearch()">Найти матч</button>
+                    <div id="queue-status" class="queue-status">В очереди сейчас: 0 / 10 игроков</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Правила лиги</div>
+                    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">
+                        • Хост создаёт закрытый сервер в игре.<br>
+                        • Обязательна запись демо (вкладка «Демозаписи»).<br>
+                        • Победа: <b style="color: var(--success);">+25 Elo</b> | Поражение: <b style="color: var(--danger);">-25 Elo</b>
+                    </p>
+                </div>
+            </div>
+
+            <div id="lobby-view" style="display: none;">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <span class="card-title" style="margin:0;">Матч #1042 • <span id="lobby-platform">PC</span></span>
+                        <span style="color: var(--success); font-size: 12px; font-weight: 700;">● ЛОББИ ГОТОВО</span>
+                    </div>
+
+                    <div class="teams-grid">
+                        <div class="team-box">
+                            <div class="team-header"><span>Team A</span><span>1012 Elo</span></div>
+                            <div id="team-a-list"></div>
+                        </div>
+                        <div class="team-box">
+                            <div class="team-header"><span>Team B</span><span>1008 Elo</span></div>
+                            <div id="team-b-list"></div>
+                        </div>
+                    </div>
+
+                    <div class="card-title" id="veto-title">Нажми на карту, чтобы забанить (останется 1)</div>
+                    <div class="maps-grid" id="maps-pool"></div>
+
+                    <div id="server-info-section" style="display: none; margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px;">
+                        <div class="card-title" style="color: var(--success);">Карта выбрана! Данные для входа:</div>
+                        <p style="font-size: 12px; color: var(--text-muted);">Капитан Team A создаёт «Закрытый» сервер в игре и вставляет IP/код ниже:</p>
+                        <div class="server-connect-box">
+                            <input type="text" id="server-ip" class="server-input" value="185.12.44.10:27015 (Pass: 5512)">
+                            <button class="copy-btn" onclick="copyServer()">Копировать</button>
+                        </div>
+                        <button class="play-btn" style="margin-top: 12px; background: var(--success); font-size: 14px;" onclick="finishMatchDemo()">Завершить матч (Тест +25 Elo)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-ladder" class="tab-content">
+            <div class="card">
+                <div class="card-title">Топ игроков сезона</div>
+                <div id="leaderboard-list"></div>
+            </div>
+        </div>
+
+        <div id="tab-profile" class="tab-content">
+            <div class="card">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                    <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px;" id="avatar-letter">P</div>
+                    <div>
+                        <div style="font-weight: 700; font-size: 16px;" id="profile-name">Player</div>
+                        <div style="font-size: 12px; color: var(--text-muted);" id="profile-id">ID: 000000</div>
+                    </div>
+                </div>
+
+                <div class="stat-grid">
+                    <div class="stat-box">
+                        <div class="stat-val" id="stat-elo">1000</div>
+                        <div class="stat-lbl">Рейтинг Elo</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val" id="stat-matches">0</div>
+                        <div class="stat-lbl">Матчей</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val" id="stat-winrate">0%</div>
+                        <div class="stat-lbl">Винрейт</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('play', this)">🎮 Играть</div>
+        <div class="nav-item" onclick="switchTab('ladder', this)">🏆 Ладдер</div>
+        <div class="nav-item" onclick="switchTab('profile', this)">👤 Профиль</div>
+    </div>
+
+    <script>
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+        }
+
+        let userData = {
+            name: tg?.initDataUnsafe?.user?.first_name || 'Player_15722',
+            id: tg?.initDataUnsafe?.user?.id || '15722',
+            elo: 1000,
+            matches: 0,
+            wins: 0,
+            platform: 'PC'
+        };
+
+        const gameMaps = ['de_flume', 'de_sandstone', 'de_mirage_lite', 'de_dust_beta', 'de_train_yard'];
+        let remainingMaps = [...gameMaps];
+
+        let isSearching = false;
+        let searchInterval = null;
+        let playersInQueue = 0;
+
+        function initApp() {
+            document.getElementById('profile-name').innerText = userData.name;
+            document.getElementById('profile-id').innerText = `TG ID: ${userData.id}`;
+            document.getElementById('avatar-letter').innerText = userData.name[0].toUpperCase();
+            updateStatsUI();
+            renderLeaderboard();
+        }
+
+        function updateStatsUI() {
+            document.getElementById('user-elo-badge').innerText = `${userData.elo} ELO`;
+            document.getElementById('stat-elo').innerText = userData.elo;
+            document.getElementById('stat-matches').innerText = userData.matches;
+            const wr = userData.matches === 0 ? 0 : Math.round((userData.wins / userData.matches) * 100);
+            document.getElementById('stat-winrate').innerText = `${wr}%`;
+        }
+
+        function selectPlatform(platform, el) {
+            if (isSearching) return;
+            userData.platform = platform;
+            document.querySelectorAll('.platform-btn').forEach(btn => btn.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function toggleSearch() {
+            const btn = document.getElementById('search-btn');
+            const status = document.getElementById('queue-status');
+
+            if (!isSearching) {
+                isSearching = true;
+                playersInQueue = 1;
+                btn.innerText = 'Отменить поиск';
+                btn.classList.add('searching');
+                status.innerText = `В очереди (${userData.platform}): ${playersInQueue} / 10 игроков`;
+
+                searchInterval = setInterval(() => {
+                    playersInQueue += Math.floor(Math.random() * 3) + 1;
+                    if (playersInQueue >= 10) {
+                        playersInQueue = 10;
+                        clearInterval(searchInterval);
+                        openMatchLobby();
+                    } else {
+                        status.innerText = `В очереди (${userData.platform}): ${playersInQueue} / 10 игроков`;
+                    }
+                }, 800);
+            } else {
+                isSearching = false;
+                clearInterval(searchInterval);
+                btn.innerText = 'Найти матч';
+                btn.classList.remove('searching');
+                status.innerText = 'В очереди сейчас: 0 / 10 игроков';
+            }
+        }
+
+        function openMatchLobby() {
+            isSearching = false;
+            document.getElementById('matchmaking-view').style.display = 'none';
+            document.getElementById('lobby-view').style.display = 'block';
+            document.getElementById('lobby-platform').innerText = userData.platform;
+
+            const teamA = [userData.name, 'SprivolkFan', 'Killa_PC', 'Shadow_X', 'NikoLite'];
+            const teamB = ['ProShooter', 'ZeroPing', 'AimBotik', 'Vortex_99', 'Ghost_UA'];
+
+            document.getElementById('team-a-list').innerHTML = teamA.map(p => `<div class="player-row"><span>${p}</span><span>1005</span></div>`).join('');
+            document.getElementById('team-b-list').innerHTML = teamB.map(p => `<div class="player-row"><span>${p}</span><span>1002</span></div>`).join('');
+
+            renderMapsVeto();
+        }
+
+        function renderMapsVeto() {
+            remainingMaps = [...gameMaps];
+            document.getElementById('server-info-section').style.display = 'none';
+            document.getElementById('veto-title').innerText = 'Нажми на карту, чтобы забанить (останется 1)';
+            const pool = document.getElementById('maps-pool');
+            pool.innerHTML = gameMaps.map(map => `<div class="map-item" onclick="banMap('${map}', this)">${map}</div>`).join('');
+        }
+
+        function banMap(mapName, el) {
+            if (remainingMaps.length <= 1) return;
+            el.classList.add('banned');
+            remainingMaps = remainingMaps.filter(m => m !== mapName);
+
+            if (remainingMaps.length === 1) {
+                const winnerMap = remainingMaps[0];
+                document.querySelectorAll('.map-item').forEach(item => {
+                    if (item.innerText === winnerMap) item.classList.add('picked');
+                });
+                document.getElementById('veto-title').innerText = `Итоговая карта: ${winnerMap}`;
+                document.getElementById('server-info-section').style.display = 'block';
+            }
+        }
+
+        function copyServer() {
+            const input = document.getElementById('server-ip');
+            input.select();
+            navigator.clipboard.writeText(input.value);
+            alert('Данные сервера скопированы! Вставь их в игре в разделе «Подключиться по...»');
+        }
+
+        function finishMatchDemo() {
+            userData.elo += 25;
+            userData.matches += 1;
+            userData.wins += 1;
+            updateStatsUI();
+            renderLeaderboard();
+
+            document.getElementById('lobby-view').style.display = 'none';
+            document.getElementById('matchmaking-view').style.display = 'block';
+            const btn = document.getElementById('search-btn');
+            btn.innerText = 'Найти матч';
+            btn.classList.remove('searching');
+            document.getElementById('queue-status').innerText = 'В очереди сейчас: 0 / 10 игроков';
+        }
+
+        function renderLeaderboard() {
+            const topPlayers = [
+                { name: 'sprivolk_dev', elo: 1450 },
+                { name: 'CyberKotleta', elo: 1320 },
+                { name: 'FlumeKing', elo: 1210 },
+                { name: userData.name, elo: userData.elo },
+                { name: 'Rookie_01', elo: 960 }
+            ].sort((a, b) => b.elo - a.elo);
+
+            document.getElementById('leaderboard-list').innerHTML = topPlayers.map((p, idx) => `
+                <div class="leaderboard-row">
+                    <span><b>#${idx + 1}</b> ${p.name}</span>
+                    <span style="color: var(--accent); font-weight: 700;">${p.elo} ELO</span>
+                </div>
+            `).join('');
+        }
+
+        function switchTab(tabName, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            el.classList.add('active');
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
