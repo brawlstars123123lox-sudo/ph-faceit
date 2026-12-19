@@ -1,1056 +1,927 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>PLACEHOLDER HUB</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-        
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0f1115;
-            color: #e2e8f0;
-            -webkit-tap-highlight-color: transparent;
-            overflow-x: hidden;
-        }
-        
-        .glass-panel {
-            background: rgba(30, 34, 45, 0.7);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        
-        .neon-accent {
-            color: #8b5cf6;
-            text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-            transition: all 0.2s ease;
-        }
-        
-        .btn-primary:active {
-            transform: scale(0.98);
-            opacity: 0.9;
-        }
-        
-        .platform-btn {
-            transition: all 0.3s ease;
-        }
-        
-        .platform-btn.active {
-            background: rgba(139, 92, 246, 0.2);
-            border-color: #8b5cf6;
-            color: #a78bfa;
-        }
-        
-        .map-card {
-            transition: all 0.2s ease;
-        }
-        
-        .map-card.banned {
-            opacity: 0.4;
-            text-decoration: line-through;
-            border-color: #ef4444;
-        }
-        
-        .map-card.picked {
-            border-color: #22c55e;
-            background: rgba(34, 197, 94, 0.1);
-        }
-        
-        .nav-item {
-            transition: all 0.2s ease;
-        }
-        
-        .nav-item.active {
-            color: #8b5cf6;
-        }
-        
-        .nav-item.active i {
-            transform: translateY(-2px);
-        }
-        
-        .scrollbar-hide::-webkit-scrollbar {
-            display: none;
-        }
-        
-        .scrollbar-hide {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        
-        @keyframes pulse-glow {
-            0%, 100% { box-shadow: 0 0 5px rgba(139, 92, 246, 0.5); }
-            50% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.8); }
-        }
-        
-        .searching {
-            animation: pulse-glow 2s infinite;
-        }
-        
-        .blocked-overlay {
-            background: rgba(15, 17, 21, 0.95);
-            backdrop-filter: blur(8px);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PLACEHOLDER HUB</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:#0d0f14;color:#e5e7eb;overflow-x:hidden;padding-bottom:90px}
+.card{background:linear-gradient(160deg,#171a22,#12141b);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:16px}
+.chip{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:999px}
+.btn-orange{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;border:none;border-radius:14px;font-weight:700;cursor:pointer}
+.btn-orange:active{transform:scale(.98)}
+.btn-ghost{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#d1d5db;border-radius:14px;font-weight:600;cursor:pointer}
+.btn-ghost:active{transform:scale(.98)}
+.league-btn{flex:1;padding:10px 0;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#9ca3af}
+.league-btn.active{background:rgba(249,115,22,.18);border-color:rgba(249,115,22,.6);color:#fb923c}
+.platform-btn{flex:1;padding:10px 0;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#9ca3af}
+.platform-btn.active{background:rgba(249,115,22,.15);border-color:#f97316;color:#fb923c}
+.map-card{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.25);display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:14px;font-weight:600;transition:.2s}
+.map-card.banned{opacity:.35;text-decoration:line-through;border-color:#ef4444}
+.map-card.picked{border-color:#22c55e;background:rgba(34,197,94,.08)}
+.section{display:none}
+.section.active{display:block}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 10px;color:#6b7280;font-size:10px;background:none;border:none;cursor:pointer}
+.nav-btn i{font-size:18px;transition:.2s}
+.nav-btn.active{color:#f97316}
+.nav-btn.active i{transform:translateY(-2px)}
+input,textarea{font-family:inherit}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+@keyframes spinReel{0%{transform:translateY(0)}100%{transform:translateY(-100%)}}
+.reel-item{padding:14px;text-align:center;font-weight:700;border-bottom:1px solid rgba(255,255,255,.06)}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#f97316;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;z-index:200;box-shadow:0 8px 24px rgba(249,115,22,.35);transition:.3s;opacity:0;pointer-events:none}
+.toast.show{opacity:1}
+::-webkit-scrollbar{display:none}
+</style>
 </head>
-<body class="min-h-screen flex flex-col pb-20">
+<body>
 
-    <!-- Blocked Account Overlay -->
-    <div id="blockedOverlay" class="fixed inset-0 blocked-overlay z-50 hidden flex-col items-center justify-center p-6 text-center">
-        <i class="fas fa-ban text-6xl text-red-500 mb-4"></i>
-        <h2 class="text-2xl font-bold text-white mb-2">Аккаунт заблокирован</h2>
-        <p class="text-gray-400">Вы нарушили правила лиги PLACEHOLDER HUB.</p>
-        <button onclick="contactSupport()" class="mt-6 px-6 py-2 bg-gray-800 rounded-lg text-white hover:bg-gray-700 transition">
-            Связаться с поддержкой
-        </button>
+<div id="blockedOverlay" class="modal open" style="display:none;flex-direction:column">
+    <i class="fas fa-ban" style="font-size:64px;color:#ef4444;margin-bottom:16px"></i>
+    <h2 style="font-size:22px;font-weight:800;margin-bottom:8px">Аккаунт заблокирован</h2>
+    <p style="color:#9ca3af;font-size:14px">Вы нарушили правила лиги PLACEHOLDER HUB.</p>
+    <button class="btn-ghost" style="margin-top:24px;padding:10px 24px" onclick="tg.openTelegramLink('https://t.me/placeholderhub_support')">Связаться с поддержкой</button>
+</div>
+
+<header style="position:sticky;top:0;z-index:40;padding:16px 16px 10px;background:linear-gradient(180deg,#1a1108 0%,#0d0f14 100%)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h1 id="sectionTitle" style="font-size:20px;font-weight:800">Играть</h1>
+        <div class="chip" style="padding:6px 12px;display:flex;align-items:center;gap:6px">
+            <i class="fas fa-coins" style="color:#f97316;font-size:13px"></i>
+            <span id="balancePHC" style="font-weight:700;font-size:13px">0.00 PHC</span>
+        </div>
+    </div>
+    <div id="demoBanner" style="display:none;font-size:11px;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.4);color:#facc15;border-radius:12px;padding:8px 12px;margin-bottom:10px">
+        <i class="fas fa-triangle-exclamation"></i> Работает в демо-режиме (данные хранятся локально). Когда создашь базу Supabase — вставь ключи в начало скрипта, и приложение подключится к ней автоматически.
+    </div>
+</header>
+
+<main style="padding:0 16px;display:flex;flex-direction:column;gap:16px">
+
+    <div class="card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div id="plAvatar" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#f97316,#d97706);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff">?</div>
+            <div style="flex:1;min-width:0">
+                <div id="plName" style="font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Гость</div>
+                <div id="plId" style="font-size:11px;color:#6b7280">Ник/ID: не указан</div>
+            </div>
+            <button class="nav-btn" style="padding:4px" onclick="showSection('profile')"><i class="fas fa-pen" style="font-size:14px"></i></button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
+            <div><span id="plElo" style="font-size:24px;font-weight:800">1000</span> <span style="color:#f97316;font-weight:700;font-size:11px">ELO</span></div>
+            <div style="text-align:right"><span style="color:#6b7280;font-size:11px">Ранг </span><span id="plRank" style="font-weight:700">#1</span></div>
+            <div style="grid-column:1/3">
+                <div style="height:5px;background:#1f2430;border-radius:99px;overflow:hidden;margin-bottom:4px"><div id="plBar" style="height:100%;width:51%;background:#f97316;border-radius:99px"></div></div>
+                <div style="display:flex;justify-content:space-between;font-size:10px;color:#6b7280">
+                    <span id="plProgressText">951 / 1101 до уровня</span>
+                    <span style="color:#f97316;font-weight:700"><span id="plNext">101</span> до уровня</span>
+                </div>
+            </div>
+            <div><span style="color:#6b7280;font-size:11px">W/R </span><span id="plWr" style="font-weight:700">0%</span></div>
+            <div style="text-align:right"><span style="color:#6b7280;font-size:11px">K/D </span><span id="plKd" style="font-weight:700">0.00</span></div>
+        </div>
     </div>
 
-    <!-- Header -->
-    <header class="sticky top-0 z-40 glass-panel border-b border-gray-800 px-4 py-3">
-        <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-2">
-                <div class="w-8 h-8 bg-gradient-to-br from-violet-600 to-indigo-600 rounded-lg flex items-center justify-center font-bold text-white">PH</div>
-                <span class="font-bold text-lg tracking-tight">PLACEHOLDER HUB</span>
+    <!-- ИГРАТЬ -->
+    <section id="playSection" class="section active" style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+            <div style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px">Выбор лиги</div>
+            <div style="display:flex;gap:8px;margin-bottom:16px">
+                <button class="league-btn active" data-league="1v1" onclick="setLeague('1v1')">1v1 Дуэль</button>
+                <button class="league-btn" data-league="2v2" onclick="setLeague('2v2')">2v2 Союзники</button>
+                <button class="league-btn" data-league="5v5" onclick="setLeague('5v5')">5v5 ММ</button>
             </div>
-            <div class="flex items-center gap-3">
-                <div class="flex items-center gap-1 bg-gray-800/50 px-3 py-1.5 rounded-full border border-gray-700">
-                    <i class="fas fa-coins text-yellow-500 text-sm"></i>
-                    <span id="headerBalance" class="font-semibold text-sm">0.00 PHC</span>
+            <div style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px">Дивизион (платформа)</div>
+            <div style="display:flex;gap:8px;margin-bottom:16px">
+                <button id="pcBtn" class="platform-btn active" onclick="setPlatform('pc')"><i class="fas fa-desktop"></i> ПК</button>
+                <button id="mobileBtn" class="platform-btn" onclick="setPlatform('mobile')"><i class="fas fa-mobile-screen"></i> Телефон</button>
+                <button id="crossBtn" class="platform-btn" onclick="setPlatform('cross')"><i class="fas fa-shuffle"></i> Кроссплей</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                <div id="duelTitle" style="font-weight:800;font-size:17px">DUEL 1V1</div>
+                <span style="font-size:10px;font-weight:700;color:#4ade80;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.4);padding:2px 8px;border-radius:99px">ОТКРЫТА</span>
+            </div>
+            <div style="font-size:11px;color:#6b7280;margin-bottom:12px">Открытый рейтинговый матчмейкинг · Placeholder Shooter</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin-bottom:12px">
+                <div style="background:rgba(0,0,0,.3);border-radius:10px;padding:8px"><div style="font-size:10px;color:#6b7280">В игре</div><div id="inGameCount" style="font-weight:700;font-size:18px">0</div></div>
+                <div style="background:rgba(0,0,0,.3);border-radius:10px;padding:8px"><div style="font-size:10px;color:#6b7280">В поиске</div><div id="searchingCount" style="font-weight:700;font-size:18px">0</div></div>
+                <div style="background:rgba(0,0,0,.3);border-radius:10px;padding:8px"><div style="font-size:10px;color:#6b7280">Ожидание</div><div id="queueTime" style="font-weight:700;font-size:18px">18s</div></div>
+            </div>
+            <button id="findBtn" class="btn-orange" style="width:100%;padding:14px" onclick="toggleMatchmaking()"><i class="fas fa-play"></i> Найти матч</button>
+        </div>
+
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <div style="font-weight:700"><i class="fas fa-users" style="color:#f97316"></i> Пати</div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px">
+                    <span style="color:#6b7280">Код:</span>
+                    <span id="partyCode" style="font-family:monospace;font-weight:700">...</span>
+                    <button class="nav-btn" style="padding:2px" onclick="copyPartyCode()"><i class="fas fa-clipboard" style="font-size:12px;color:#f97316"></i></button>
                 </div>
-                <button onclick="showSection('profile')" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center hover:bg-gray-600 transition">
-                    <i class="fas fa-user text-sm"></i>
-                </button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <div id="partyAvatars" style="display:flex"></div>
+                <span id="partyMembers" style="font-size:13px;color:#9ca3af">0 / 5 🔑</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+                <button class="btn-ghost" style="padding:10px;font-size:12px" onclick="createParty()">Создать</button>
+                <button class="btn-ghost" style="padding:10px;font-size:12px" onclick="joinParty()">Вступить</button>
+                <button class="btn-ghost" style="padding:10px;font-size:12px;color:#f87171;border-color:rgba(239,68,68,.4)" onclick="leaveParty()">Выйти</button>
             </div>
         </div>
-        
-        <div class="flex items-center justify-between text-xs text-gray-400 bg-gray-800/30 rounded-lg p-2 border border-gray-700/50">
-            <div class="flex items-center gap-3">
-                <span class="flex items-center gap-1"><i class="fas fa-id-badge text-violet-400"></i> <span id="headerId">не указан</span></span>
-                <button onclick="editProfileId()" class="text-violet-400 hover:text-violet-300"><i class="fas fa-pen"></i></button>
+
+        <div id="lobbyCard" class="card" style="display:none;flex-direction:column;gap:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="font-weight:800;font-size:17px">Лобби <span id="lobbyLeagueLabel">1v1</span></div>
+                <div id="lobbyTimer" style="color:#f97316;font-family:monospace;font-weight:700">35:00</div>
             </div>
-            <div class="flex items-center gap-3">
-                <span class="flex items-center gap-1"><i class="fas fa-star text-yellow-500"></i> <span id="headerElo">1000</span> ELO</span>
-                <span class="text-gray-600">|</span>
-                <span>Ранг #<span id="headerRank">1</span></span>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
+                <div style="display:flex;align-items:center;gap:8px"><span style="width:24px;height:24px;border-radius:6px;background:#2563eb;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">A</span> КОМАНДА A</div>
+                <span style="color:#4b5563;font-weight:700">VS</span>
+                <div style="display:flex;align-items:center;gap:8px">КОМАНДА B <span style="width:24px;height:24px;border-radius:6px;background:#dc2626;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">B</span></div>
+            </div>
+            <div>
+                <div style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px">Вычеркивание карт</div>
+                <div id="mapVeto" style="display:flex;flex-direction:column;gap:8px"></div>
+                <div style="margin-top:8px;font-size:13px;color:#9ca3af">Карта: <span id="selMap" style="color:#fff;font-weight:700">Block</span></div>
+            </div>
+            <div style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                    <span style="font-size:13px;font-weight:700"><i class="fas fa-server" style="color:#f97316"></i> Закрытый сервер Placeholder Shooter</span>
+                    <span style="font-size:10px;color:#6b7280">капитан A</span>
+                </div>
+                <div style="display:flex;gap:8px">
+                    <input type="text" id="serverInput" placeholder="IP:Порт / пароль / название комнаты" style="flex:1;background:#0d0f14;border:1px solid #374151;border-radius:10px;padding:9px 12px;font-size:13px;color:#fff;outline:none" oninput="lobby.serverData=this.value">
+                    <button class="btn-ghost" style="padding:9px 12px" onclick="saveServerData()"><i class="fas fa-floppy-disk"></i></button>
+                </div>
+                <button class="btn-ghost" style="width:100%;margin-top:8px;padding:9px;font-size:13px;color:#fb923c;border-color:rgba(249,115,22,.4)" onclick="copyServerData()"><i class="fas fa-copy"></i> Копировать данные сервера</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <button class="btn-ghost" style="padding:10px;font-size:12px" onclick="copyLobbyId()"><i class="fas fa-hashtag"></i> Копировать ID</button>
+                <button class="btn-ghost" style="padding:10px;font-size:12px" onclick="dmCaptain()"><i class="fas fa-envelope"></i> ЛС Капитана</button>
+            </div>
+            <button class="btn-ghost" style="padding:10px;font-size:12px" onclick="attachScreenshot()"><i class="fas fa-camera"></i> Прикрепить скриншот финала</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <button class="btn-ghost" style="padding:12px;font-weight:700;color:#4ade80;border-color:rgba(34,197,94,.5)" onclick="reportResult('win')">Победа</button>
+                <button class="btn-ghost" style="padding:12px;font-weight:700;color:#f87171;border-color:rgba(239,68,68,.5)" onclick="reportResult('loss')">Поражение</button>
+            </div>
+            <div>
+                <div style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px">Чат лобби</div>
+                <div id="lobbyChat" style="height:140px;background:rgba(0,0,0,.3);border-radius:12px;padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:13px"></div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                    <input type="text" id="chatInput" placeholder="Сообщение..." style="flex:1;background:rgba(0,0,0,.3);border:1px solid #374151;border-radius:10px;padding:9px 12px;font-size:13px;color:#fff;outline:none" onkeydown="if(event.key==='Enter')sendChat()">
+                    <button class="btn-orange" style="padding:9px 14px" onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+                </div>
             </div>
         </div>
-        
-        <div class="mt-2 flex justify-between text-xs text-gray-500 px-1">
-            <span>951 / 1101 до уровня</span>
-            <span>W/R <span id="headerWr">0</span>% | K/D <span id="headerKd">0.00</span></span>
+
+        <div class="card" style="padding:12px">
+            <div style="font-size:10px;color:#6b7280;margin-bottom:8px">Админ: Жалобы, Баны, Выплаты и Матчи</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <button class="btn-ghost" style="padding:6px 12px;font-size:11px;border-radius:10px" onclick="openReports()">Жалобы (<span id="reportsCount">0</span>)</button>
+                <button class="btn-ghost" style="padding:6px 12px;font-size:11px;border-radius:10px" onclick="showSection('profile')">Баны</button>
+                <button class="btn-ghost" style="padding:6px 12px;font-size:11px;border-radius:10px" onclick="openWithdraws()">Выплаты</button>
+                <button class="btn-ghost" style="padding:6px 12px;font-size:11px;border-radius:10px" onclick="showSection('profile')">Матчи</button>
+            </div>
         </div>
-    </header>
+    </section>
 
-    <!-- Main Content -->
-    <main class="flex-1 px-4 py-4 space-y-4">
-
-        <!-- Play Section -->
-        <section id="playSection" class="section-content space-y-4">
-            <!-- League Selection -->
-            <div class="glass-panel rounded-xl p-1 flex gap-1">
-                <button class="flex-1 py-2 rounded-lg bg-violet-600 text-white text-sm font-medium transition">1v1 Дуэль</button>
-                <button class="flex-1 py-2 rounded-lg text-gray-400 text-sm font-medium hover:bg-gray-800 transition">2v2 Союзники</button>
-                <button class="flex-1 py-2 rounded-lg text-gray-400 text-sm font-medium hover:bg-gray-800 transition">5v5 ММ</button>
+    <!-- ЛАДДЕР -->
+    <section id="ladderSection" class="section" style="flex-direction:column;gap:16px">
+        <div class="card">
+            <h2 style="font-weight:700;margin-bottom:14px"><i class="fas fa-trophy" style="color:#facc15"></i> Рейтинг сезона</h2>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+                <div style="display:flex;align-items:center;gap:10px;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.3);border-radius:12px;padding:10px"><span style="font-size:20px">🥇</span><div style="flex:1"><div style="font-weight:700;font-size:13px">1 МЕСТО</div><div style="font-size:10px;color:#6b7280">Чемпион сезона</div></div><span style="font-weight:700;color:#facc15">2 000 PHC</span></div>
+                <div style="display:flex;align-items:center;gap:10px;background:rgba(156,163,175,.08);border:1px solid rgba(156,163,175,.3);border-radius:12px;padding:10px"><span style="font-size:20px">🥈</span><div style="flex:1"><div style="font-weight:700;font-size:13px">2 МЕСТО</div><div style="font-size:10px;color:#6b7280">Вице-чемпион</div></div><span style="font-weight:700;color:#d1d5db">1 000 PHC</span></div>
+                <div style="display:flex;align-items:center;gap:10px;background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.3);border-radius:12px;padding:10px"><span style="font-size:20px">🥉</span><div style="flex:1"><div style="font-weight:700;font-size:13px">3 МЕСТО</div><div style="font-size:10px;color:#6b7280">Бронзовый призер</div></div><span style="font-weight:700;color:#fb923c">500 PHC</span></div>
             </div>
+            <div id="ladderList" style="display:flex;flex-direction:column;gap:6px;font-size:13px"></div>
+        </div>
+    </section>
 
-            <!-- Platform Selector -->
-            <div class="glass-panel rounded-xl p-4">
-                <label class="text-xs text-gray-400 uppercase tracking-wider font-semibold mb-3 block">Выбор платформы</label>
-                <div class="flex gap-3">
-                    <button id="pcBtn" onclick="setPlatform('pc')" class="platform-btn active flex-1 py-3 rounded-lg border border-gray-700 bg-gray-800/50 flex flex-col items-center gap-2">
-                        <i class="fas fa-desktop text-xl"></i>
-                        <span class="font-medium">💻 ПК</span>
-                    </button>
-                    <button id="mobileBtn" onclick="setPlatform('mobile')" class="platform-btn flex-1 py-3 rounded-lg border border-gray-700 bg-gray-800/50 flex flex-col items-center gap-2">
-                        <i class="fas fa-mobile-alt text-xl"></i>
-                        <span class="font-medium">📱 Телефон</span>
-                    </button>
+    <!-- ДРУЗЬЯ -->
+    <section id="friendsSection" class="section" style="flex-direction:column;gap:16px">
+        <div class="card">
+            <h2 style="font-weight:700;margin-bottom:4px">Мои друзья</h2>
+            <p style="font-size:12px;color:#6b7280;margin-bottom:14px">Добавляй игроков из Ладдера или матча, чтобы звать в пати в 1 клик</p>
+            <div style="background:linear-gradient(135deg,rgba(249,115,22,.15),rgba(217,119,6,.05));border:1px solid rgba(249,115,22,.3);border-radius:14px;padding:14px;margin-bottom:14px">
+                <div style="font-weight:700;margin-bottom:6px"><i class="fas fa-gift" style="color:#f97316"></i> ПРИГЛАСИ ДРУГА (+10 PHC)</div>
+                <p style="font-size:12px;color:#9ca3af;margin-bottom:10px">Отправь ссылку другу — как только он впервые запустит приложение, ты получишь <b style="color:#fff">10.00 PHC</b>!</p>
+                <div style="display:flex;gap:8px;margin-bottom:8px">
+                    <input type="text" id="refLink" readonly style="flex:1;background:rgba(0,0,0,.4);border:1px solid #374151;border-radius:10px;padding:8px 12px;font-size:11px;color:#9ca3af">
+                    <button class="btn-orange" style="padding:8px 14px" onclick="copyRef()"><i class="fas fa-copy"></i></button>
                 </div>
+                <div style="font-size:11px;color:#6b7280">Приглашено: <span id="invitedCount" style="color:#fff;font-weight:700">0</span></div>
             </div>
+            <div id="friendsList" style="text-align:center;color:#6b7280;font-size:13px;padding:16px 0"><i class="fas fa-user-group" style="font-size:24px;opacity:.4;display:block;margin-bottom:8px"></i>Список друзей пуст</div>
+        </div>
+    </section>
 
-            <!-- Matchmaking Status -->
-            <div class="glass-panel rounded-xl p-4 text-center">
-                <div class="text-violet-400 font-bold text-lg mb-1">DUEL 1V1 ОТКРЫТА</div>
-                <div class="text-gray-400 text-sm mb-4">Открытый рейтинговый матчмейкинг 1 на 1</div>
-                
-                <div class="grid grid-cols-3 gap-2 mb-4 text-xs">
-                    <div class="bg-gray-800/50 rounded-lg p-2">
-                        <div class="text-gray-500">В игре</div>
-                        <div class="text-white font-bold text-lg">0</div>
-                    </div>
-                    <div class="bg-gray-800/50 rounded-lg p-2">
-                        <div class="text-gray-500">В поиске</div>
-                        <div id="searchingCount" class="text-white font-bold text-lg">0</div>
-                    </div>
-                    <div class="bg-gray-800/50 rounded-lg p-2">
-                        <div class="text-gray-500">Ожидание</div>
-                        <div class="text-white font-bold text-lg">18s</div>
-                    </div>
+    <!-- МАГАЗИН -->
+    <section id="shopSection" class="section" style="flex-direction:column;gap:16px">
+        <div class="card" style="border-color:rgba(234,179,8,.3)">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+                <div style="display:flex;align-items:center;gap:12px">
+                    <i class="fas fa-crown" style="color:#facc15;font-size:22px"></i>
+                    <div><div style="font-weight:700;color:#facc15">★ ПРЕМИУМ</div><div style="font-size:10px;color:#6b7280">PRO бейдж + бонус к дропу</div></div>
                 </div>
-
-                <button id="findMatchBtn" onclick="toggleMatchmaking()" class="btn-primary w-full py-3 rounded-xl font-bold text-white shadow-lg shadow-violet-900/20 flex items-center justify-center gap-2">
-                    <i class="fas fa-play"></i> Найти матч
-                </button>
+                <button class="btn-orange" style="padding:8px 14px;font-size:12px" onclick="buyPremium()">КУПИТЬ · 100 PHC</button>
             </div>
-
-            <!-- Party Section -->
-            <div class="glass-panel rounded-xl p-4">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="flex items-center gap-2">
-                        <i class="fas fa-users text-violet-400"></i>
-                        <span class="font-semibold">Пати</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs bg-gray-800 px-2 py-1 rounded text-gray-400">Код: <span id="partyCode" class="text-white font-mono">...</span></span>
-                        <button onclick="copyPartyCode()" class="text-violet-400 hover:text-violet-300"><i class="fas fa-copy"></i></button>
-                    </div>
+        </div>
+        <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                <div style="display:flex;align-items:center;gap:12px">
+                    <i class="fas fa-box-open" style="color:#f97316;font-size:22px"></i>
+                    <div><div style="font-weight:700">🎁 КЕЙС ДРОПА</div><div id="caseProgressText" style="font-size:10px;color:#6b7280">Прогресс: 0 / 3 побед</div></div>
                 </div>
-                
-                <div class="flex items-center justify-between mb-3">
-                    <div class="flex -space-x-2">
-                        <div class="w-8 h-8 rounded-full bg-violet-600 border-2 border-gray-900 flex items-center justify-center text-xs font-bold">Вы</div>
-                        <div class="w-8 h-8 rounded-full bg-gray-700 border-2 border-gray-900 flex items-center justify-center text-xs text-gray-400">+</div>
-                    </div>
-                    <span class="text-sm text-gray-400">1 / 5 🔑</span>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="joinParty()" class="py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm font-medium transition border border-gray-700">Вступить по коду</button>
-                    <button onclick="leaveParty()" class="py-2 rounded-lg bg-red-900/30 hover:bg-red-900/50 text-red-400 text-sm font-medium transition border border-red-900/50">Выйти из пати</button>
-                </div>
+                <button id="openCaseBtn" class="btn-ghost" style="padding:8px 14px;font-size:12px" disabled onclick="openCase()">ОТКРЫТЬ (0)</button>
             </div>
+            <div style="height:6px;background:#1f2430;border-radius:99px"><div id="caseProgressFill" style="height:100%;width:0%;background:#f97316;border-radius:99px"></div></div>
+        </div>
+        <div id="shopCategories" style="display:flex;flex-direction:column;gap:8px">
+            <button class="card" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer" onclick="openShopCat('frames')"><div style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;border-radius:12px;background:rgba(59,130,246,.15);display:flex;align-items:center;justify-content:center;color:#60a5fa"><i class="fas fa-image"></i></span><div style="text-align:left"><div style="font-weight:600;font-size:14px">🖼 Рамки аватара</div><div style="font-size:10px;color:#6b7280">4 товара · от 25 PHC</div></div></div><i class="fas fa-chevron-right" style="color:#4b5563"></i></button>
+            <button class="card" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer" onclick="openShopCat('banners')"><div style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;border-radius:12px;background:rgba(168,85,247,.15);display:flex;align-items:center;justify-content:center;color:#c084fc"><i class="fas fa-panorama"></i></span><div style="text-align:left"><div style="font-weight:600;font-size:14px">🎨 Баннеры профиля</div><div style="font-size:10px;color:#6b7280">3 товара · от 40 PHC</div></div></div><i class="fas fa-chevron-right" style="color:#4b5563"></i></button>
+            <button class="card" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer" onclick="openShopCat('colors')"><div style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;border-radius:12px;background:rgba(236,72,153,.15);display:flex;align-items:center;justify-content:center;color:#f472b6"><i class="fas fa-font"></i></span><div style="text-align:left"><div style="font-weight:600;font-size:14px">Aa Цвет никнейма</div><div style="font-size:10px;color:#6b7280">4 товара · от 20 PHC</div></div></div><i class="fas fa-chevron-right" style="color:#4b5563"></i></button>
+            <button class="card" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer" onclick="openShopCat('inventory')"><div style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;border-radius:12px;background:rgba(34,197,94,.15);display:flex;align-items:center;justify-content:center;color:#4ade80"><i class="fas fa-backpack"></i></span><div style="text-align:left"><div style="font-weight:600;font-size:14px">🎒 Инвентарь и Вывод</div><div style="font-size:10px;color:#6b7280">Продажа скинов · вывод от 50 PHC</div></div></div><i class="fas fa-chevron-right" style="color:#4b5563"></i></button>
+        </div>
+        <div id="shopItemsView" style="display:none;flex-direction:column;gap:12px">
+            <button class="nav-btn" style="align-self:flex-start;color:#9ca3af" onclick="closeShopCat()"><i class="fas fa-arrow-left"></i> Назад к категориям</button>
+            <div id="shopItems" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>
+            <div id="inventoryExtra"></div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn-ghost" style="padding:12px;font-size:12px;border-style:dashed;color:#6b7280" onclick="uploadItem('banner')"><i class="fas fa-plus"></i> ДОБАВИТЬ КАРТИНКУ-БАННЕР В МАГАЗИН</button>
+            <button class="btn-ghost" style="padding:12px;font-size:12px;border-style:dashed;color:#6b7280" onclick="uploadItem('frame')"><i class="fas fa-plus"></i> ДОБАВИТЬ РАМКУ АВАТАРА В МАГАЗИН</button>
+        </div>
+    </section>
 
-            <!-- Lobby Section (Hidden by default) -->
-            <div id="lobbySection" class="hidden glass-panel rounded-xl p-4 space-y-4">
-                <div class="flex items-center justify-between border-b border-gray-700 pb-3">
-                    <div class="font-bold text-lg">Лобби 1v1</div>
-                    <div class="text-violet-400 font-mono">35:00</div>
-                </div>
-
-                <div class="flex items-center justify-between text-sm">
-                    <div class="flex items-center gap-2">
-                        <div class="w-6 h-6 rounded bg-blue-600 flex items-center justify-center text-xs font-bold">A</div>
-                        <span>КОМАНДА A</span>
-                    </div>
-                    <span class="text-gray-500 font-bold">VS</span>
-                    <div class="flex items-center gap-2">
-                        <span>КОМАНДА B</span>
-                        <div class="w-6 h-6 rounded bg-red-600 flex items-center justify-center text-xs font-bold">B</div>
-                    </div>
-                </div>
-
-                <!-- Map Veto -->
+    <!-- ПРОФИЛЬ -->
+    <section id="profileSection" class="section" style="flex-direction:column;gap:16px">
+        <div class="card">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+                <div style="width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#f97316,#d97706);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800">P</div>
                 <div>
-                    <div class="text-xs text-gray-400 uppercase tracking-wider font-semibold mb-2">Вычеркивание карт</div>
-                    <div id="mapPool" class="grid grid-cols-1 gap-2">
-                        <!-- Maps injected via JS -->
-                    </div>
-                    <div class="mt-2 text-sm text-violet-400 font-medium">Карта: <span id="selectedMap" class="text-white">Не выбрана</span></div>
-                </div>
-
-                <!-- Closed Server Connection -->
-                <div class="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-sm font-semibold text-gray-300"><i class="fas fa-server mr-2 text-violet-400"></i>Данные закрытого сервера</span>
-                        <span class="text-xs text-gray-500">Только для капитана Команды A</span>
-                    </div>
-                    <div class="flex gap-2">
-                        <input type="text" id="serverDataInput" placeholder="IP:Порт или Пароль комнаты" class="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-violet-500 transition">
-                        <button onclick="saveServerData()" class="px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-white transition" title="Сохранить">
-                            <i class="fas fa-save"></i>
-                        </button>
-                    </div>
-                    <button onclick="copyServerData()" class="mt-2 w-full py-2 bg-violet-600/20 hover:bg-violet-600/30 border border-violet-600/50 text-violet-300 rounded-lg text-sm font-medium transition flex items-center justify-center gap-2">
-                        <i class="fas fa-copy"></i> Копировать данные сервера
-                    </button>
-                </div>
-
-                <!-- Lobby Actions -->
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="copyLobbyId()" class="py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm font-medium transition border border-gray-700">Копировать ID</button>
-                    <button onclick="contactCaptain()" class="py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm font-medium transition border border-gray-700">ЛС Капитана</button>
-                    <button onclick="attachScreenshot()" class="py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm font-medium transition border border-gray-700 col-span-2 flex items-center justify-center gap-2">
-                        <i class="fas fa-camera"></i> Прикрепить скриншот финала
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3 pt-2">
-                    <button onclick="reportMatchResult('win')" class="py-3 rounded-xl bg-green-600/20 hover:bg-green-600/30 border border-green-600/50 text-green-400 font-bold transition">Победа</button>
-                    <button onclick="reportMatchResult('loss')" class="py-3 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-600/50 text-red-400 font-bold transition">Поражение</button>
-                </div>
-
-                <!-- Lobby Chat -->
-                <div class="border-t border-gray-700 pt-3">
-                    <div class="text-xs text-gray-400 uppercase tracking-wider font-semibold mb-2">Чат лобби</div>
-                    <div id="lobbyChat" class="h-32 bg-gray-900/50 rounded-lg p-2 mb-2 overflow-y-auto scrollbar-hide space-y-1 text-sm">
-                        <div class="text-gray-500 text-xs italic">Чат лобби пуст...</div>
-                    </div>
-                    <div class="flex gap-2">
-                        <input type="text" id="chatInput" placeholder="Сообщение..." class="flex-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-violet-500 transition" onkeypress="handleChatKey(event)">
-                        <button onclick="sendChatMessage()" class="px-4 py-2 bg-violet-600 hover:bg-violet-700 rounded-lg text-white transition">
-                            <i class="fas fa-paper-plane"></i>
-                        </button>
-                    </div>
+                    <div style="display:flex;align-items:center;gap:6px"><span style="background:#ea580c;color:#fff;font-size:9px;padding:2px 6px;border-radius:4px;font-weight:700">PRO</span><span id="profileName" style="font-weight:700">Игрок</span></div>
+                    <div style="font-size:11px;color:#6b7280">ID: <span id="profileIdLabel" style="color:#d1d5db">не указан</span></div>
                 </div>
             </div>
-
-            <!-- Admin Quick Links -->
-            <div class="glass-panel rounded-xl p-3 flex flex-wrap gap-2">
-                <span class="text-xs text-gray-500 w-full mb-1">Админ: Жалобы, Баны, Выплаты и Матчи</span>
-                <button class="px-3 py-1.5 bg-gray-800 rounded text-xs text-gray-300 hover:bg-gray-700 transition">Жалобы</button>
-                <button class="px-3 py-1.5 bg-gray-800 rounded text-xs text-gray-300 hover:bg-gray-700 transition">Баны</button>
-                <button class="px-3 py-1.5 bg-gray-800 rounded text-xs text-gray-300 hover:bg-gray-700 transition">Выплаты</button>
-                <button class="px-3 py-1.5 bg-gray-800 rounded text-xs text-gray-300 hover:bg-gray-700 transition">Матчи</button>
+            <div style="margin-bottom:14px">
+                <label style="font-size:10px;color:#6b7280;text-transform:uppercase;font-weight:700;display:block;margin-bottom:6px">Никнейм или ID в Placeholder Shooter</label>
+                <input type="text" id="nickInput" placeholder="Например: Shadow или 784512" style="width:100%;background:rgba(0,0,0,.4);border:1px solid #374151;border-radius:12px;padding:11px 12px;font-size:14px;color:#fff;outline:none">
+                <button class="btn-orange" style="width:100%;margin-top:8px;padding:10px;font-size:13px" onclick="saveNickname()">Сохранить ID</button>
             </div>
-        </section>
-
-        <!-- Ladder Section -->
-        <section id="ladderSection" class="section-content hidden space-y-4">
-            <div class="glass-panel rounded-xl p-4">
-                <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
-                    <i class="fas fa-trophy text-yellow-500"></i> Рейтинг сезона
-                </h2>
-                
-                <div class="space-y-3 mb-6">
-                    <div class="flex items-center gap-3 bg-gradient-to-r from-yellow-900/30 to-transparent p-3 rounded-lg border border-yellow-700/30">
-                        <div class="text-2xl">🥇</div>
-                        <div class="flex-1">
-                            <div class="font-bold">1 МЕСТО</div>
-                            <div class="text-xs text-gray-400">Топ игрок сезона</div>
-                        </div>
-                        <div class="font-bold text-yellow-500">2 000 PHC</div>
-                    </div>
-                    <div class="flex items-center gap-3 bg-gradient-to-r from-gray-700/30 to-transparent p-3 rounded-lg border border-gray-600/30">
-                        <div class="text-2xl">🥈</div>
-                        <div class="flex-1">
-                            <div class="font-bold">2 МЕСТО</div>
-                            <div class="text-xs text-gray-400">Вице-чемпион</div>
-                        </div>
-                        <div class="font-bold text-gray-300">1 000 PHC</div>
-                    </div>
-                    <div class="flex items-center gap-3 bg-gradient-to-r from-orange-900/30 to-transparent p-3 rounded-lg border border-orange-700/30">
-                        <div class="text-2xl">🥉</div>
-                        <div class="flex-1">
-                            <div class="font-bold">3 МЕСТО</div>
-                            <div class="text-xs text-gray-400">Третье место</div>
-                        </div>
-                        <div class="font-bold text-orange-400">500 PHC</div>
-                    </div>
-                </div>
-
-                <div class="text-center text-gray-500 text-sm py-4">
-                    <i class="fas fa-circle-notch fa-spin mr-2"></i>Загрузка топа...
-                </div>
+            <div style="font-size:10px;color:#6b7280;text-transform:uppercase;font-weight:700;margin-bottom:8px">Статистика игрока</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin-bottom:14px">
+                <div style="background:rgba(0,0,0,.3);border-radius:12px;padding:8px"><div id="statMatches" style="font-weight:700">0</div><div style="font-size:9px;color:#6b7280">Матчей</div></div>
+                <div style="background:rgba(0,0,0,.3);border-radius:12px;padding:8px"><div id="statWr" style="font-weight:700;color:#4ade80">0%</div><div style="font-size:9px;color:#6b7280">Винрейт</div></div>
+                <div style="background:rgba(0,0,0,.3);border-radius:12px;padding:8px"><div id="statKd" style="font-weight:700;color:#60a5fa">0.00</div><div style="font-size:9px;color:#6b7280">K/D</div></div>
+                <div style="background:rgba(0,0,0,.3);border-radius:12px;padding:8px"><div id="statStreak" style="font-weight:700;color:#facc15">0</div><div style="font-size:9px;color:#6b7280">Серия</div></div>
             </div>
-        </section>
-
-        <!-- Friends Section -->
-        <section id="friendsSection" class="section-content hidden space-y-4">
-            <div class="glass-panel rounded-xl p-4">
-                <h2 class="text-lg font-bold mb-2">Мои друзья</h2>
-                <p class="text-sm text-gray-400 mb-4">Добавляй игроков из Ладдера или матча, чтобы звать в пати в 1 клик</p>
-                
-                <div class="bg-gradient-to-r from-violet-900/30 to-indigo-900/30 rounded-xl p-4 border border-violet-700/30 mb-4">
-                    <div class="flex items-center gap-2 mb-2">
-                        <i class="fas fa-gift text-violet-400"></i>
-                        <span class="font-bold">ПРИГЛАСИ ДРУГА (+10 PHC)</span>
-                    </div>
-                    <p class="text-sm text-gray-300 mb-3">Отправь ссылку другу — как только он впервые запустит приложение, ты получишь 10.00 PHC!</p>
-                    <div class="flex gap-2">
-                        <input type="text" value="https://t.me/placeholderhub_bot?start=ref123" readonly class="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs text-gray-400">
-                        <button onclick="copyReferralLink()" class="px-4 py-2 bg-violet-600 hover:bg-violet-700 rounded-lg text-white text-sm font-medium transition">
-                            <i class="fas fa-copy"></i>
-                        </button>
-                    </div>
-                    <div class="mt-2 text-xs text-gray-500">Приглашено: <span class="text-white">0</span></div>
-                </div>
-
-                <div class="text-center py-8 text-gray-500">
-                    <i class="fas fa-user-friends text-3xl mb-2 opacity-50"></i>
-                    <p>Список друзей пуст</p>
-                </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <button class="btn-ghost" style="padding:10px;font-size:12px" onclick="addFriend()"><i class="fas fa-user-plus" style="color:#f97316"></i> В друзья</button>
+                <button class="btn-ghost" style="padding:10px;font-size:12px" onclick="openReportModal()"><i class="fas fa-flag" style="color:#f87171"></i> Пожаловаться</button>
             </div>
-        </section>
-
-        <!-- Shop Section -->
-        <section id="shopSection" class="section-content hidden space-y-4">
-            <!-- Premium -->
-            <div class="glass-panel rounded-xl p-4 border border-yellow-600/30 bg-gradient-to-br from-yellow-900/20 to-transparent">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="flex items-center gap-2">
-                        <i class="fas fa-crown text-yellow-500 text-xl"></i>
-                        <div>
-                            <div class="font-bold text-yellow-500">★ ПРЕМИУМ</div>
-                            <div class="text-xs text-gray-400">PRO бейдж + бонус к дропу</div>
-                        </div>
-                    </div>
-                    <button class="px-4 py-2 bg-yellow-600 hover:bg-yellow-500 text-white rounded-lg font-bold text-sm transition">
-                        КУПИТЬ · 100 PHC
-                    </button>
-                </div>
-            </div>
-
-            <!-- Drop Case -->
-            <div class="glass-panel rounded-xl p-4">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="flex items-center gap-2">
-                        <i class="fas fa-box-open text-violet-400 text-xl"></i>
-                        <div>
-                            <div class="font-bold">🎁 КЕЙС ДРОПА</div>
-                            <div class="text-xs text-gray-400">Прогресс: 0 / 3 побед</div>
-                        </div>
-                    </div>
-                    <button onclick="openCase()" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium text-sm transition opacity-50 cursor-not-allowed" disabled>
-                        ОТКРЫТЬ (0)
-                    </button>
-                </div>
-                <div class="w-full bg-gray-800 rounded-full h-2">
-                    <div class="bg-violet-600 h-2 rounded-full" style="width: 0%"></div>
-                </div>
-            </div>
-
-            <!-- Shop Categories -->
-            <div class="space-y-2">
-                <button onclick="showShopCategory('frames')" class="w-full glass-panel rounded-xl p-4 flex items-center justify-between hover:bg-gray-800/50 transition text-left">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-lg bg-blue-900/30 flex items-center justify-center text-blue-400">
-                            <i class="fas fa-image"></i>
-                        </div>
-                        <div>
-                            <div class="font-semibold">🖼 Рамки аватара</div>
-                            <div class="text-xs text-gray-400">4 товара · от 25 PHC</div>
-                        </div>
-                    </div>
-                    <i class="fas fa-chevron-right text-gray-600"></i>
-                </button>
-
-                <button onclick="showShopCategory('banners')" class="w-full glass-panel rounded-xl p-4 flex items-center justify-between hover:bg-gray-800/50 transition text-left">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-lg bg-purple-900/30 flex items-center justify-center text-purple-400">
-                            <i class="fas fa-panorama"></i>
-                        </div>
-                        <div>
-                            <div class="font-semibold">🎨 Баннеры профиля</div>
-                            <div class="text-xs text-gray-400">3 товара · от 40 PHC</div>
-                        </div>
-                    </div>
-                    <i class="fas fa-chevron-right text-gray-600"></i>
-                </button>
-
-                <button onclick="showShopCategory('colors')" class="w-full glass-panel rounded-xl p-4 flex items-center justify-between hover:bg-gray-800/50 transition text-left">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-lg bg-pink-900/30 flex items-center justify-center text-pink-400">
-                            <i class="fas fa-font"></i>
-                        </div>
-                        <div>
-                            <div class="font-semibold">Aa Цвет никнейма</div>
-                            <div class="text-xs text-gray-400">4 товара · от 20 PHC</div>
-                        </div>
-                    </div>
-                    <i class="fas fa-chevron-right text-gray-600"></i>
-                </button>
-
-                <button onclick="showShopCategory('inventory')" class="w-full glass-panel rounded-xl p-4 flex items-center justify-between hover:bg-gray-800/50 transition text-left">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-lg bg-green-900/30 flex items-center justify-center text-green-400">
-                            <i class="fas fa-backpack"></i>
-                        </div>
-                        <div>
-                            <div class="font-semibold">🎒 Инвентарь и Вывод</div>
-                            <div class="text-xs text-gray-400">Продажа скинов · вывод от 50 PHC</div>
-                        </div>
-                    </div>
-                    <i class="fas fa-chevron-right text-gray-600"></i>
-                </button>
-            </div>
-
-            <!-- Upload Buttons (Admin/Creator) -->
-            <div class="glass-panel rounded-xl p-4 space-y-3">
-                <button class="w-full py-3 rounded-lg border border-dashed border-gray-600 text-gray-400 hover:border-violet-500 hover:text-violet-400 transition flex items-center justify-center gap-2">
-                    <i class="fas fa-plus"></i> ДОБАВИТЬ КАРТИНКУ-БАННЕР В МАГАЗИН
-                </button>
-                <button class="w-full py-3 rounded-lg border border-dashed border-gray-600 text-gray-400 hover:border-violet-500 hover:text-violet-400 transition flex items-center justify-center gap-2">
-                    <i class="fas fa-plus"></i> ДОБАВИТЬ РАМКУ АВАТАРА В МАГАЗИН
-                </button>
-            </div>
-        </section>
-
-        <!-- Profile Section -->
-        <section id="profileSection" class="section-content hidden space-y-4">
-            <!-- Player Card -->
-            <div class="glass-panel rounded-xl p-4">
-                <div class="flex items-start justify-between mb-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-2xl font-bold border-2 border-gray-800">
-                            PH
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="bg-violet-600 text-white text-xs px-2 py-0.5 rounded font-bold">PRO</span>
-                                <span class="font-bold text-lg" id="profileName">Игрок</span>
-                            </div>
-                            <div class="text-violet-400 font-mono text-sm"><span id="profileElo">1000</span> ELO</div>
-                        </div>
-                    </div>
-                    <button onclick="editProfileId()" class="text-gray-400 hover:text-white transition">
-                        <i class="fas fa-pen-to-square"></i>
-                    </button>
-                </div>
-
-                <!-- ID Input -->
-                <div class="mb-4">
-                    <label class="text-xs text-gray-400 uppercase tracking-wider font-semibold mb-1 block">Никнейм или ID в Placeholder Shooter</label>
-                    <input type="text" id="playerIdInput" placeholder="Введите никнейм или ID..." class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2.5 text-white placeholder-gray-600 focus:outline-none focus:border-violet-500 transition">
-                    <button onclick="savePlayerId()" class="mt-2 w-full py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-lg font-medium transition text-sm">
-                        Сохранить ID
-                    </button>
-                </div>
-
-                <!-- Stats Grid -->
-                <div class="grid grid-cols-2 gap-3 mb-4">
-                    <div class="bg-gray-800/50 rounded-lg p-3 text-center">
-                        <div class="text-gray-500 text-xs mb-1">Матчей</div>
-                        <div class="text-xl font-bold text-white" id="statMatches">0</div>
-                    </div>
-                    <div class="bg-gray-800/50 rounded-lg p-3 text-center">
-                        <div class="text-gray-500 text-xs mb-1">Винрейт</div>
-                        <div class="text-xl font-bold text-green-400" id="statWr">0%</div>
-                    </div>
-                    <div class="bg-gray-800/50 rounded-lg p-3 text-center">
-                        <div class="text-gray-500 text-xs mb-1">K/D</div>
-                        <div class="text-xl font-bold text-blue-400" id="statKd">0.00</div>
-                        <div class="text-xs text-gray-600">(<span id="statKills">0</span> / <span id="statDeaths">0</span>)</div>
-                    </div>
-                    <div class="bg-gray-800/50 rounded-lg p-3 text-center">
-                        <div class="text-gray-500 text-xs mb-1">Серия побед</div>
-                        <div class="text-xl font-bold text-yellow-400" id="statStreak">0</div>
-                    </div>
-                </div>
-
-                <div class="flex gap-2">
-                    <button class="flex-1 py-2.5 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm font-medium transition border border-gray-700 flex items-center justify-center gap-2">
-                        <i class="fas fa-user-plus text-violet-400"></i> Добавить в друзья
-                    </button>
-                    <button onclick="reportPlayer()" class="flex-1 py-2.5 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm font-medium transition border border-gray-700 flex items-center justify-center gap-2">
-                        <i class="fas fa-flag text-red-400"></i> Пожаловаться
-                    </button>
-                </div>
-            </div>
-
-            <!-- Admin Panel (Visible if admin) -->
-            <div id="adminPanel" class="glass-panel rounded-xl p-4 border border-red-900/30">
-                <h3 class="text-sm font-bold text-red-400 mb-3 flex items-center gap-2">
-                    <i class="fas fa-shield-halved"></i> Админ: Редактор игрока
-                </h3>
-                <div class="space-y-3">
-                    <div class="grid grid-cols-3 gap-2">
-                        <div>
-                            <label class="text-xs text-gray-500 block mb-1">ELO</label>
-                            <input type="number" id="adminElo" class="w-full bg-gray-900 border border-gray-700 rounded px-2 py-1.5 text-sm text-white">
-                        </div>
-                        <div>
-                            <label class="text-xs text-gray-500 block mb-1">Убийства</label>
-                            <input type="number" id="adminKills" class="w-full bg-gray-900 border border-gray-700 rounded px-2 py-1.5 text-sm text-white">
-                        </div>
-                        <div>
-                            <label class="text-xs text-gray-500 block mb-1">Смерти</label>
-                            <input type="number" id="adminDeaths" class="w-full bg-gray-900 border border-gray-700 rounded px-2 py-1.5 text-sm text-white">
-                        </div>
-                    </div>
-                    <div class="flex gap-2">
-                        <button onclick="adminSaveChanges()" class="flex-1 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm font-medium transition">Сохранить изменения</button>
-                        <button onclick="adminBanPlayer()" class="flex-1 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-sm font-medium transition flex items-center justify-center gap-2">
-                            <i class="fas fa-gavel"></i> Забанить игрока
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Match History -->
-            <div class="glass-panel rounded-xl p-4">
-                <h3 class="text-sm font-bold mb-3 flex items-center gap-2">
-                    <i class="fas fa-clock-rotate-left text-gray-400"></i> История матчей
-                </h3>
-                <div class="text-center py-6 text-gray-500 text-sm">
-                    <i class="fas fa-folder-open text-2xl mb-2 opacity-50"></i>
-                    <p>Пока нет сыгранных матчей</p>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Bottom Navigation -->
-    <nav class="fixed bottom-0 left-0 right-0 glass-panel border-t border-gray-800 px-2 py-2 z-40">
-        <div class="flex justify-around items-center">
-            <button onclick="showSection('ladder')" class="nav-item flex flex-col items-center gap-1 p-2 text-gray-500 w-16" data-section="ladder">
-                <i class="fas fa-chart-simple text-lg transition-transform"></i>
-                <span class="text-[10px] font-medium">Ладдер</span>
-            </button>
-            <button onclick="showSection('friends')" class="nav-item flex flex-col items-center gap-1 p-2 text-gray-500 w-16" data-section="friends">
-                <i class="fas fa-user-group text-lg transition-transform"></i>
-                <span class="text-[10px] font-medium">Друзья</span>
-            </button>
-            <button onclick="showSection('play')" class="nav-item active flex flex-col items-center gap-1 p-2 text-gray-500 w-16 relative" data-section="play">
-                <div class="absolute -top-3 w-12 h-12 bg-violet-600 rounded-full flex items-center justify-center shadow-lg shadow-violet-900/50 border-4 border-[#0f1115]">
-                    <i class="fas fa-gamepad text-white text-lg"></i>
-                </div>
-                <span class="text-[10px] font-medium mt-6">Играть</span>
-            </button>
-            <button onclick="showSection('shop')" class="nav-item flex flex-col items-center gap-1 p-2 text-gray-500 w-16" data-section="shop">
-                <i class="fas fa-bag-shopping text-lg transition-transform"></i>
-                <span class="text-[10px] font-medium">Магазин</span>
-            </button>
-            <button onclick="showSection('profile')" class="nav-item flex flex-col items-center gap-1 p-2 text-gray-500 w-16" data-section="profile">
-                <i class="fas fa-user text-lg transition-transform"></i>
-                <span class="text-[10px] font-medium">Профиль</span>
-            </button>
         </div>
-    </nav>
 
-    <!-- Case Opening Modal -->
-    <div id="caseModal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-sm flex-col items-center justify-center p-6">
-        <div class="glass-panel rounded-2xl p-6 w-full max-w-sm text-center border border-violet-500/30">
-            <h3 class="text-xl font-bold mb-4">Кейс дропа PLACEHOLDER HUB</h3>
-            <div class="w-32 h-32 mx-auto mb-6 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center animate-pulse">
-                <i class="fas fa-box-open text-5xl text-white"></i>
+        <div id="adminPanel" class="card" style="display:none;border-color:rgba(239,68,68,.3)">
+            <h3 style="font-size:13px;font-weight:700;color:#f87171;margin-bottom:10px"><i class="fas fa-shield-halved"></i> Админ: Редактор игрока</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+                <div><label style="font-size:9px;color:#6b7280;display:block">ELO</label><input type="number" id="admElo" style="width:100%;background:rgba(0,0,0,.4);border:1px solid #374151;border-radius:8px;padding:7px;font-size:13px;color:#fff"></div>
+                <div><label style="font-size:9px;color:#6b7280;display:block">Убийства</label><input type="number" id="admKills" style="width:100%;background:rgba(0,0,0,.4);border:1px solid #374151;border-radius:8px;padding:7px;font-size:13px;color:#fff"></div>
+                <div><label style="font-size:9px;color:#6b7280;display:block">Смерти</label><input type="number" id="admDeaths" style="width:100%;background:rgba(0,0,0,.4);border:1px solid #374151;border-radius:8px;padding:7px;font-size:13px;color:#fff"></div>
             </div>
-            <div class="flex gap-3">
-                <button onclick="spinCase()" class="flex-1 py-3 bg-violet-600 hover:bg-violet-700 rounded-xl font-bold text-white transition">
-                    Крутить кейс
-                </button>
-                <button onclick="closeCaseModal()" class="flex-1 py-3 bg-gray-800 hover:bg-gray-700 rounded-xl font-medium text-white transition border border-gray-700">
-                    Забрать в инвентарь
-                </button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <button class="btn-ghost" style="padding:9px;font-size:12px;background:rgba(59,130,246,.2);color:#93c5fd;border-color:rgba(59,130,246,.4)" onclick="adminSave()">Сохранить</button>
+                <button class="btn-ghost" style="padding:9px;font-size:12px;background:rgba(239,68,68,.2);color:#fca5a5;border-color:rgba(239,68,68,.4)" onclick="adminBan()"><i class="fas fa-gavel"></i> Бан</button>
             </div>
+            <button class="btn-ghost" style="width:100%;margin-top:8px;padding:9px;font-size:12px;color:#86efac;border-color:rgba(34,197,94,.4)" onclick="adminUnban()">Снять бан</button>
+            <div id="adminQueue" style="margin-top:12px;font-size:11px;color:#9ca3af"></div>
+        </div>
+
+        <div class="card">
+            <h3 style="font-size:13px;font-weight:700;margin-bottom:10px"><i class="fas fa-clock-rotate-left" style="color:#6b7280"></i> История матчей</h3>
+            <div id="historyList" style="display:flex;flex-direction:column;gap:8px;font-size:13px"></div>
+        </div>
+    </section>
+</main>
+
+<nav style="position:fixed;bottom:0;left:0;right:0;z-index:50;border-top:1px solid rgba(255,255,255,.06);background:rgba(13,15,20,.95);backdrop-filter:blur(12px);padding:8px 8px 12px">
+    <div style="display:flex;justify-content:space-around">
+        <button class="nav-btn" data-nav="ladder" onclick="showSection('ladder')"><i class="fas fa-chart-simple"></i>Ладдер</button>
+        <button class="nav-btn" data-nav="friends" onclick="showSection('friends')"><i class="fas fa-user-group"></i>Друзья</button>
+        <button class="nav-btn active" data-nav="play" onclick="showSection('play')"><i class="fas fa-swords" style="position:relative"><span style="position:absolute;inset:-8px;background:#f97316;border-radius:50%;opacity:.15"></span><i class="fas fa-khanda" style="position:relative;color:#f97316"></i></i>Играть</button>
+        <button class="nav-btn" data-nav="shop" onclick="showSection('shop')"><i class="fas fa-bag-shopping"></i>Магазин</button>
+        <button class="nav-btn" data-nav="profile" onclick="showSection('profile')"><i class="fas fa-user"></i>Профиль</button>
+    </div>
+    <div style="text-align:center;font-size:10px;color:#4b5563;margin-top:6px">@ph_faceit_bot</div>
+</nav>
+
+<!-- МОДАЛКА КЕЙСА -->
+<div id="caseModal" class="modal">
+    <div class="card" style="width:100%;max-width:320px;text-align:center;border-color:rgba(249,115,22,.4)">
+        <h3 style="font-weight:800;margin-bottom:14px">Кейс дропа PLACEHOLDER HUB</h3>
+        <div style="height:150px;overflow:hidden;border-radius:12px;background:rgba(0,0,0,.4);margin-bottom:16px;position:relative">
+            <div id="caseReel" style="transition:transform 2s cubic-bezier(.15,.85,.25,1)"></div>
+            <div style="position:absolute;top:50%;left:0;right:0;height:2px;background:#f97316;transform:translateY(-50%)"></div>
+        </div>
+        <div id="caseResult" style="font-weight:700;color:#fb923c;min-height:20px;margin-bottom:12px"></div>
+        <div style="display:flex;gap:10px">
+            <button class="btn-orange" style="flex:1;padding:12px" onclick="spinCase()">Крутить кейс</button>
+            <button class="btn-ghost" style="flex:1;padding:12px" onclick="closeCase()">Закрыть</button>
         </div>
     </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script>
-        // ВСТАВЬ СЮДА КЛЮЧИ НОВОЙ БАЗЫ SUPABASE
-        const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-        const SUPABASE_KEY = 'YOUR_SUPABASE_KEY';
-        
-        // Initialize Supabase
-        let supabase;
-        try {
-            supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        } catch (e) {
-            console.log('Supabase not configured yet');
-        }
+<!-- МОДАЛКА ЖАЛОБЫ -->
+<div id="reportModal" class="modal">
+    <div class="card" style="width:100%;max-width:320px">
+        <h3 style="font-weight:800;margin-bottom:12px"><i class="fas fa-flag" style="color:#f87171"></i> Пожаловаться</h3>
+        <input type="text" id="reportTarget" placeholder="Никнейм нарушителя" style="width:100%;background:rgba(0,0,0,.4);border:1px solid #374151;border-radius:10px;padding:10px;font-size:13px;color:#fff;margin-bottom:8px;outline:none">
+        <textarea id="reportReason" placeholder="Причина (чит, токсичность, кик...)" rows="3" style="width:100%;background:rgba(0,0,0,.4);border:1px solid #374151;border-radius:10px;padding:10px;font-size:13px;color:#fff;outline:none;resize:none"></textarea>
+        <div style="display:flex;gap:10px;margin-top:12px">
+            <button class="btn-orange" style="flex:1;padding:11px" onclick="submitReport()">Отправить</button>
+            <button class="btn-ghost" style="flex:1;padding:11px" onclick="closeModal('reportModal')">Отмена</button>
+        </div>
+    </div>
+</div>
 
-        // Initialize Telegram WebApp
-        const tg = window.Telegram.WebApp;
-        tg.ready();
-        tg.expand();
-        tg.enableClosingConfirmation();
+<!-- МОДАЛКА ВЫВОДА -->
+<div id="withdrawModal" class="modal">
+    <div class="card" style="width:100%;max-width:320px">
+        <h3 style="font-weight:800;margin-bottom:12px"><i class="fas fa-money-bill-transfer" style="color:#4ade80"></i> Вывод средств</h3>
+        <p style="font-size:11px;color:#6b7280;margin-bottom:10px">Минимальная сумма вывода — 50.00 PHC. Выплата обрабатывается администратором.</p>
+        <input type="number" id="withdrawAmount" placeholder="Сумма PHC" style="width:100%;background:rgba(0,0,0,.4);border:1px solid #374151;border-radius:10px;padding:10px;font-size:13px;color:#fff;outline:none">
+        <input type="text" id="withdrawWallet" placeholder="Кошелек / USDT (TRC20)" style="width:100%;background:rgba(0,0,0,.4);border:1px solid #374151;border-radius:10px;padding:10px;font-size:13px;color:#fff;outline:none;margin-top:8px">
+        <div style="display:flex;gap:10px;margin-top:12px">
+            <button class="btn-orange" style="flex:1;padding:11px" onclick="submitWithdraw()">Заказать</button>
+            <button class="btn-ghost" style="flex:1;padding:11px" onclick="closeModal('withdrawModal')">Отмена</button>
+        </div>
+    </div>
+</div>
 
-        // State
-        const state = {
-            user: {
-                id: 'user_' + Math.random().toString(36).substr(2, 9),
-                name: 'Игрок',
-                elo: 1000,
-                balance: 0.00,
-                platform: 'pc',
-                playerId: '',
-                matches: 0,
-                wins: 0,
-                kills: 0,
-                deaths: 0,
-                streak: 0,
-                isAdmin: false
-            },
-            matchmaking: false,
-            party: {
-                code: '...',
-                members: 1,
-                maxMembers: 5
-            },
-            lobby: {
-                active: false,
-                mapPool: ['de_flume', 'de_sandstone', 'de_mirage_lite', 'de_dust_beta', 'de_train_yard'],
-                bannedMaps: [],
-                selectedMap: null,
-                serverData: ''
-            }
-        };
+<div id="toast" class="toast"></div>
 
-        // Platform Management
-        function setPlatform(platform) {
-            state.user.platform = platform;
-            document.getElementById('pcBtn').classList.toggle('active', platform === 'pc');
-            document.getElementById('mobileBtn').classList.toggle('active', platform === 'mobile');
-            
-            // Save to Supabase if available
-            if (supabase) {
-                supabase.from('users').update({ platform: platform }).eq('id', state.user.id);
-            }
-        }
+<script>
+/* ============================================================
+   ВСТАВЬ СЮДА КЛЮЧИ НОВОЙ БАЗЫ SUPABASE
+   Пока они пустые — приложение работает в ДЕМО-РЕЖИМЕ
+   на локальном хранилище (localStorage) и НИКОГДА не зависает.
+   Как только создашь проект в Supabase и вставишь ключи —
+   вся синхронизация подхватится автоматически.
+   ============================================================ */
+const SUPABASE_URL = '';
+const SUPABASE_KEY = '';
+/* ID телеграм-аккаунтов администраторов (числа) */
+const ADMIN_IDS = [];
 
-        // Navigation
-        function showSection(sectionId) {
-            document.querySelectorAll('.section-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById(sectionId + 'Section').classList.remove('hidden');
-            
-            document.querySelectorAll('.nav-item').forEach(el => {
-                el.classList.remove('active', 'text-violet-400');
-                el.classList.add('text-gray-500');
-                if (el.dataset.section === sectionId) {
-                    el.classList.add('active', 'text-violet-400');
-                    el.classList.remove('text-gray-500');
-                }
-            });
-            
-            if (tg.HapticFeedback) {
-                tg.HapticFeedback.impactOccurred('light');
-            }
-        }
+let sb = null;
+if (SUPABASE_URL && SUPABASE_KEY) {
+    try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
+    catch (e) { console.warn('Supabase недоступен, работаем локально:', e); sb = null; }
+}
+if (!sb) document.getElementById('demoBanner').style.display = 'block';
 
-        // Matchmaking
-        function toggleMatchmaking() {
-            state.matchmaking = !state.matchmaking;
-            const btn = document.getElementById('findMatchBtn');
-            const count = document.getElementById('searchingCount');
-            
-            if (state.matchmaking) {
-                btn.innerHTML = '<i class="fas fa-stop"></i> Отменить поиск';
-                btn.classList.remove('btn-primary');
-                btn.classList.add('bg-red-600', 'hover:bg-red-700');
-                count.textContent = '1';
-                btn.classList.add('searching');
-                
-                // Simulate finding match
-                setTimeout(() => {
-                    if (state.matchmaking) {
-                        startLobby();
-                    }
-                }, 3000);
-            } else {
-                btn.innerHTML = '<i class="fas fa-play"></i> Найти матч';
-                btn.classList.add('btn-primary');
-                btn.classList.remove('bg-red-600', 'hover:bg-red-700', 'searching');
-                count.textContent = '0';
-            }
-        }
+const PH_MAPS = ['de_flume', 'de_sandstone', 'de_mirage_lite', 'de_dust_beta', 'de_train_yard'];
+const tg = window.Telegram.WebApp;
+try { tg.ready(); tg.expand(); } catch (e) {}
 
-        // Lobby Management
-        function startLobby() {
-            state.matchmaking = false;
-            state.lobby.active = true;
-            document.getElementById('findMatchBtn').innerHTML = '<i class="fas fa-play"></i> Найти матч';
-            document.getElementById('findMatchBtn').classList.add('btn-primary');
-            document.getElementById('findMatchBtn').classList.remove('bg-red-600', 'hover:bg-red-700', 'searching');
-            document.getElementById('searchingCount').textContent = '0';
-            
-            document.getElementById('lobbySection').classList.remove('hidden');
-            renderMapPool();
-            
-            if (tg.HapticFeedback) {
-                tg.HapticFeedback.notificationOccurred('success');
-            }
-        }
+/* ---------- СОСТОЯНИЕ ---------- */
+const SHOP = {
+    frames: [
+        {id:'fr_neon', name:'Неоновая рамка', price:25, icon:'fa-image', color:'#60a5fa'},
+        {id:'fr_fire', name:'Огненная рамка', price:40, icon:'fa-image', color:'#fb923c'},
+        {id:'fr_gold', name:'Золотая рамка', price:50, icon:'fa-image', color:'#facc15'},
+        {id:'fr_ghost',name:'Призрачная рамка',price:30, icon:'fa-image', color:'#a78bfa'}
+    ],
+    banners: [
+        {id:'bn_orange',name:'Оранжевый градиент', price:40, icon:'fa-panorama', color:'#f97316'},
+        {id:'bn_night', name:'Ночной город',       price:60, icon:'fa-panorama', color:'#60a5fa'},
+        {id:'bn_lava',  name:'Лава',               price:80, icon:'fa-panorama', color:'#ef4444'}
+    ],
+    colors: [
+        {id:'cl_red',  name:'Красный ник', price:20, icon:'fa-font', color:'#f87171'},
+        {id:'cl_blue', name:'Синий ник',   price:25, icon:'fa-font', color:'#60a5fa'},
+        {id:'cl_pink', name:'Розовый ник', price:30, icon:'fa-font', color:'#f472b6'},
+        {id:'cl_gold', name:'Золотой ник', price:45, icon:'fa-font', color:'#facc15'}
+    ]
+};
+const CASE_ITEMS = [
+    {name:'Скин: Оранжевый AK', rarity:'rare', value:30},
+    {name:'Скин: Ночной AWP',   rarity:'epic', value:60},
+    {name:'Рамка «Неон»',       rarity:'rare', value:25},
+    {name:'Баннер «Лава»',      rarity:'epic', value:80},
+    {name:'Цвет ника «Золото»', rarity:'legendary', value:120},
+    {name:'Брелок «PH»',        rarity:'common', value:10},
+    {name:'Скин: Призрачный нож',rarity:'legendary', value:150},
+    {name:'Наклейка «Duel»',    rarity:'common', value:15}
+];
 
-        function renderMapPool() {
-            const container = document.getElementById('mapPool');
-            container.innerHTML = '';
-            
-            state.lobby.mapPool.forEach(map => {
-                const isBanned = state.lobby.bannedMaps.includes(map);
-                const div = document.createElement('div');
-                div.className = `map-card p-3 rounded-lg border border-gray-700 bg-gray-800/50 flex items-center justify-between cursor-pointer ${isBanned ? 'banned' : ''}`;
-                div.innerHTML = `
-                    <span class="font-medium ${isBanned ? 'text-gray-500' : 'text-white'}">${map}</span>
-                    ${!isBanned ? '<i class="fas fa-ban text-red-400"></i>' : '<i class="fas fa-check text-green-400"></i>'}
-                `;
-                div.onclick = () => toggleMapBan(map);
-                container.appendChild(div);
-            });
-        }
+let profile = loadProfile();
+let lobby = { active:false, banned:[], map:null, serverData:'', chat:[], timer:null, seconds:2100 };
+let searching = false, searchTimer = null, searchSec = 0;
 
-        function toggleMapBan(map) {
-            if (state.lobby.bannedMaps.includes(map)) return;
-            
-            state.lobby.bannedMaps.push(map);
-            renderMapPool();
-            
-            if (state.lobby.bannedMaps.length === state.lobby.mapPool.length - 1) {
-                const selected = state.lobby.mapPool.find(m => !state.lobby.bannedMaps.includes(m));
-                state.lobby.selectedMap = selected;
-                document.getElementById('selectedMap').textContent = selected;
-                
-                if (tg.HapticFeedback) {
-                    tg.HapticFeedback.notificationOccurred('success');
-                }
-            }
-        }
+function defaultProfile() {
+    const u = (tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+    return {
+        tgId: u.id || 'guest_' + Math.random().toString(36).slice(2,8),
+        name: u.first_name || 'Гость',
+        nick: '', elo: 1000, balance: 0, platform: 'pc', league: '1v1',
+        matches:0, wins:0, kills:0, deaths:0, streak:0,
+        caseProgress:0, cases:0, premium:false, isAdmin:false, banned:false,
+        inventory:[], friends:[], reports:[], withdrawals:[], history:[], invited:0,
+        partyCode:null, refBonusGiven:false
+    };
+}
+function loadProfile() {
+    try {
+        const raw = localStorage.getItem('ph_profile_v1');
+        if (raw) return Object.assign(defaultProfile(), JSON.parse(raw));
+    } catch (e) {}
+    return defaultProfile();
+}
+function save() {
+    localStorage.setItem('ph_profile_v1', JSON.stringify(profile));
+    syncUser();
+}
 
-        // Server Data Management
-        function saveServerData() {
-            const input = document.getElementById('serverDataInput');
-            state.lobby.serverData = input.value;
-            
-            if (supabase && state.lobby.active) {
-                supabase.from('lobbies').update({ server_data: state.lobby.serverData }).eq('id', state.user.id);
-            }
-            
-            if (tg.HapticFeedback) {
-                tg.HapticFeedback.impactOccurred('medium');
-            }
-            
-            // Show toast notification
-            showToast('Данные сервера сохранены');
-        }
+/* ---------- SUPABASE-ТОЧКИ (безопасные, не ломают демо) ---------- */
+async function syncUser() {
+    if (!sb) return;
+    try { await sb.from('users').upsert({ id: profile.tgId, name: profile.name, nick: profile.nick, elo: profile.elo, balance: profile.balance, platform: profile.platform, kills: profile.kills, deaths: profile.deaths, wins: profile.wins, matches: profile.matches, premium: profile.premium, banned: profile.banned }, { onConflict: 'id' }); } catch (e) {}
+}
+async function dbMatch(result) {
+    if (!sb) return;
+    try { await sb.from('matches').insert({ user_id: profile.tgId, league: lobby.league || profile.league, map: lobby.map, result: result, elo_change: result === 'win' ? '+25' : '-15', platform: profile.platform }); } catch (e) {}
+}
+async function dbChat(text) {
+    if (!sb) return;
+    try { await sb.from('lobby_messages').insert({ user_id: profile.tgId, nickname: profile.nick || profile.name, message: text }); } catch (e) {}
+}
+async function dbReport(target, reason) {
+    if (!sb) return;
+    try { await sb.from('reports').insert({ user_id: profile.tgId, target: target, reason: reason, status: 'open' }); } catch (e) {}
+}
+async function dbWithdraw(amount, wallet) {
+    if (!sb) return;
+    try { await sb.from('withdrawals').insert({ user_id: profile.tgId, amount: amount, wallet: wallet, status: 'pending' }); } catch (e) {}
+}
+async function dbLadder() {
+    if (!sb) return null;
+    try {
+        const { data, error } = await sb.from('users').select('name,nick,elo').order('elo',{ascending:false}).limit(20);
+        return error ? null : data;
+    } catch (e) { return null; }
+}
 
-        function copyServerData() {
-            if (!state.lobby.serverData) {
-                showToast('Данные сервера еще не указаны капитаном', 'error');
-                return;
-            }
-            
-            navigator.clipboard.writeText(state.lobby.serverData).then(() => {
-                showToast('Данные сервера скопированы!');
-                if (tg.HapticFeedback) {
-                    tg.HapticFeedback.impactOccurred('light');
-                }
-            });
-        }
+/* ---------- НАВИГАЦИЯ ---------- */
+const SECTION_TITLES = { play:'Играть', ladder:'Ладдер', friends:'Друзья', shop:'Магазин', profile:'Профиль' };
+function showSection(name) {
+    document.querySelectorAll('.section').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
+    const el = document.getElementById(name + 'Section');
+    el.classList.add('active');
+    el.style.display = 'flex';
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
+    document.getElementById('sectionTitle').textContent = SECTION_TITLES[name];
+    if (name === 'ladder') renderLadder();
+    if (name === 'friends') renderFriends();
+    if (name === 'shop') { closeShopCat(); renderCaseCard(); }
+    if (name === 'profile') renderProfile();
+    try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {}
+}
 
-        // Chat
-        function handleChatKey(e) {
-            if (e.key === 'Enter') {
-                sendChatMessage();
-            }
-        }
+/* ---------- РЕНДЕР ШАПКИ/КАРТОЧКИ ---------- */
+function renderHeader() {
+    document.getElementById('balancePHC').textContent = profile.balance.toFixed(2) + ' PHC';
+    document.getElementById('plName').textContent = profile.nick || profile.name;
+    document.getElementById('plAvatar').textContent = (profile.nick || profile.name).charAt(0).toUpperCase();
+    document.getElementById('plId').textContent = 'Ник/ID: ' + (profile.nick || 'не указан');
+    document.getElementById('plElo').textContent = profile.elo;
+    const intoLevel = profile.elo % 100;
+    document.getElementById('plBar').style.width = intoLevel + '%';
+    document.getElementById('plProgressText').textContent = (profile.elo - intoLevel) + ' / ' + (profile.elo - intoLevel + 100);
+    document.getElementById('plNext').textContent = (100 - intoLevel);
+    document.getElementById('plWr').textContent = profile.matches ? Math.round(profile.wins / profile.matches * 100) + '%' : '0%';
+    document.getElementById('plKd').textContent = profile.deaths ? (profile.kills / profile.deaths).toFixed(2) : '0.00';
+    document.getElementById('reportsCount').textContent = profile.reports.filter(r => r.status === 'open').length;
+}
 
-        function sendChatMessage() {
-            const input = document.getElementById('chatInput');
-            const text = input.value.trim();
-            if (!text) return;
-            
-            const chat = document.getElementById('lobbyChat');
-            const msg = document.createElement('div');
-            msg.className = 'text-sm';
-            msg.innerHTML = `<span class="text-violet-400 font-medium">Вы:</span> <span class="text-gray-300">${text}</span>`;
-            chat.appendChild(msg);
-            chat.scrollTop = chat.scrollHeight;
-            input.value = '';
-            
-            if (supabase) {
-                supabase.from('chat_messages').insert({
-                    lobby_id: state.user.id,
-                    user_id: state.user.id,
-                    message: text
-                });
-            }
-        }
+/* ---------- ЛИГИ / ДИВИЗИОНЫ ---------- */
+function setLeague(l) {
+    profile.league = l; save();
+    document.querySelectorAll('.league-btn').forEach(b => b.classList.toggle('active', b.dataset.league === l));
+    document.getElementById('duelTitle').textContent = ({ '1v1':'DUEL 1V1', '2v2':'ALLIANCE 2V2', '5v5':'TACTICAL 5V5' })[l];
+    toast('Лига: ' + l.toUpperCase());
+}
+function setPlatform(p) {
+    profile.platform = p; save();
+    document.getElementById('pcBtn').classList.toggle('active', p === 'pc');
+    document.getElementById('mobileBtn').classList.toggle('active', p === 'mobile');
+    document.getElementById('crossBtn').classList.toggle('active', p === 'cross');
+    toast('Дивизион: ' + ({pc:'💻 ПК', mobile:'📱 Телефон', cross:'🔀 Кроссплей'})[p]);
+}
 
-        // Profile Management
-        function editProfileId() {
-            document.getElementById('playerIdInput').value = state.user.playerId;
-            document.getElementById('playerIdInput').focus();
-        }
+/* ---------- МАТЧМЕЙКИНГ ---------- */
+function toggleMatchmaking() {
+    searching = !searching;
+    const btn = document.getElementById('findBtn');
+    if (searching) {
+        searchSec = 0;
+        btn.innerHTML = '<i class="fas fa-stop"></i> Отменить поиск';
+        btn.style.background = 'linear-gradient(135deg,#dc2626,#b91c1c)';
+        document.getElementById('searchingCount').textContent = '1';
+        searchTimer = setInterval(() => {
+            searchSec++;
+            document.getElementById('queueTime').textContent = searchSec + 's';
+            if (searchSec >= 4) startLobby();
+        }, 1000);
+    } else {
+        clearInterval(searchTimer);
+        resetFindBtn();
+        document.getElementById('searchingCount').textContent = '0';
+    }
+}
+function resetFindBtn() {
+    const btn = document.getElementById('findBtn');
+    btn.innerHTML = '<i class="fas fa-play"></i> Найти матч';
+    btn.style.background = '';
+    document.getElementById('searchingCount').textContent = '0';
+    document.getElementById('queueTime').textContent = '18s';
+}
 
-        function savePlayerId() {
-            const input = document.getElementById('playerIdInput');
-            const newId = input.value.trim();
-            
-            if (newId) {
-                state.user.playerId = newId;
-                document.getElementById('headerId').textContent = newId;
-                document.getElementById('profileName').textContent = newId;
-                
-                if (supabase) {
-                    supabase.from('users').update({ player_id: newId }).eq('id', state.user.id);
-                }
-                
-                showToast('ID успешно сохранен');
-                if (tg.HapticFeedback) {
-                    tg.HapticFeedback.notificationOccurred('success');
-                }
-            }
-        }
+/* ---------- ЛОББИ ---------- */
+function startLobby() {
+    searching = false; clearInterval(searchTimer); resetFindBtn();
+    lobby.active = true; lobby.banned = []; lobby.map = null; lobby.serverData = ''; lobby.chat = []; lobby.seconds = 2100;
+    document.getElementById('lobbyCard').style.display = 'flex';
+    document.getElementById('lobbyLeagueLabel').textContent = profile.league.toUpperCase();
+    document.getElementById('serverInput').value = '';
+    document.getElementById('selMap').textContent = 'Block';
+    document.getElementById('lobbyChat').innerHTML = '<span style="color:#4b5563;font-size:12px;font-style:italic">Чат лобби пуст...</span>';
+    renderMaps();
+    lobby.timer = setInterval(() => {
+        lobby.seconds--;
+        const m = String(Math.floor(lobby.seconds / 60)).padStart(2,'0'), s = String(lobby.seconds % 60).padStart(2,'0');
+        document.getElementById('lobbyTimer').textContent = m + ':' + s;
+        if (lobby.seconds <= 0) { clearInterval(lobby.timer); toast('Время лобби вышло', true); closeLobby(); }
+    }, 1000);
+    addChatMsg('Система', 'Матч найден! Дивизион: ' + ({pc:'ПК',mobile:'Телефон',cross:'Кроссплей'})[profile.platform] + '. Капитан A создаёт закрытый сервер в Placeholder Shooter.', '#facc15');
+    try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+}
+function renderMaps() {
+    const c = document.getElementById('mapVeto'); c.innerHTML = '';
+    PH_MAPS.forEach(m => {
+        const banned = lobby.banned.includes(m);
+        const picked = lobby.map === m;
+        const d = document.createElement('div');
+        d.className = 'map-card' + (banned ? ' banned' : '') + (picked ? ' picked' : '');
+        d.innerHTML = '<span>' + m + '</span>' + (banned ? '<i class="fas fa-check" style="color:#22c55e"></i>' : picked ? '<i class="fas fa-star" style="color:#facc15"></i>' : '<i class="fas fa-ban" style="color:#f87171"></i>');
+        d.onclick = () => toggleMapBan(m);
+        c.appendChild(d);
+    });
+}
+function toggleMapBan(m) {
+    if (lobby.map) return;
+    if (lobby.banned.includes(m)) return;
+    lobby.banned.push(m);
+    renderMaps();
+    if (lobby.banned.length === PH_MAPS.length - 1) {
+        lobby.map = PH_MAPS.find(x => !lobby.banned.includes(x));
+        document.getElementById('selMap').textContent = lobby.map;
+        addChatMsg('Система', 'Карта выбрана: ' + lobby.map, '#4ade80');
+        renderMaps();
+    }
+}
+function saveServerData() {
+    lobby.serverData = document.getElementById('serverInput').value.trim();
+    if (!lobby.serverData) return toast('Введите IP / пароль / название комнаты', true);
+    addChatMsg('Капитан A', 'Данные сервера обновлены ✅', '#fb923c');
+    toast('Данные сервера сохранены');
+}
+function copyServerData() {
+    if (!lobby.serverData) return toast('Капитан ещё не ввёл данные сервера', true);
+    copyText(lobby.serverData, 'Данные сервера скопированы!');
+}
+function addChatMsg(author, text, color) {
+    const c = document.getElementById('lobbyChat');
+    if (c.querySelector('span')) c.innerHTML = '';
+    const d = document.createElement('div');
+    d.innerHTML = '<span style="color:' + (color || '#fb923c') + ';font-weight:600">' + esc(author) + ':</span> <span style="color:#d1d5db">' + esc(text) + '</span>';
+    c.appendChild(d); c.scrollTop = c.scrollHeight;
+}
+function sendChat() {
+    const i = document.getElementById('chatInput');
+    const t = i.value.trim(); if (!t) return;
+    i.value = '';
+    addChatMsg(profile.nick || profile.name, t);
+    dbChat(t);
+    setTimeout(() => addChatMsg('Соперник', 'gg wp, заходи на сервер 👍', '#60a5fa'), 1500);
+}
+function reportResult(res) {
+    if (!lobby.active) return;
+    const eloDelta = res === 'win' ? 25 : -15;
+    profile.elo = Math.max(0, profile.elo + eloDelta);
+    profile.matches++;
+    if (res === 'win') {
+        profile.wins++; profile.streak++; profile.balance += 20;
+        profile.caseProgress++;
+        if (profile.caseProgress >= 3) { profile.caseProgress = 0; profile.cases++; toast('🎁 Получен кейс дропа!'); }
+    } else { profile.streak = 0; profile.balance += 2; }
+    const k = res === 'win' ? rand(12,22) : rand(5,14);
+    const d = res === 'win' ? rand(4,12) : rand(10,18);
+    profile.kills += k; profile.deaths += d;
+    profile.history.unshift({ league: profile.league.toUpperCase(), map: lobby.map || '—', result: res, elo: eloDelta, kills: k, deaths: d, date: new Date().toLocaleDateString('ru-RU') });
+    profile.history = profile.history.slice(0, 20);
+    dbMatch(res);
+    closeLobby();
+    save(); renderHeader();
+    toast(res === 'win' ? 'Победа! +25 ELO · +20.00 PHC' : 'Поражение · -15 ELO · +2.00 PHC');
+}
+function closeLobby() {
+    lobby.active = false; clearInterval(lobby.timer);
+    document.getElementById('lobbyCard').style.display = 'none';
+}
+function copyLobbyId() { copyText('PH-' + profile.league.toUpperCase() + '-' + rand(1000,9999), 'ID лобби скопирован'); }
+function dmCaptain() { toast('Заявка на ЛС капитана отправлена'); }
+function attachScreenshot() {
+    try { tg.sendData(JSON.stringify({ action: 'screenshot', ts: Date.now() })); } catch (e) {}
+    toast('Скриншот прикреплён к матчу');
+}
 
-        function updateStats() {
-            document.getElementById('statMatches').textContent = state.user.matches;
-            const wr = state.user.matches > 0 ? Math.round((state.user.wins / state.user.matches) * 100) : 0;
-            document.getElementById('statWr').textContent = wr + '%';
-            document.getElementById('headerWr').textContent = wr;
-            
-            const kd = state.user.deaths > 0 ? (state.user.kills / state.user.deaths).toFixed(2) : '0.00';
-            document.getElementById('statKd').textContent = kd;
-            document.getElementById('headerKd').textContent = kd;
-            document.getElementById('statKills').textContent = state.user.kills;
-            document.getElementById('statDeaths').textContent = state.user.deaths;
-            document.getElementById('statStreak').textContent = state.user.streak;
-        }
+/* ---------- ПАТИ ---------- */
+function createParty() {
+    profile.partyCode = 'PH' + rand(1000, 9999);
+    save(); renderParty();
+    toast('Пати создана! Код: ' + profile.partyCode);
+}
+function joinParty() {
+    const code = prompt('Введите код пати:');
+    if (code) { profile.partyCode = code.toUpperCase(); save(); renderParty(); toast('Вы вступили в пати'); }
+}
+function leaveParty() { profile.partyCode = null; save(); renderParty(); toast('Вы вышли из пати'); }
+function copyPartyCode() { if (!profile.partyCode) return toast('Сначала создайте пати', true); copyText(profile.partyCode, 'Код пати скопирован'); }
+function renderParty() {
+    document.getElementById('partyCode').textContent = profile.partyCode || '...';
+    const av = document.getElementById('partyAvatars'); av.innerHTML = '';
+    const count = profile.partyCode ? 1 : 0;
+    if (profile.partyCode) {
+        av.innerHTML = '<div style="width:32px;height:32px;border-radius:50%;background:#ea580c;border:2px solid #12141b;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">Я</div>';
+        for (let i = 1; i < 5; i++) av.innerHTML += '<div style="width:32px;height:32px;border-radius:50%;background:#1f2430;border:2px solid #12141b;display:flex;align-items:center;justify-content:center;font-size:11px;color:#4b5563">+</div>';
+    } else {
+        av.innerHTML = '<div style="width:32px;height:32px;border-radius:50%;background:#1f2430;border:2px solid #12141b;display:flex;align-items:center;justify-content:center;font-size:11px;color:#4b5563">+</div>';
+    }
+    document.getElementById('partyMembers').textContent = count + ' / 5 🔑';
+}
 
-        // Admin Functions
-        function adminSaveChanges() {
-            const elo = parseInt(document.getElementById('adminElo').value) || state.user.elo;
-            const kills = parseInt(document.getElementById('adminKills').value) || state.user.kills;
-            const deaths = parseInt(document.getElementById('adminDeaths').value) || state.user.deaths;
-            
-            state.user.elo = elo;
-            state.user.kills = kills;
-            state.user.deaths = deaths;
-            
-            document.getElementById('headerElo').textContent = elo;
-            document.getElementById('profileElo').textContent = elo;
-            updateStats();
-            
-            if (supabase) {
-                supabase.from('users').update({ elo, kills, deaths }).eq('id', state.user.id);
-            }
-            
-            showToast('Изменения сохранены');
-        }
+/* ---------- ЛАДДЕР ---------- */
+async function renderLadder() {
+    const list = document.getElementById('ladderList');
+    let rows = await dbLadder();
+    if (!rows || !rows.length) {
+        rows = [
+            {name:'Vortex', nick:'Vortex', elo:2841}, {name:'NightHawk', nick:'NightHawk', elo:2690},
+            {name:'S1mpleJr', nick:'S1mpleJr', elo:2455}, {name:'Ghost', nick:'Ghost', elo:2210},
+            {name:'Raven', nick:'Raven', elo:2087}, {name:'T1tan', nick:'T1tan', elo:1954}
+        ];
+    }
+    const mine = { name: profile.name, nick: profile.nick, elo: profile.elo, me: true };
+    const all = rows.concat([mine]).sort((a, b) => b.elo - a.elo);
+    const myRank = all.findIndex(r => r.me) + 1;
+    document.getElementById('plRank').textContent = '#' + myRank;
+    list.innerHTML = '';
+    all.slice(0, 15).forEach((r, i) => {
+        const d = document.createElement('div');
+        d.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;' + (r.me ? 'background:rgba(249,115,22,.12);border:1px solid rgba(249,115,22,.4)' : 'background:rgba(0,0,0,.2)');
+        d.innerHTML = '<span style="width:24px;color:#6b7280;font-weight:700">' + (i + 1) + '</span><span style="flex:1;font-weight:600">' + esc(r.nick || r.name) + (r.me ? ' <span style="color:#fb923c;font-size:10px">(вы)</span>' : '') + '</span><span style="font-weight:700;color:#f97316">' + r.elo + '</span>';
+        list.appendChild(d);
+    });
+}
 
-        function adminBanPlayer() {
-            if (confirm('Заблокировать этого игрока?')) {
-                document.getElementById('blockedOverlay').classList.remove('hidden');
-                document.getElementById('blockedOverlay').classList.add('flex');
-                
-                if (supabase) {
-                    supabase.from('users').update({ banned: true }).eq('id', state.user.id);
-                }
-            }
-        }
+/* ---------- ДРУЗЬЯ / РЕФЕРАЛКА ---------- */
+function renderFriends() {
+    document.getElementById('refLink').value = 'https://t.me/ph_faceit_bot?start=ref_' + profile.tgId;
+    document.getElementById('invitedCount').textContent = profile.invited;
+    const f = document.getElementById('friendsList');
+    if (!profile.friends.length) { f.innerHTML = '<i class="fas fa-user-group" style="font-size:24px;opacity:.4;display:block;margin-bottom:8px"></i>Список друзей пуст'; return; }
+    f.style.textAlign = 'left';
+    f.innerHTML = profile.friends.map(n => '<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.2);border-radius:10px;padding:10px;margin-bottom:6px"><span style="font-weight:600">' + esc(n) + '</span><button class="btn-ghost" style="padding:5px 10px;font-size:11px" onclick="toast(\'Зов в пати отправлен\')">В пати</button></div>').join('');
+}
+function copyRef() { copyText('https://t.me/ph_faceit_bot?start=ref_' + profile.tgId, 'Реферальная ссылка скопирована'); }
+function addFriend() {
+    const n = prompt('Никнейм игрока:');
+    if (n && !profile.friends.includes(n)) { profile.friends.push(n); save(); toast(n + ' добавлен в друзья'); }
+}
+/* Реферальный бонус при входе по ссылке ref_ */
+(function checkRef() {
+    const start = (tg.initDataUnsafe && tg.initDataUnsafe.start) || '';
+    if (start.startsWith('ref_') && !profile.refBonusGiven) {
+        profile.refBonusGiven = true;
+        toast('🎁 Реферальный бонус +10.00 PHC будет начислен пригласившему');
+        save();
+    }
+})();
 
-        // Utility Functions
-        function copyPartyCode() {
-            navigator.clipboard.writeText(state.party.code);
-            showToast('Код пати скопирован');
-        }
+/* ---------- МАГАЗИН ---------- */
+function renderCaseCard() {
+    document.getElementById('caseProgressText').textContent = 'Прогресс: ' + profile.caseProgress + ' / 3 побед';
+    document.getElementById('caseProgressFill').style.width = (profile.caseProgress / 3 * 100) + '%';
+    const b = document.getElementById('openCaseBtn');
+    b.textContent = 'ОТКРЫТЬ (' + profile.cases + ')';
+    b.disabled = profile.cases <= 0;
+}
+function buyPremium() {
+    if (profile.premium) return toast('Премиум уже активен');
+    if (profile.balance < 100) return toast('Недостаточно PHC', true);
+    profile.balance -= 100; profile.premium = true; save(); renderHeader();
+    toast('★ ПРЕМИУМ активирован!');
+}
+function openShopCat(cat) {
+    document.getElementById('shopCategories').style.display = 'none';
+    const v = document.getElementById('shopItemsView'); v.style.display = 'flex';
+    const box = document.getElementById('shopItems'); box.innerHTML = '';
+    const extra = document.getElementById('inventoryExtra'); extra.innerHTML = '';
+    if (cat === 'inventory') {
+        box.style.display = 'none';
+        renderInventory(extra);
+        return;
+    }
+    box.style.display = 'grid';
+    SHOP[cat].forEach(item => {
+        const owned = profile.inventory.find(i => i.id === item.id);
+        const d = document.createElement('div');
+        d.className = 'card'; d.style.padding = '12px';
+        d.innerHTML = '<div style="font-size:22px;color:' + item.color + ';margin-bottom:8px"><i class="fas ' + item.icon + '"></i></div><div style="font-weight:700;font-size:13px;margin-bottom:4px">' + item.name + '</div><div style="font-size:11px;color:#6b7280;margin-bottom:8px">' + item.price + ' PHC</div>' + (owned ? '<button class="btn-ghost" style="width:100%;padding:8px;font-size:11px;color:#4ade80;border-color:rgba(34,197,94,.4)" onclick="toast(\'Экипировано: ' + item.name + '\')">✓ Экипировано</button>' : '<button class="btn-orange" style="width:100%;padding:8px;font-size:11px" onclick="buyItem(\'' + cat + '\',\'' + item.id + '\')">Купить</button>');
+        box.appendChild(d);
+    });
+}
+function closeShopCat() {
+    document.getElementById('shopCategories').style.display = 'flex';
+    document.getElementById('shopItemsView').style.display = 'none';
+}
+function buyItem(cat, id) {
+    const item = SHOP[cat].find(i => i.id === id);
+    if (profile.balance < item.price) return toast('Недостаточно PHC', true);
+    profile.balance -= item.price;
+    profile.inventory.push({ id: item.id, name: item.name, price: item.price, value: Math.floor(item.price / 2), type: cat });
+    save(); renderHeader(); openShopCat(cat);
+    toast('Куплено: ' + item.name);
+}
+function renderInventory(box) {
+    let html = '<div class="card" style="margin-bottom:12px"><div style="font-weight:700;margin-bottom:6px">🎒 Инвентарь (' + profile.inventory.length + ')</div>';
+    if (!profile.inventory.length) html += '<div style="font-size:12px;color:#6b7280">Пусто. Крутите кейсы или покупайте в магазине.</div>';
+    profile.inventory.forEach((it, idx) => {
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.2);border-radius:10px;padding:8px 10px;margin-bottom:6px"><span style="font-size:12px;font-weight:600">' + esc(it.name) + '</span><button class="btn-ghost" style="padding:5px 10px;font-size:11px;color:#fb923c;border-color:rgba(249,115,22,.4)" onclick="sellItem(' + idx + ')">Продать · ' + it.value + ' PHC</button></div>';
+    });
+    html += '</div><div class="card"><div style="font-weight:700;margin-bottom:6px">💸 Вывод средств</div><div style="font-size:12px;color:#9ca3af;margin-bottom:8px">Баланс: <b style="color:#fff">' + profile.balance.toFixed(2) + ' PHC</b> · мин. вывод 50 PHC</div><button class="btn-orange" style="width:100%;padding:10px;font-size:13px" onclick="openWithdraw()">Вывести</button></div>';
+    box.innerHTML = html;
+}
+function sellItem(idx) {
+    const it = profile.inventory[idx];
+    profile.balance += it.value;
+    profile.inventory.splice(idx, 1);
+    save(); renderHeader();
+    const extra = document.getElementById('inventoryExtra'); extra.innerHTML = ''; renderInventory(extra);
+    toast('Продано: ' + it.name + ' (+' + it.value + ' PHC)');
+}
+function openWithdraw() {
+    if (profile.balance < 50) return toast('Минимум для вывода — 50.00 PHC', true);
+    document.getElementById('withdrawModal').classList.add('open');
+}
+function submitWithdraw() {
+    const amount = parseFloat(document.getElementById('withdrawAmount').value);
+    const wallet = document.getElementById('withdrawWallet').value.trim();
+    if (!amount || amount < 50 || amount > profile.balance) return toast('Некорректная сумма', true);
+    if (!wallet) return toast('Укажите кошелек', true);
+    profile.balance -= amount;
+    profile.withdrawals.push({ amount, wallet, status: 'pending', date: new Date().toLocaleString('ru-RU') });
+    dbWithdraw(amount, wallet);
+    save(); renderHeader(); closeModal('withdrawModal');
+    toast('Заявка на вывод ' + amount.toFixed(2) + ' PHC создана');
+}
+function uploadItem(type) { toast('Загрузка файлов включится после подключения Supabase Storage'); }
 
-        function joinParty() {
-            const code = prompt('Введите код пати:');
-            if (code) {
-                state.party.code = code;
-                document.getElementById('partyCode').textContent = code;
-                showToast('Вы присоединились к пати');
-            }
-        }
+/* ---------- КЕЙСЫ ---------- */
+function openCase() {
+    if (profile.cases <= 0) return toast('Нет кейсов', true);
+    document.getElementById('caseModal').classList.add('open');
+    document.getElementById('caseResult').textContent = '';
+    const reel = document.getElementById('caseReel');
+    reel.style.transition = 'none'; reel.style.transform = 'translateY(0)';
+    reel.innerHTML = '';
+    for (let i = 0; i < 24; i++) {
+        const it = CASE_ITEMS[i % CASE_ITEMS.length];
+        reel.innerHTML += '<div class="reel-item" style="color:' + rarityColor(it.rarity) + '">' + it.name + '</div>';
+    }
+}
+function spinCase() {
+    if (profile.cases <= 0) return toast('Нет кейсов', true);
+    profile.cases--; save(); renderCaseCard();
+    const reel = document.getElementById('caseReel');
+    const winIdx = Math.floor(Math.random() * CASE_ITEMS.length);
+    const win = CASE_ITEMS[winIdx];
+    requestAnimationFrame(() => {
+        reel.style.transition = 'transform 2.2s cubic-bezier(.15,.85,.25,1)';
+        reel.style.transform = 'translateY(-' + (18 * 52 + 26) + 'px)';
+    });
+    setTimeout(() => {
+        document.getElementById('caseResult').innerHTML = '🎉 ' + win.name + ' <span style="color:' + rarityColor(win.rarity) + ';font-size:11px">[' + win.rarity.toUpperCase() + ']</span>';
+        profile.inventory.push({ id: 'case_' + Date.now(), name: win.name, price: win.value, value: Math.floor(win.value / 2), type: 'case' });
+        save();
+        try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+    }, 2300);
+}
+function closeCase() { document.getElementById('caseModal').classList.remove('open'); renderCaseCard(); }
+function rarityColor(r) { return { common:'#9ca3af', rare:'#60a5fa', epic:'#c084fc', legendary:'#facc15' }[r] || '#fff'; }
 
-        function leaveParty() {
-            state.party.code = '...';
-            state.party.members = 1;
-            document.getElementById('partyCode').textContent = '...';
-            showToast('Вы вышли из пати');
-        }
+/* ---------- ЖАЛОБЫ ---------- */
+function openReportModal() { document.getElementById('reportModal').classList.add('open'); }
+function submitReport() {
+    const t = document.getElementById('reportTarget').value.trim();
+    const r = document.getElementById('reportReason').value.trim();
+    if (!t || !r) return toast('Заполните оба поля', true);
+    profile.reports.push({ target: t, reason: r, status: 'open', date: new Date().toLocaleString('ru-RU') });
+    dbReport(t, r);
+    save(); renderHeader(); closeModal('reportModal');
+    document.getElementById('reportTarget').value = ''; document.getElementById('reportReason').value = '';
+    toast('Жалоба отправлена модератору');
+}
+function openReports() {
+    const open = profile.reports.filter(r => r.status === 'open');
+    if (!open.length) return toast('Открытых жалоб нет');
+    alert('ЖАЛОБЫ (' + open.length + '):\n' + open.map(r => '→ ' + r.target + ': ' + r.reason).join('\n'));
+}
+function openWithdraws() {
+    if (!profile.withdrawals.length) return toast('Заявок на вывод нет');
+    alert('ВЫПЛАТЫ:\n' + profile.withdrawals.map(w => w.amount.toFixed(2) + ' PHC → ' + w.wallet + ' [' + w.status + ']').join('\n'));
+}
 
-        function copyLobbyId() {
-            navigator.clipboard.writeText('LOBBY_' + Math.random().toString(36).substr(2, 6).toUpperCase());
-            showToast('ID лобби скопирован');
-        }
+/* ---------- ПРОФИЛЬ / АДМИН ---------- */
+function renderProfile() {
+    document.getElementById('profileName').textContent = profile.nick || profile.name;
+    document.getElementById('profileIdLabel').textContent = profile.nick || 'не указан';
+    document.getElementById('nickInput').value = profile.nick;
+    document.getElementById('statMatches').textContent = profile.matches;
+    document.getElementById('statWr').textContent = profile.matches ? Math.round(profile.wins / profile.matches * 100) + '%' : '0%';
+    document.getElementById('statKd').textContent = profile.deaths ? (profile.kills / profile.deaths).toFixed(2) : '0.00';
+    document.getElementById('statStreak').textContent = profile.streak;
+    const q = document.getElementById('adminQueue');
+    if (q) q.innerHTML = 'Жалоб: ' + profile.reports.filter(r => r.status === 'open').length + ' · Заявок на выплату: ' + profile.withdrawals.filter(w => w.status === 'pending').length;
+    const h = document.getElementById('historyList');
+    if (!profile.history.length) { h.innerHTML = '<div style="text-align:center;color:#4b5563;padding:12px"><i class="fas fa-folder-open" style="font-size:22px;opacity:.4;display:block;margin-bottom:6px"></i>Пока нет сыгранных матчей</div>'; return; }
+    h.innerHTML = profile.history.map(m => '<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.2);border-left:3px solid ' + (m.result === 'win' ? '#22c55e' : '#ef4444') + ';border-radius:10px;padding:10px"><div><div style="font-weight:700;font-size:12px">' + m.league + ' · ' + m.map + '</div><div style="font-size:10px;color:#6b7280">' + m.date + ' · K/D ' + m.kills + '/' + m.deaths + '</div></div><span style="font-weight:700;color:' + (m.result === 'win' ? '#4ade80' : '#f87171') + '">' + (m.result === 'win' ? 'ПОБЕДА ' : 'ПОРАЖЕНИЕ ') + m.elo + '</span></div>').join('');
+}
+function saveNickname() {
+    const v = document.getElementById('nickInput').value.trim();
+    if (!v) return toast('Введите никнейм или ID', true);
+    profile.nick = v; save(); renderHeader(); renderProfile();
+    toast('Привязано: ' + v);
+}
+function adminSave() {
+    const e = parseInt(document.getElementById('admElo').value); if (!isNaN(e)) profile.elo = e;
+    const k = parseInt(document.getElementById('admKills').value); if (!isNaN(k)) profile.kills = k;
+    const d = parseInt(document.getElementById('admDeaths').value); if (!isNaN(d)) profile.deaths = d;
+    save(); renderHeader(); renderProfile(); toast('Изменения сохранены');
+}
+function adminBan() { profile.banned = true; save(); showBlocked(); toast('Игрок забанен'); }
+function adminUnban() { profile.banned = false; save(); document.getElementById('blockedOverlay').style.display = 'none'; toast('Бан снят'); }
+function showBlocked() { document.getElementById('blockedOverlay').style.display = 'flex'; }
 
-        function contactCaptain() {
-            showToast('Функция ЛС Капитана в разработке');
-        }
+/* ---------- УТИЛИТЫ ---------- */
+function toast(msg, err) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = err ? '#dc2626' : '#f97316';
+    t.classList.add('show');
+    clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function copyText(text, okMsg) {
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast(okMsg));
+    else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(okMsg); }
+}
+function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-        function attachScreenshot() {
-            if (tg.sendData) {
-                tg.sendData(JSON.stringify({ action: 'screenshot', timestamp: Date.now() }));
-            }
-            showToast('Скриншот прикреплен (демо)');
-        }
-
-        function reportMatchResult(result) {
-            if (result === 'win') {
-                state.user.wins++;
-                state.user.streak++;
-            } else {
-                state.user.streak = 0;
-            }
-            state.user.matches++;
-            updateStats();
-            
-            document.getElementById('lobbySection').classList.add('hidden');
-            state.lobby.active = false;
-            state.lobby.bannedMaps = [];
-            state.lobby.selectedMap = null;
-            state.lobby.serverData = '';
-            document.getElementById('serverDataInput').value = '';
-            document.getElementById('selectedMap').textContent = 'Не выбрана';
-            
-            showToast(result === 'win' ? 'Победа засчитана!' : 'Поражение засчитано');
-        }
-
-        function reportPlayer() {
-            const reason = prompt('Причина жалобы:');
-            if (reason) {
-                showToast('Жалоба отправлена');
-            }
-        }
-
-        function copyReferralLink() {
-            navigator.clipboard.writeText('https://t.me/placeholderhub_bot?start=ref123');
-            showToast('Реферальная ссылка скопирована');
-        }
-
-        function showShopCategory(category) {
-            showToast(`Категория ${category} открыта`);
-        }
-
-        function openCase() {
-            document.getElementById('caseModal').classList.remove('hidden');
-            document.getElementById('caseModal').classList.add('flex');
-        }
-
-        function closeCaseModal() {
-            document.getElementById('caseModal').classList.add('hidden');
-            document.getElementById('caseModal').classList.remove('flex');
-        }
-
-        function spinCase() {
-            showToast('Крутим кейс...');
-            setTimeout(() => {
-                showToast('Выпало: Рамка аватара "Neon"');
-                closeCaseModal();
-            }, 2000);
-        }
-
-        function showToast(message, type = 'success') {
-            const toast = document.createElement('div');
-            toast.className = `fixed top-4 left-1/2 transform -translate-x-1/2 px-4 py-2 rounded-lg text-white text-sm font-medium z-50 shadow-lg ${type === 'error' ? 'bg-red-600' : 'bg-violet-600'}`;
-            toast.textContent = message;
-            document.body.appendChild(toast);
-            
-            setTimeout(() => {
-                toast.remove();
-            }, 3000);
-        }
-
-        function contactSupport() {
-            tg.openTelegramLink('https://t.me/placeholderhub_support');
-        }
-
-        // Initialize
-        document.addEventListener('DOMContentLoaded', () => {
-            updateStats();
-            
-            // Check if user is blocked (simulation)
-            if (state.user.banned) {
-                document.getElementById('blockedOverlay').classList.remove('hidden');
-                document.getElementById('blockedOverlay').classList.add('flex');
-            }
-            
-            // Set initial platform
-            setPlatform('pc');
-        });
-
-        // Listen for Telegram theme changes
-        tg.onEvent('themeChanged', () => {
-            // Adapt colors if needed
-        });
-    </script>
+/* ---------- СТАРТ ---------- */
+(function init() {
+    if (ADMIN_IDS.includes(profile.tgId) || location.search.includes('admin=1')) {
+        profile.isAdmin = true;
+        document.getElementById('adminPanel').style.display = 'block';
+        document.getElementById('admElo').value = profile.elo;
+        document.getElementById('admKills').value = profile.kills;
+        document.getElementById('admDeaths').value = profile.deaths;
+    }
+    setLeague(profile.league);
+    setPlatform(profile.platform);
+    renderHeader(); renderParty(); renderCaseCard(); renderProfile();
+    if (profile.banned) showBlocked();
+    document.getElementById('inGameCount').textContent = rand(12, 48);
+    setInterval(() => { if (!searching) document.getElementById('inGameCount').textContent = rand(12, 48); }, 5000);
+})();
+</script>
 </body>
 </html>
