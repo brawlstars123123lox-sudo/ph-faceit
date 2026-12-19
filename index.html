@@ -14,6 +14,7 @@
 --line:rgba(255,255,255,.08);--line-hi:rgba(255,255,255,.16);
 --text:#f5f5f7;--text2:#a1a1a6;--text3:#6e6e73;
 --success:#86d3a2;--danger:#e89a9a;--warn:#e8d48a;--info:#9ac7e8;
+--fl1:#c7c7cc;--fl2:#1ce400;--fl4:#ffc800;--fl6:#ff6309;--fl8:#e80000;
 --glow:rgba(255,255,255,.14);--scrim:rgba(0,0,0,.62)}
 html{scrollbar-color:rgba(255,255,255,.22) transparent;scrollbar-width:thin}
 ::-webkit-scrollbar{width:5px;height:5px}
@@ -155,6 +156,20 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
 .bulk-bar{display:none;position:sticky;top:64px;z-index:30;background:rgba(28,28,30,.94);backdrop-filter:blur(16px);border:1px solid var(--line-hi);border-radius:14px;padding:10px 12px;margin-bottom:10px;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .bulk-bar.show{display:flex}
 .shop-toolbar{display:flex;gap:8px;align-items:center}
+/* FACEIT levels */
+.lvl-legend{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:6px;scrollbar-width:thin}
+.lvl-cell{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 7px;border-radius:14px;border:1px solid transparent;background:rgba(255,255,255,.03);cursor:pointer;transition:.25s;min-width:52px}
+.lvl-cell:hover{background:rgba(255,255,255,.07)}
+.lvl-cell.on{border-color:var(--line-hi);background:rgba(255,255,255,.09);box-shadow:0 0 18px rgba(255,255,255,.07)}
+.lvl-cell .r{font-size:8.5px;color:var(--text3);font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.lvl-cell.on .r{color:var(--text2)}
+.lvl-all{flex:0 0 auto;align-self:center;padding:8px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text2);font-size:11px;font-weight:700;cursor:pointer;transition:.25s;font-family:inherit}
+.lvl-all.on{background:rgba(255,255,255,.14);color:var(--text);border-color:var(--line-hi)}
+@keyframes lvl10pulse{0%,100%{filter:drop-shadow(0 0 4px rgba(232,0,0,.55))}50%{filter:drop-shadow(0 0 12px rgba(232,0,0,.95))}}
+.lvl10{animation:lvl10pulse 2.2s ease-in-out infinite}
+.lvl-now{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.lvl-now .t{font-size:11px;color:var(--text2);line-height:1.45}
+.lvl-now .t b{color:var(--text)}
 </style>
 </head>
 <body>
@@ -310,7 +325,9 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
   <section id="ladderSection" class="section">
     <div class="card">
       <h2 style="font-weight:700;margin-bottom:4px;font-size:19px;letter-spacing:-.02em"><i class="fas fa-trophy" style="color:var(--warn);text-shadow:0 0 20px rgba(232,212,138,.4)"></i> Рейтинг сезона</h2>
-      <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Нажми на игрока, чтобы открыть его профиль</p>
+      <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Уровни FACEIT · нажми на уровень, чтобы отфильтровать ладдер</p>
+      <div class="lvl-now" id="lvlNow"></div>
+      <div class="lvl-legend" id="lvlLegend"></div>
       <div class="search-wrap">
         <i class="fas fa-magnifying-glass search-ico"></i>
         <input type="text" id="ladderSearch" placeholder="Поиск по @username..." oninput="applyLadderSearch(this.value)">
@@ -603,6 +620,59 @@ const TG_USERNAME=TGU.username?'@'+TGU.username:(TGU.first_name||'Игрок');
 const TG_PHOTO=TGU.photo_url||null;
 const isAdmin=ADMIN_IDS.map(String).includes(TG_ID);
 
+/* ---------- FACEIT LEVELS ---------- */
+const FACEIT_LEVELS=[
+  {lvl:1,min:0,max:999,color:'#c7c7cc'},
+  {lvl:2,min:1000,max:1199,color:'#1ce400'},
+  {lvl:3,min:1200,max:1399,color:'#1ce400'},
+  {lvl:4,min:1400,max:1599,color:'#ffc800'},
+  {lvl:5,min:1600,max:1799,color:'#ffc800'},
+  {lvl:6,min:1800,max:1999,color:'#ff6309'},
+  {lvl:7,min:2000,max:2199,color:'#ff6309'},
+  {lvl:8,min:2200,max:2399,color:'#e80000'},
+  {lvl:9,min:2400,max:2599,color:'#e80000'},
+  {lvl:10,min:2600,max:Infinity,color:'#e80000'}
+];
+function levelInfo(elo){
+  elo=parseInt(elo)||0;
+  for(const b of FACEIT_LEVELS){if(elo>=b.min&&elo<=b.max){const span=(b.max===Infinity?400:(b.max-b.min+1));const pct=b.max===Infinity?1:Math.min(1,(elo-b.min)/span);return Object.assign({},b,{pct:pct});}}
+  return Object.assign({},FACEIT_LEVELS[0],{pct:0});
+}
+const CREST='M22 1.6 C33.4 1.6 42.4 10.2 42.4 21.2 C42.4 30.6 35.6 38.9 22 46.4 C8.4 38.9 1.6 30.6 1.6 21.2 C1.6 10.2 10.6 1.6 22 1.6 Z';
+function renderLevelBadge(elo,size){
+  size=size||44;
+  const L=levelInfo(elo);
+  const ten=L.lvl===10;
+  const h=Math.round(size*48/44);
+  const glow=ten?'lvl10':'';
+  const inner=ten
+    ?'<path d="'+CREST+'" fill="#0a0a0b" stroke="'+L.color+'" stroke-width="3.4"/><path d="'+CREST+'" fill="none" stroke="'+L.color+'" stroke-width="1" opacity=".55" transform="translate(22 24) scale(.82) translate(-22 -24)"/>'
+    :'<path d="'+CREST+'" fill="#0a0a0b" stroke="'+L.color+'" stroke-width="3.2"/>';
+  return '<svg class="'+glow+'" width="'+size+'" height="'+h+'" viewBox="0 0 44 48" style="vertical-align:middle;filter:drop-shadow(0 0 '+(ten?7:4)+'px '+L.color+'66)">'
+    +inner
+    +'<text x="22" y="'+(ten?27.5:27)+'" text-anchor="middle" font-size="'+(ten?14.5:16)+'" font-weight="800" fill="'+L.color+'" font-family="Inter,sans-serif" letter-spacing="-0.5">'+L.lvl+'</text>'
+    +(ten?'<path d="M15 8.6 L22 5.4 L29 8.6" fill="none" stroke="'+L.color+'" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>':'')
+    +'</svg>';
+}
+let ladderLvl=null;
+function renderLvlLegend(){
+  const box=document.getElementById('lvlLegend');
+  let h='<button class="lvl-all'+(ladderLvl===null?' on':'')+'" onclick="setLadderLvl(null)">Все</button>';
+  FACEIT_LEVELS.forEach(b=>{
+    h+='<div class="lvl-cell'+(ladderLvl===b.lvl?' on':'')+'" onclick="setLadderLvl('+b.lvl+')" title="Уровень '+b.lvl+' · '+(b.max===Infinity?b.min+'+':b.min+'–'+b.max)+' ELO">'
+      +renderLevelBadge(b.min+1,30)
+      +'<span class="r">'+(b.max===Infinity?b.min+'+':b.min+'–'+b.max)+'</span></div>';
+  });
+  box.innerHTML=h;
+  const L=levelInfo(profile.elo);
+  const next=FACEIT_LEVELS.find(b=>b.lvl===L.lvl+1);
+  document.getElementById('lvlNow').innerHTML=renderLevelBadge(profile.elo,40)
+    +'<div class="t">Твой уровень: <b style="color:'+L.color+'">'+L.lvl+'</b> · '+profile.elo+' ELO<br>'
+    +(next?'До <b>'+next.lvl+' уровня</b>: '+Math.max(0,next.min-profile.elo)+' ELO':'<b>Максимальный уровень</b> — Challenger')
+    +'</div>';
+}
+function setLadderLvl(l){ladderLvl=l;renderLvlLegend();applyLadderSearch(document.getElementById('ladderSearch').value);}
+
 const PH_MAPS=[
   {id:'de_flume',name:'de_flume',mode:'Бомба',tag:'Песочница',gradient:'linear-gradient(135deg,#48484a 0%,#2c2c2e 100%)'},
   {id:'de_valle',name:'de_valle',mode:'Бомба',tag:'Песочница',gradient:'linear-gradient(135deg,#3a3a3c 0%,#1f1f21 100%)'}
@@ -653,15 +723,6 @@ function openModal(id){document.getElementById(id).classList.add('open');}
 function openSupport(){if(tg)tg.openTelegramLink('https://t.me/placeholderhub_support');}
 function kd(k,d){return d>0?(k/d).toFixed(2):(k>0?k.toFixed(2):'0.00');}
 
-function levelInfo(elo){
-  const bands=[[0,999,1,'#8e8e93'],[1000,1199,2,'#8e8e93'],[1200,1399,3,'#86d3a2'],[1400,1599,4,'#86d3a2'],[1600,1799,5,'#e8d48a'],[1800,1999,6,'#e8d48a'],[2000,2299,7,'#e8b48a'],[2300,2599,8,'#e8b48a'],[2600,2999,9,'#e89a9a'],[3000,99999,10,'#e89a9a']];
-  for(const b of bands){if(elo>=b[0]&&elo<=b[1]){const pct=b[2]===10?1:Math.min(1,(elo-b[0])/(b[1]-b[0]+1));return{level:b[2],color:b[3],pct:pct};}}
-  return{level:1,color:'#8e8e93',pct:0};
-}
-function renderLevelBadge(elo,size){
-  size=size||44;const L=levelInfo(elo);const r=18,c=2*Math.PI*r;
-  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 44 44" style="vertical-align:middle"><circle cx="22" cy="22" r="'+r+'" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/><circle cx="22" cy="22" r="'+r+'" fill="none" stroke="'+L.color+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+(c*L.pct).toFixed(1)+' '+c+'" transform="rotate(-90 22 22)" style="filter:drop-shadow(0 0 6px '+L.color+'66)"/><text x="22" y="27" text-anchor="middle" font-size="15" font-weight="700" fill="#f5f5f7" font-family="Inter,sans-serif">'+L.level+'</text></svg>';
-}
 function allShopItems(cat){
   const k=KIND_OF[cat]||cat;
   return (BASE_SHOP[cat]||[]).concat(customShop.filter(i=>i.kind===k&&i.active));
@@ -749,20 +810,20 @@ function renderHeader(){
   document.getElementById('plElo').textContent=profile.elo;
   const L=levelInfo(profile.elo);
   document.getElementById('plBar').style.width=(L.pct*100)+'%';
-  const bands=[[0,999],[1000,1199],[1200,1399],[1400,1599],[1600,1799],[1800,1999],[2000,2299],[2300,2599],[2600,2999],[3000,3999]];
-  const b=bands[L.level-1];
-  document.getElementById('plProgressText').textContent=profile.elo+' / '+b[1];
-  document.getElementById('plNext').textContent=Math.max(0,b[1]-profile.elo);
+  document.getElementById('plProgressText').textContent=profile.elo+' / '+(L.max===Infinity?'∞':L.max);
+  const next=FACEIT_LEVELS.find(b=>b.lvl===L.lvl+1);
+  document.getElementById('plNext').textContent=next?Math.max(0,next.min-profile.elo):0;
   document.getElementById('plWr').textContent=profile.matches?Math.round(profile.wins/profile.matches*100)+'%':'0%';
   document.getElementById('plKd').textContent=kd(profile.kills,profile.deaths);
   document.getElementById('plStreak').textContent=profile.streak;
   applyCosmetics();
+  renderLvlLegend();
 }
 function showSection(name){
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.getElementById(name+'Section').classList.add('active');
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.nav===name));
-  if(name==='ladder')renderLadder();
+  if(name==='ladder'){renderLvlLegend();renderLadder();}
   if(name==='friends'){loadFriendRequests().then(renderFriends);}
   if(name==='shop'){loadCustomShop();renderCaseCard();}
   if(name==='profile')renderProfile();
@@ -1212,9 +1273,11 @@ async function renderLadder(){
 function applyLadderSearch(q){
   q=(q||'').trim();const list=document.getElementById('ladderList'),meta=document.getElementById('searchMeta');
   let rows=allLadderRows;
+  if(ladderLvl!==null)rows=rows.filter(r=>levelInfo(r.elo||0).lvl===ladderLvl);
   if(q){const low=q.toLowerCase();rows=rows.filter(r=>((r.username||'')+' '+(r.first_name||'')+' '+(r.game_nick||'')).toLowerCase().includes(low));}
-  meta.textContent=q?(rows.length?'Найдено: '+rows.length+' из '+allLadderRows.length:'Никого не найдено'):('Всего игроков: '+allLadderRows.length);
+  meta.textContent=(ladderLvl!==null?'Уровень '+ladderLvl+' · ':'')+(q?(rows.length?'Найдено: '+rows.length:'Никого не найдено'):(rows.length+' игроков'));
   list.innerHTML='';
+  if(!rows.length){list.innerHTML='<div style="text-align:center;color:var(--text3);font-size:12px;padding:14px">На этом уровне пока никого нет</div>';return;}
   rows.slice(0,30).forEach(r=>{
     const name=r.username||('@'+(r.first_name||'Игрок'));
     const hl=q?name.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i'),'<mark>$1</mark>'):esc(name);
@@ -1254,10 +1317,9 @@ async function openPlayerProfile(key){
   document.getElementById('ppElo').textContent=u.elo||1000;
   const L=levelInfo(u.elo||1000);
   document.getElementById('ppBar').style.width=(L.pct*100)+'%';
-  const bands=[[0,999],[1000,1199],[1200,1399],[1400,1599],[1600,1799],[1800,1999],[2000,2299],[2300,2599],[2600,2999],[3000,3999]];
-  const b=bands[L.level-1];
-  document.getElementById('ppProgressText').textContent=(u.elo||1000)+' / '+b[1];
-  document.getElementById('ppNext').textContent=Math.max(0,b[1]-(u.elo||1000));
+  document.getElementById('ppProgressText').textContent=(u.elo||1000)+' / '+(L.max===Infinity?'∞':L.max);
+  const nxt=FACEIT_LEVELS.find(b=>b.lvl===L.lvl+1);
+  document.getElementById('ppNext').textContent=nxt?Math.max(0,nxt.min-(u.elo||1000)):0;
   document.getElementById('ppMatches').textContent=u.matches||0;
   document.getElementById('ppWr').textContent=u.matches?Math.round((u.wins||0)/u.matches*100)+'%':'0%';
   document.getElementById('ppKd').textContent=kd(u.kills||0,u.deaths||0);
@@ -1685,7 +1747,7 @@ function drawEloGraph(ms,box,gid){
   let pts=[1000];asc.forEach(m=>pts.push(pts[pts.length-1]+(parseInt(m.elo_change)||0)));
   const W=300,H=90,P=8,min=Math.min(...pts),max=Math.max(...pts),range=(max-min)||1;
   let path='',dots='';
-  pts.forEach((v,i)=>{const x=P+i*((W-2*P)/(pts.length-1)),y=H-P-((v-min)/range)*(H-2*P);path+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' ';dots+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" fill="#f5f5f7" style="filter:drop-shadow(0 0 5px rgba(255,255,255,.5))"/>';});
+  pts.forEach((v,i)=>{const x=P+i*((W-2*P)/(pts.length-1)),y=H-P-((v-min)/range)*(H-2*P);path+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' ';dots+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" fill="'+levelInfo(v).color+'" style="filter:drop-shadow(0 0 5px '+levelInfo(v).color+'88)"/>';});
   box.innerHTML='<svg width="100%" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f5f5f7"/><stop offset="1" stop-color="#8e8e93"/></linearGradient></defs><path d="'+path+'" fill="none" stroke="url(#'+gid+')" stroke-width="2" style="filter:drop-shadow(0 0 7px rgba(255,255,255,.35))"/>'+dots+'</svg><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:4px"><span>старт: 1000</span><span style="color:var(--text);font-weight:700">сейчас: '+pts[pts.length-1]+'</span></div>';
 }
 function drawHistory(ms,box,clickable){
@@ -1731,7 +1793,7 @@ async function saveGameNick(){const v=document.getElementById('gameNickInput').v
   await loadCustomShop();
   await loadProfile();
   await loadFriendRequests();
-  renderHeader();renderParty();renderCaseCard();renderShopCounts();renderProfile();renderFriends();
+  renderHeader();renderParty();renderCaseCard();renderShopCounts();renderProfile();renderFriends();renderLvlLegend();
   setLeague(profile.league);setPlatform(profile.platform);
   if(profile.is_banned)showBan();
   subscribeParty();subscribeInvites();subscribeShop();subscribeAdminMatches();subscribeFriends();subscribeMyMatches();
