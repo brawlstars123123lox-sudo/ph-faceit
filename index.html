@@ -860,6 +860,10 @@ let profile = loadProfile();
 let lobby = { active:false, banned:[], map:null, serverData:'', chat:[], timer:null, seconds:2100 };
 let searching = false, searchTimer = null, searchSec = 0;
   let allLadderRows = [];
+  let myLobbyId = null;
+let lobbyChannel = null;
+let queueChannel = null;
+let messagesChannel = null;
 
 function defaultProfile() {
   return {
@@ -974,23 +978,55 @@ function setPlatform(p) {
   toast('Дивизион: ' + ({pc:'💻 ПК', mobile:'📱 Телефон', cross:'🔀 Кроссплей'})[p]);
 }
 
-function toggleMatchmaking() {
-  searching = !searching;
+async function toggleMatchmaking() {
   const btn = document.getElementById('findBtn');
-  if (searching) {
-    searchSec = 0;
-    btn.innerHTML = '<i class="fas fa-stop"></i> Отменить поиск';
+  if (lobby.active) return toast('Ты уже в лобби!', true);
+
+  if (!searching) {
+    searching = true;
+    btn.innerHTML = '<i class="fas fa-circle-notch spinning"></i> Поиск соперника...';
     btn.style.background = 'linear-gradient(135deg,#f87171,#ef4444)';
-    btn.style.boxShadow = '0 4px 20px rgba(248,113,113,0.3)';
+    btn.classList.add('pulse');
     document.getElementById('searchingCount').textContent = '1';
-    searchTimer = setInterval(() => {
-      searchSec++;
-      document.getElementById('queueTime').textContent = searchSec + 's';
-      if (searchSec >= 4) startLobby();
-    }, 1000);
+
+    if (sb) {
+      const { data: lobbyId, error } = await sb.rpc('find_match', {
+        p_user_id: String(profile.tgId),
+        p_username: profile.username,
+        p_league: profile.league,
+        p_platform: profile.platform,
+        p_elo: profile.elo
+      });
+
+      if (error) {
+        console.error('find_match error:', error);
+        toast('Ошибка поиска: ' + error.message, true);
+        resetFindBtn(); searching = false;
+        return;
+      }
+
+      if (lobbyId) {
+        openLobbyFromDb(lobbyId);
+      } else {
+        toast('Ты в очереди. Ждём соперника...');
+        subscribeQueue();
+      }
+    } else {
+      searchSec = 0;
+      searchTimer = setInterval(() => {
+        searchSec++;
+        document.getElementById('queueTime').textContent = searchSec + 's';
+        if (searchSec >= 6) startLobbyDemo();
+      }, 1000);
+    }
   } else {
-    clearInterval(searchTimer); resetFindBtn();
+    searching = false;
+    clearInterval(searchTimer);
+    resetFindBtn();
+    if (sb) { try { await sb.rpc('cancel_match', { p_user_id: String(profile.tgId) }); } catch(e){} }
+    if (queueChannel) { sb.removeChannel(queueChannel); queueChannel = null; }
     document.getElementById('searchingCount').textContent = '0';
+    toast('Поиск отменён');
   }
 }
 function resetFindBtn() {
@@ -1000,8 +1036,132 @@ function resetFindBtn() {
   document.getElementById('searchingCount').textContent = '0';
   document.getElementById('queueTime').textContent = '18s';
 }
+  function subscribeQueue() {
+  if (!sb) return;
+  if (queueChannel) sb.removeChannel(queueChannel);
+  queueChannel = sb
+    .channel('queue:' + profile.tgId)
+    .on('postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'lobbies' },
+      (payload) => {
+        const l = payload.new;
+        if (l.team_a === String(profile.tgId) || l.team_b === String(profile.tgId)) {
+          if (queueChannel) { sb.removeChannel(queueChannel); queueChannel = null; }
+          openLobbyFromDb(l.id);
+        }
+      })
+    .subscribe();
+}
 
-function startLobby() {
+async function openLobbyFromDb(lobbyId) {
+  myLobbyId = lobbyId;
+  searching = false;
+  clearInterval(searchTimer);
+  resetFindBtn();
+
+  const { data: l, error } = await sb.from('lobbies').select('*').eq('id', lobbyId).single();
+  if (error || !l) return toast('Лобби не найдено', true);
+
+  lobby.active = true;
+  lobby.banned = l.banned_maps || [];
+  lobby.map = l.selected_map;
+  lobby.serverData = l.server_data || '';
+  lobby.seconds = 2100;
+  lobby.chat = [];
+
+  document.getElementById('lobbyCard').style.display = 'flex';
+  document.getElementById('lobbyLeagueLabel').textContent = l.league.toUpperCase();
+  document.getElementById('serverInput').value = lobby.serverData;
+  document.getElementById('selMap').textContent = lobby.map || '—';
+  document.getElementById('lobbyChat').innerHTML = '';
+  renderMaps();
+  startLobbyTimer();
+  addChatMsg('Система', 'Матч найден! Соперник: ' + (l.team_a === String(profile.tgId) ? l.team_b_name : l.team_a_name), '#fff');
+  try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+  toast('🎮 Соперник найден!');
+
+  setTimeout(() => {
+    const lc = document.getElementById('lobbyCard');
+    if (lc) {
+      lc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      lc.style.boxShadow = '0 0 0 2px rgba(255,255,255,0.3), 0 0 40px rgba(255,255,255,0.15)';
+      setTimeout(() => { lc.style.boxShadow = ''; }, 2500);
+    }
+  }, 150);
+
+  subscribeLobby(lobbyId);
+  subscribeMessages(lobbyId);
+}
+
+function subscribeLobby(lobbyId) {
+  if (!sb) return;
+  if (lobbyChannel) sb.removeChannel(lobbyChannel);
+  lobbyChannel = sb
+    .channel('lobby:' + lobbyId)
+    .on('postgres_changes',
+      { event: 'UPDATE', schema: 'public', table: 'lobbies', filter: 'id=eq.' + lobbyId },
+      (payload) => {
+        const l = payload.new;
+        lobby.banned = l.banned_maps || [];
+        lobby.map = l.selected_map;
+        lobby.serverData = l.server_data || '';
+        document.getElementById('selMap').textContent = lobby.map || '—';
+        if (document.activeElement !== document.getElementById('serverInput')) {
+          document.getElementById('serverInput').value = lobby.serverData;
+        }
+        renderMaps();
+        if (l.status === 'completed' && lobby.active) {
+          const iWon = (l.result === 'win_a' && l.team_a === String(profile.tgId)) ||
+                       (l.result === 'win_b' && l.team_b === String(profile.tgId));
+          closeLobby();
+          refreshProfileFromDb();
+          toast(iWon ? '🏆 Соперник подтвердил твою победу! +25 ELO' : 'Матч завершён. -15 ELO');
+        }
+      })
+    .subscribe();
+}
+
+function subscribeMessages(lobbyId) {
+  if (!sb) return;
+  if (messagesChannel) sb.removeChannel(messagesChannel);
+  messagesChannel = sb
+    .channel('msgs:' + lobbyId)
+    .on('postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'lobby_messages', filter: 'lobby_id=eq.' + lobbyId },
+      (payload) => {
+        const m = payload.new;
+        if (String(m.user_id) !== String(profile.tgId)) {
+          addChatMsg(m.username || 'Соперник', m.message, 'var(--text-2)');
+        }
+      })
+    .subscribe();
+}
+
+function startLobbyTimer() {
+  clearInterval(lobby.timer);
+  lobby.timer = setInterval(() => {
+    lobby.seconds--;
+    const m = String(Math.floor(lobby.seconds / 60)).padStart(2,'0'), s = String(lobby.seconds % 60).padStart(2,'0');
+    document.getElementById('lobbyTimer').textContent = m + ':' + s;
+    if (lobby.seconds <= 0) { clearInterval(lobby.timer); closeLobby(); toast('Время лобби вышло', true); }
+  }, 1000);
+}
+
+async function refreshProfileFromDb() {
+  if (!sb) return;
+  try {
+    const { data } = await sb.from('users').select('*').eq('id', String(profile.tgId)).single();
+    if (data) {
+      profile.elo = data.elo ?? profile.elo;
+      profile.balance = parseFloat(data.balance ?? profile.balance);
+      profile.wins = data.wins ?? profile.wins;
+      profile.matches = data.matches ?? profile.matches;
+      save(); renderHeader();
+    }
+  } catch (e) {}
+}
+
+function startLobbyDemo() {
   searching = false; clearInterval(searchTimer); resetFindBtn();
   lobby.active = true; lobby.banned = []; lobby.map = null; lobby.serverData = ''; lobby.chat = []; lobby.seconds = 2100;
   document.getElementById('lobbyCard').style.display = 'flex';
@@ -1010,15 +1170,14 @@ function startLobby() {
   document.getElementById('selMap').textContent = '—';
   document.getElementById('lobbyChat').innerHTML = '<span style="color:var(--text-3);font-size:12px;font-style:italic">Чат лобби пуст...</span>';
   renderMaps();
-  lobby.timer = setInterval(() => {
-    lobby.seconds--;
-    const m = String(Math.floor(lobby.seconds / 60)).padStart(2,'0'), s = String(lobby.seconds % 60).padStart(2,'0');
-    document.getElementById('lobbyTimer').textContent = m + ':' + s;
-    if (lobby.seconds <= 0) { clearInterval(lobby.timer); toast('Время лобби вышло', true); closeLobby(); }
-  }, 1000);
-  addChatMsg('Система', 'Матч найден! Дивизион: ' + ({pc:'ПК',mobile:'Телефон',cross:'Кроссплей'})[profile.platform] + '. Капитан A создаёт закрытый сервер в Placeholder Shooter.', '#fff');
-  try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+  startLobbyTimer();
+  addChatMsg('Система', 'Демо-лобби. Подключите Supabase для реального матчмейкинга.', 'var(--warn)');
+  setTimeout(() => {
+    const lc = document.getElementById('lobbyCard');
+    if (lc) lc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 150);
 }
+
 function renderMaps() {
   const c = document.getElementById('mapVeto'); c.innerHTML = '';
   PH_MAPS.forEach(m => {
@@ -1031,7 +1190,7 @@ function renderMaps() {
     c.appendChild(d);
   });
 }
-function toggleMapBan(m) {
+async function toggleMapBan(m) {
   if (lobby.map) return;
   if (lobby.banned.includes(m)) return;
   lobby.banned.push(m);
@@ -1042,12 +1201,18 @@ function toggleMapBan(m) {
     addChatMsg('Система', 'Карта выбрана: ' + lobby.map, 'var(--success)');
     renderMaps();
   }
+  if (sb && myLobbyId) {
+    try { await sb.from('lobbies').update({ banned_maps: lobby.banned, selected_map: lobby.map, updated_at: new Date().toISOString() }).eq('id', myLobbyId); } catch(e){}
+  }
 }
-function saveServerData() {
+async function saveServerData() {
   lobby.serverData = document.getElementById('serverInput').value.trim();
   if (!lobby.serverData) return toast('Введите IP / пароль / название комнаты', true);
   addChatMsg('Капитан A', 'Данные сервера обновлены ✅', '#fff');
   toast('Данные сервера сохранены');
+  if (sb && myLobbyId) {
+    try { await sb.from('lobbies').update({ server_data: lobby.serverData, updated_at: new Date().toISOString() }).eq('id', myLobbyId); } catch(e){}
+  }
 }
 function copyServerData() {
   if (!lobby.serverData) return toast('Капитан ещё не ввёл данные сервера', true);
@@ -1060,36 +1225,41 @@ function addChatMsg(author, text, color) {
   d.innerHTML = '<span class="chat-msg-author" style="color:' + (color || '#fff') + '">' + esc(author) + ':</span> <span class="chat-msg-text">' + esc(text) + '</span>';
   c.appendChild(d); c.scrollTop = c.scrollHeight;
 }
-function sendChat() {
+async function sendChat() {
   const i = document.getElementById('chatInput');
   const t = i.value.trim(); if (!t) return;
   i.value = '';
   addChatMsg(profile.username, t);
-  dbChat(t);
-  setTimeout(() => addChatMsg('@Opponent', 'gg wp, заходи на сервер 👍', 'var(--text-2)'), 1500);
+  if (sb && myLobbyId) {
+    try { await sb.from('lobby_messages').insert({ user_id: String(profile.tgId), username: profile.username, message: t, lobby_id: myLobbyId }); } catch(e){}
+  }
 }
-function reportResult(res) {
-  if (!lobby.active) return;
-  const eloDelta = res === 'win' ? 25 : -15;
-  profile.elo = Math.max(0, profile.elo + eloDelta);
-  profile.matches++;
+async function reportResult(res) {
+  if (!lobby.active || !myLobbyId) return toast('Нет активного лобби', true);
   if (res === 'win') {
-    profile.wins++; profile.streak++; profile.balance += 20;
-    profile.caseProgress++;
-    if (profile.caseProgress >= 3) { profile.caseProgress = 0; profile.cases++; toast('🎁 Получен кейс дропа!'); }
-  } else { profile.streak = 0; profile.balance += 2; }
-  const k = res === 'win' ? rand(12,22) : rand(5,14);
-  const d = res === 'win' ? rand(4,12) : rand(10,18);
-  profile.kills += k; profile.deaths += d;
-  profile.history.unshift({ league: profile.league.toUpperCase(), map: lobby.map || '—', result: res, elo: eloDelta, kills: k, deaths: d, date: new Date().toLocaleDateString('ru-RU') });
-  profile.history = profile.history.slice(0, 20);
-  dbMatch(res);
+    if (sb) {
+      try { await sb.rpc('finish_match', { p_lobby_id: myLobbyId, p_winner_id: String(profile.tgId) }); } catch(e){}
+    }
+  } else {
+    if (sb) {
+      try {
+        const { data: l } = await sb.from('lobbies').select('team_a, team_b').eq('id', myLobbyId).single();
+        const opp = l.team_a === String(profile.tgId) ? l.team_b : l.team_a;
+        await sb.rpc('finish_match', { p_lobby_id: myLobbyId, p_winner_id: opp });
+      } catch(e){}
+    }
+  }
   closeLobby();
-  save(); renderHeader();
-  toast(res === 'win' ? 'Победа! +25 ELO · +20.00 PHC' : 'Поражение · -15 ELO · +2.00 PHC');
+  refreshProfileFromDb();
+  toast('Результат отправлен сопернику');
 }
 function closeLobby() {
-  lobby.active = false; clearInterval(lobby.timer);
+  lobby.active = false;
+  clearInterval(lobby.timer);
+  if (lobbyChannel && sb) { sb.removeChannel(lobbyChannel); lobbyChannel = null; }
+  if (messagesChannel && sb) { sb.removeChannel(messagesChannel); messagesChannel = null; }
+  if (queueChannel && sb) { sb.removeChannel(queueChannel); queueChannel = null; }
+  myLobbyId = null;
   document.getElementById('lobbyCard').style.display = 'none';
 }
 function copyLobbyId() { copyText('PH-' + profile.league.toUpperCase() + '-' + rand(1000,9999), 'ID лобби скопирован'); }
@@ -1365,6 +1535,16 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
   if (profile.banned) showBlocked();
   document.getElementById('inGameCount').textContent = rand(12, 48);
   setInterval(() => { if (!searching) document.getElementById('inGameCount').textContent = rand(12, 48); }, 5000);
+    if (sb) {
+    sb.from('lobbies').select('id')
+      .eq('status', 'active')
+      .or('team_a.eq.' + String(profile.tgId) + ',team_b.eq.' + String(profile.tgId))
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .then(({ data }) => {
+        if (data && data.length) openLobbyFromDb(data[0].id);
+      });
+  }
 })();
 </script>
 </body>
