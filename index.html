@@ -345,6 +345,10 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,12,.
         <button class="btn btn-ghost" onclick="openReports()">Открытые жалобы</button>
       </div>
     </div>
+    <div id="disputePanel" class="card" style="display:none;border-color:rgba(250,204,21,.3)">
+  <h3 style="font-size:13px;font-weight:700;color:var(--warn);margin-bottom:12px"><i class="fas fa-gavel"></i> Открытые споры</h3>
+  <div id="disputeList" style="display:flex;flex-direction:column;gap:8px"></div>
+</div>
 
     <div class="card">
       <h3 style="font-size:13px;font-weight:700;margin-bottom:12px"><i class="fas fa-clock-rotate-left" style="color:var(--text3);margin-right:6px"></i>История матчей</h3>
@@ -433,7 +437,10 @@ const TG_PHOTO = TGU.photo_url || null;
 const isAdmin = ADMIN_IDS.map(String).includes(TG_ID);
 
 /* ---------- КОНСТАНТЫ ---------- */
-const PH_MAPS = ['de_flume','de_sandstone','de_mirage_lite','de_dust_beta','de_train_yard'];
+const PH_MAPS = [
+  { id:'de_flume', name:'de_flume', mode:'Бомба', tag:'Песочница', gradient:'linear-gradient(135deg,#d4b483 0%,#8b7355 100%)' },
+  { id:'de_valle', name:'de_valle', mode:'Бомба', tag:'Песочница', gradient:'linear-gradient(135deg,#d4956a 0%,#8b4513 100%)' }
+];
 const SHOP = {
   frames:[{id:'fr_neon',name:'Неоновая рамка',price:25},{id:'fr_fire',name:'Огненная рамка',price:40},{id:'fr_gold',name:'Золотая рамка',price:50},{id:'fr_ghost',name:'Призрачная рамка',price:30}],
   banners:[{id:'bn_orange',name:'Оранжевый градиент',price:40},{id:'bn_night',name:'Ночной город',price:60},{id:'bn_lava',name:'Лава',price:80}],
@@ -654,26 +661,39 @@ function renderTeams(l){
 function renderVeto(){
   const c=document.getElementById('mapVeto');c.innerHTML='';
   const myTurn=(lobby.mySide===lobby.vetoTurn);
-  const canBan=myTurn&&lobby.isCaptainA&&lobby.status!=='playing';
-  document.getElementById('vetoHint').textContent=lobby.vetoTurn==='done'?'':' · ход: капитан '+(lobby.vetoTurn==='a'?'A':'B')+(myTurn&&lobby.isCaptainA?' (ты)':'');
+  const canBan=myTurn&&lobby.status==='veto';
+  const hint=lobby.vetoTurn==='done'?'':(' · ход: капитан '+(lobby.vetoTurn==='a'?'A':'B')+(myTurn?' (ты)':''));
+  document.getElementById('vetoHint').textContent=hint;
   PH_MAPS.forEach(m=>{
-    const banned=lobby.banned.includes(m);const picked=lobby.map===m;
+    const banned=lobby.banned.includes(m.id);
+    const picked=lobby.map===m.id;
     const d=document.createElement('div');
-    d.className='map-card'+(banned?' banned':'')+(picked?' picked':'')+((myTurn&&!banned&&!picked)?' turn':'');
-    d.innerHTML='<span>'+m+'</span>'+(banned?'<i class="fas fa-check" style="color:var(--success)"></i>':picked?'<i class="fas fa-star" style="color:var(--warn)"></i>':'<i class="fas fa-ban" style="color:var(--danger)"></i>');
-    if(canBan&&!banned&&!picked)d.onclick=()=>banMap(m);
+    d.className='map-card-v2'+(banned?' banned':'')+(picked?' picked':'')+((canBan&&!banned&&!picked)?' turn':'');
+    d.innerHTML=
+      '<div class="map-thumb" style="background:'+m.gradient+'"></div>'+
+      '<div class="map-info"><div class="map-name">'+m.name+'</div><div class="map-meta">'+m.mode+' · '+m.tag+'</div></div>'+
+      '<div class="map-icon">'+(banned?'<i class="fas fa-check" style="color:var(--success)"></i>':picked?'<i class="fas fa-star" style="color:var(--warn)"></i>':'<i class="fas fa-ban" style="color:var(--danger)"></i>')+'</div>';
+    if(canBan&&!banned&&!picked)d.onclick=()=>banMap(m.id);
     c.appendChild(d);
   });
 }
-async function banMap(m){
+async function banMap(mapId){
   if(lobby.map)return;
-  lobby.banned.push(m);
+  if(lobby.banned.includes(mapId))return;
+  lobby.banned.push(mapId);
   let newTurn=lobby.vetoTurn==='a'?'b':'a';
   let sel=null,status='veto';
-  if(lobby.banned.length===PH_MAPS.length-1){sel=PH_MAPS.find(x=>!lobby.banned.includes(x));newTurn='done';status='playing';}
+  const remaining=PH_MAPS.filter(m=>!lobby.banned.includes(m.id));
+  if(remaining.length===1){
+    sel=remaining[0].id;newTurn='done';status='playing';
+  } else if(remaining.length===0){
+    sel=PH_MAPS[Math.floor(Math.random()*PH_MAPS.length)].id;
+    newTurn='done';status='playing';
+    addChatMsg('Система','Обе карты забанены — выбрана случайная: '+sel,'var(--warn)');
+  }
   lobby.map=sel;lobby.vetoTurn=newTurn;lobby.status=status;
   renderVeto();document.getElementById('selMap').textContent=sel||'—';renderServerUI();
-  if(sel)addChatMsg('Система','Карта выбрана: '+sel,'var(--success)');
+  if(sel&&lobby.banned.length<PH_MAPS.length)addChatMsg('Система','Карта выбрана: '+sel,'var(--success)');
   try{await sb.from('lobbies').update({banned_maps:lobby.banned,veto_turn:newTurn,selected_map:sel,status:status,updated_at:new Date().toISOString()}).eq('id',lobby.id);}catch(e){}
 }
 function renderServerUI(){
@@ -895,6 +915,7 @@ function renderProfile(){
   document.getElementById('statKd').textContent=profile.deaths?(profile.kills/profile.deaths).toFixed(2):'0.00';
   document.getElementById('statStreak').textContent=profile.streak;
   document.getElementById('adminPanel').style.display=isAdmin?'block':'none';
+  if(isAdmin)loadDisputes();
   renderEloGraph();
   const h=document.getElementById('historyList');
   if(!profile.history||!profile.history.length){h.innerHTML='<div style="text-align:center;color:var(--text3);padding:12px">Пока нет матчей</div>';return;}
@@ -930,6 +951,34 @@ async function adminToggleBan(){
   await sb.from('users').update({is_banned:nb}).eq('id',id);
   if(String(id)===TG_ID){profile.is_banned=nb;saveLocal();if(nb)showBan();else document.getElementById('banOverlay').classList.remove('open');}
   toast(nb?'Игрок забанен':'Бан снят');
+}
+  async function loadDisputes(){
+  if(!isAdmin)return;
+  const {data}=await sb.from('lobbies').select('*').eq('claim_status','disputed').order('created_at',{ascending:false});
+  const panel=document.getElementById('disputePanel');
+  const list=document.getElementById('disputeList');
+  if(!data||!data.length){panel.style.display='none';return;}
+  panel.style.display='block';
+  list.innerHTML=data.map(l=>{
+    const wName=(l.team_a||[]).some(m=>String(m.id)===l.claim_winner)?(l.team_a[0]||{}).username:(l.team_b[0]||{}).username;
+    const lName=(l.team_a||[]).some(m=>String(m.id)===l.claim_winner)?(l.team_b[0]||{}).username:(l.team_a[0]||{}).username;
+    const wId=l.claim_winner;
+    const lId=(l.team_a||[]).some(m=>String(m.id)===l.claim_winner)?(l.team_b[0]||{}).id:(l.team_a[0]||{}).id;
+    return '<div style="background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:10px;padding:10px">'+
+      '<div style="font-weight:700;font-size:12px;margin-bottom:6px">'+esc(wName)+' vs '+esc(lName)+'</div>'+
+      '<div style="font-size:11px;color:var(--text3);margin-bottom:8px">Причина: '+esc(l.dispute_reason||'—')+'</div>'+
+      '<div style="display:flex;gap:8px">'+
+      '<button class="btn btn-success" style="padding:6px 12px;font-size:11px" onclick="resolveDispute(\''+l.id+'\',\''+wId+'\')">Победа '+esc(wName)+'</button>'+
+      '<button class="btn btn-danger" style="padding:6px 12px;font-size:11px" onclick="resolveDispute(\''+l.id+'\',\''+lId+'\')">Победа '+esc(lName)+'</button>'+
+      '</div></div>';
+  }).join('');
+}
+
+async function resolveDispute(lobbyId,winnerId){
+  if(!isAdmin)return;
+  await sb.rpc('finish_match',{p_lobby_id:lobbyId,p_winner_id:winnerId});
+  toast('Спор разрешён');
+  loadDisputes();
 }
 function showBan(){document.getElementById('banOverlay').classList.add('open');}
 
