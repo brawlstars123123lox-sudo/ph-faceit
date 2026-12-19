@@ -233,16 +233,16 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(7,7,12,.92
       </div>
       <div class="claim-banner" id="claimBanner">
         <div id="claimText" style="font-size:13px;font-weight:800;margin-bottom:10px"></div>
-        <div id="claimActions" style="display:none;grid-template-columns:1fr 1fr;gap:10px">
-          <button class="btn btn-success" onclick="respondClaim(true)">✓ Согласен</button>
-          <button class="btn btn-danger" onclick="respondClaim(false)">⚠ Спор</button>
+        <div id="claimActions" style="display:none;grid-template-columns:1fr;gap:10px">
+          <button class="btn btn-danger" onclick="openDispute()">⚠ Открыть спор</button>
         </div>
-        <button id="claimCancel" class="btn btn-ghost btn-block" style="display:none;margin-top:8px;font-size:12px" onclick="cancelClaim()">Отменить заявку</button>
+        <button id="claimCancel" class="btn btn-ghost btn-block" style="display:none;margin-top:8px;font-size:12px" onclick="cancelReport()">Отменить мой ответ</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
         <button class="btn btn-success" onclick="reportResult('win')">Победа</button>
         <button class="btn btn-danger" onclick="reportResult('loss')">Поражение</button>
       </div>
+      <div style="font-size:10px;color:var(--text3);text-align:center">Отметь свой результат — зачёт произойдёт, когда ответят оба и ответы совпадут</div>
       <button class="btn btn-ghost" onclick="attachScreenshot()"><i class="fas fa-camera"></i> Прикрепить скриншот финала</button>
       <div>
         <div class="section-label">Чат лобби</div>
@@ -451,7 +451,7 @@ const SHOP={
 };
 const CASE_ITEMS=[{name:'Скин: Оранжевый AK',value:30},{name:'Скин: Ночной AWP',value:60},{name:'Рамка «Неон»',value:25},{name:'Баннер «Лава»',value:80},{name:'Цвет «Золото»',value:120},{name:'Брелок «PH»',value:10},{name:'Призрачный нож',value:150},{name:'Наклейка «Duel»',value:15}];
 
-let profile={tgId:TG_ID,username:TG_USERNAME,gameNick:'',photo:TG_PHOTO,elo:1000,balance:0,wins:0,losses:0,matches:0,kills:0,deaths:0,streak:0,platform:'pc',league:'1v1',partyCode:null,partySize:1,inventory:[],friends:[],caseProgress:0,cases:0,premium:false,is_banned:false,history:[]};
+let profile={tgId:TG_ID,username:TG_USERNAME,gameNick:'',photo:TG_PHOTO,elo:1000,balance:0,wins:0,losses:0,matches:0,kills:0,deaths:0,streak:0,platform:'pc',league:'1v1',partyCode:null,partySize:1,inventory:[],friends:[],caseProgress:0,cases:0,premium:false,is_banned:false};
 let lobby={active:false,id:null,banned:[],map:null,vetoTurn:'a',status:'none',mySide:null,isCaptainA:false,serverData:'',seconds:2100,timer:null,claimStatus:'none',claimWinner:null,opponentId:null,opponentName:'',claimPending:false};
 let searching=false,searchTimer=null,searchSec=0,allLadderRows=[];
 let lobbyCh=null,msgsCh=null,queueCh=null,partyCh=null;
@@ -718,54 +718,52 @@ function attachScreenshot(){try{tg.sendData(JSON.stringify({action:'screenshot',
 
 async function reportResult(res){
   if(!lobby.active||!lobby.id)return toast('Нет активного лобби',true);
-  if(lobby.claimPending)return toast('Заявка уже отправлена',true);
-  const winner=res==='win'?TG_ID:lobby.opponentId;
+  if(lobby.status!=='playing')return toast('Сначала завершите выбор карты',true);
   try{
-    const {error}=await sb.rpc('submit_claim',{p_lobby_id:lobby.id,p_winner_id:winner});
+    const {error}=await sb.rpc('submit_report',{p_lobby_id:lobby.id,p_user_id:TG_ID,p_result:res});
     if(error){toast('Ошибка: '+error.message,true);return;}
-    toast(res==='win'?'Заявка: ты победил. Ждём подтверждения соперника.':'Заявка отправлена (ты проиграл). Ждём соперника.');
+    toast(res==='win'?'Ты отметил победу. Ждём ответ соперника.':'Ты отметил поражение. Ждём ответ соперника.');
   }catch(e){toast('Ошибка: '+e.message,true);}
 }
 function updateClaimUI(l){
   const banner=document.getElementById('claimBanner'),text=document.getElementById('claimText'),actions=document.getElementById('claimActions'),cancel=document.getElementById('claimCancel');
-  lobby.claimPending=l.claim_status==='pending';
-  if(!l.claim_status||l.claim_status==='none'){banner.style.display='none';return;}
+  const my=lobby.mySide==='a'?l.report_a:l.report_b;
+  const opp=lobby.mySide==='a'?l.report_b:l.report_a;
+  const label=r=>r==='win'?'победу':'поражение';
+  if(l.status==='completed'||l.claim_status==='agreed'){banner.style.display='none';return;}
+  if(l.claim_status==='disputed'){
+    banner.style.display='block';
+    text.innerHTML='⚠ Открыт спор. Админ рассмотрит.<br><span style="font-size:11px;color:var(--text3)">Причина: '+esc(l.dispute_reason||'—')+'</span>';
+    actions.style.display='none';cancel.style.display='none';return;
+  }
+  if(!my&&!opp){banner.style.display='none';return;}
   banner.style.display='block';
-  const iAmWinner=l.claim_winner===TG_ID;
-  if(l.claim_status==='pending'){
-    if(iAmWinner){text.innerHTML='⏳ Ты заявил победу. Ожидание подтверждения соперника...';actions.style.display='none';cancel.style.display='block';}
-    else{
-      const wName=(l.team_a||[]).some(m=>String(m.id)===l.claim_winner)?(l.team_a[0]||{}).username:(l.team_b[0]||{}).username;
-      text.innerHTML='🏆 Соперник <b>'+esc(wName||'—')+'</b> заявил победу. Подтвердишь?';
-      actions.style.display='grid';cancel.style.display='none';
-      const elapsed=l.claim_at?(Date.now()-new Date(l.claim_at).getTime())/1000:0;
-      if(elapsed>300)respondClaim(true);
-    }
-  }else if(l.claim_status==='agreed'){text.innerHTML='✅ Результат подтверждён...';actions.style.display='none';cancel.style.display='none';}
-  else if(l.claim_status==='disputed'){text.innerHTML='⚠ Открыт спор. Админ рассмотрит.<br><span style="font-size:11px;color:var(--text3)">Причина: '+esc(l.dispute_reason||'—')+'</span>';actions.style.display='none';cancel.style.display='none';}
+  if(my&&!opp){
+    text.innerHTML='⏳ Ты отметил '+label(my)+'. Ждём ответа соперника...';
+    cancel.style.display='block';actions.style.display='none';
+  }else if(!my&&opp){
+    text.innerHTML='📣 Соперник отметил '+label(opp)+'. Нажми «Победа» или «Поражение» ниже, чтобы подтвердить.';
+    cancel.style.display='none';actions.style.display='grid';
+  }else{
+    text.innerHTML='✅ Ответы совпали — засчитываем результат...';
+    cancel.style.display='none';actions.style.display='none';
+  }
 }
-async function respondClaim(agree){
+async function cancelReport(){
   if(!lobby.id)return;
   try{
-    if(agree){
-      const {error}=await sb.rpc('respond_claim',{p_lobby_id:lobby.id,p_user_id:TG_ID,p_agree:true});
-      if(error){toast('Ошибка: '+error.message,true);return;}
-      toast('Результат подтверждён');
-      await loadProfile();renderHeader();closeLobby();
-    }else{
-      const reason=prompt('Причина спора (чит, скриншот, нечестная игра...):');if(!reason)return;
-      const {error}=await sb.rpc('respond_claim',{p_lobby_id:lobby.id,p_user_id:TG_ID,p_agree:false,p_reason:reason});
-      if(error){toast('Ошибка: '+error.message,true);return;}
-      toast('Спор открыт. Админ рассмотрит.');
-    }
+    const {error}=await sb.rpc('cancel_report',{p_lobby_id:lobby.id,p_user_id:TG_ID});
+    if(error){toast('Ошибка: '+error.message,true);return;}
+    toast('Ответ отменён');
   }catch(e){toast('Ошибка: '+e.message,true);}
 }
-async function cancelClaim(){
+async function openDispute(){
   if(!lobby.id)return;
+  const reason=prompt('Причина спора (чит, скриншот, нечестная игра...):');if(!reason)return;
   try{
-    const {error}=await sb.rpc('cancel_claim',{p_lobby_id:lobby.id,p_user_id:TG_ID});
+    const {error}=await sb.rpc('open_dispute',{p_lobby_id:lobby.id,p_user_id:TG_ID,p_reason:reason});
     if(error){toast('Ошибка: '+error.message,true);return;}
-    toast('Заявка отменена');
+    toast('Спор открыт. Админ рассмотрит.');
   }catch(e){toast('Ошибка: '+e.message,true);}
 }
 function closeLobby(){
@@ -893,20 +891,30 @@ function renderProfile(){
   document.getElementById('adminPanel').style.display=isAdmin?'block':'none';
   if(isAdmin)loadDisputes();
   renderEloGraph();
+  renderHistory();
+}
+async function renderHistory(){
   const h=document.getElementById('historyList');
-  if(!profile.history||!profile.history.length){h.innerHTML='<div style="text-align:center;color:var(--text3);padding:12px">Пока нет матчей</div>';return;}
-  h.innerHTML=profile.history.map(m=>'<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(148,163,255,.04);border-left:3px solid '+(m.result==='win'?'var(--acid)':'var(--red)')+';border-radius:10px;padding:10px"><div><div style="font-weight:800;font-size:12px">'+esc(m.league)+' · '+esc(m.map)+'</div><div style="font-size:10px;color:var(--text3)">'+esc(m.date)+' · K/D '+m.kills+'/'+m.deaths+'</div></div><span style="font-weight:800;color:'+(m.result==='win'?'var(--acid)':'var(--red)')+'">'+(m.result==='win'?'ПОБЕДА ':'ПОРАЖЕНИЕ ')+m.elo+'</span></div>').join('');
+  let ms=[];
+  try{const {data}=await sb.from('matches').select('*').eq('user_id',TG_ID).order('created_at',{ascending:false}).limit(10);ms=data||[];}catch(e){}
+  if(!ms.length){h.innerHTML='<div style="text-align:center;color:var(--text3);padding:12px">Пока нет матчей</div>';return;}
+  h.innerHTML=ms.map(m=>{
+    const win=m.result==='win';
+    const d=new Date(m.created_at).toLocaleDateString('ru-RU');
+    const delta=(parseInt(m.elo_change)||0);
+    return '<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(148,163,255,.04);border-left:3px solid '+(win?'var(--acid)':'var(--red)')+';border-radius:10px;padding:10px"><div><div style="font-weight:800;font-size:12px">'+esc(m.league||'1v1')+' · '+esc(m.map||'—')+'</div><div style="font-size:10px;color:var(--text3)">'+d+' · vs '+esc(m.opponent||'—')+'</div></div><span style="font-weight:800;color:'+(win?'var(--acid)':'var(--red)')+'">'+(win?'ПОБЕДА ':'ПОРАЖЕНИЕ ')+(delta>0?'+':'')+delta+'</span></div>';
+  }).join('');
 }
 async function renderEloGraph(){
   const box=document.getElementById('eloGraph');box.innerHTML='<div style="text-align:center;color:var(--text3);font-size:12px"><i class="fas fa-circle-notch spinning"></i></div>';
   let ms=[];
-  try{const {data}=await sb.from('matches').select('elo_change,result,created_at').eq('user_id',TG_ID).order('created_at',{ascending:true}).limit(10);ms=data||[];}catch(e){}
+  try{const {data}=await sb.from('matches').select('elo_change,result,created_at').eq('user_id',TG_ID).order('created_at',{ascending:false}).limit(10);ms=(data||[]).reverse();}catch(e){}
   if(!ms.length){box.innerHTML='<div style="text-align:center;color:var(--text3);font-size:12px;padding:10px">Сыграй матчи — здесь появится график</div>';return;}
-  let pts=[1000];ms.forEach(m=>pts.push(pts[pts.length-1]+(m.elo_change||0)));
+  let pts=[1000];ms.forEach(m=>pts.push(pts[pts.length-1]+(parseInt(m.elo_change)||0)));
   const W=300,H=90,P=8,min=Math.min(...pts),max=Math.max(...pts),range=(max-min)||1;
   let path='',dots='';
   pts.forEach((v,i)=>{const x=P+i*((W-2*P)/(pts.length-1)),y=H-P-((v-min)/range)*(H-2*P);path+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' ';dots+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" fill="#22d3ee" style="filter:drop-shadow(0 0 4px rgba(34,211,238,.7))"/>';});
-  box.innerHTML='<svg width="100%" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+path+'" fill="none" stroke="url(#eg)" stroke-width="2" style="filter:drop-shadow(0 0 6px rgba(255,106,0,.5))"/><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a00"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>'+dots+'</svg><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:4px"><span>старт: 1000</span><span style="color:var(--fire2);font-weight:800">сейчас: '+pts[pts.length-1]+'</span></div>';
+  box.innerHTML='<svg width="100%" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a00"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path d="'+path+'" fill="none" stroke="url(#eg)" stroke-width="2" style="filter:drop-shadow(0 0 6px rgba(255,106,0,.5))"/>'+dots+'</svg><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:4px"><span>старт: 1000</span><span style="color:var(--fire2);font-weight:800">сейчас: '+pts[pts.length-1]+'</span></div>';
 }
 function saveGameNick(){const v=document.getElementById('gameNickInput').value.trim();profile.gameNick=v;saveLocal();syncUser();renderHeader();renderProfile();toast(v?'Игровой ID: '+v:'Удалён');}
 
@@ -937,16 +945,17 @@ async function loadDisputes(){
   if(!data||!data.length){panel.style.display='none';return;}
   panel.style.display='block';
   list.innerHTML=data.map(l=>{
-    const wName=(l.team_a||[]).some(m=>String(m.id)===l.claim_winner)?(l.team_a[0]||{}).username:(l.team_b[0]||{}).username;
-    const lName=(l.team_a||[]).some(m=>String(m.id)===l.claim_winner)?(l.team_b[0]||{}).username:(l.team_a[0]||{}).username;
-    const wId=l.claim_winner;
-    const lId=(l.team_a||[]).some(m=>String(m.id)===l.claim_winner)?(l.team_b[0]||{}).id:(l.team_a[0]||{}).id;
-    return '<div style="background:rgba(148,163,255,.04);border:1px solid var(--line);border-radius:10px;padding:10px"><div style="font-weight:800;font-size:12px;margin-bottom:6px">'+esc(wName)+' vs '+esc(lName)+'</div><div style="font-size:11px;color:var(--text3);margin-bottom:8px">Причина: '+esc(l.dispute_reason||'—')+'</div><div style="display:flex;gap:8px"><button class="btn btn-success" style="padding:6px 12px;font-size:11px" onclick="resolveDispute(\''+l.id+'\',\''+wId+'\')">Победа '+esc(wName)+'</button><button class="btn btn-danger" style="padding:6px 12px;font-size:11px" onclick="resolveDispute(\''+l.id+'\',\''+lId+'\')">Победа '+esc(lName)+'</button></div></div>';
+    const aId=(l.team_a||[])[0]&&String(l.team_a[0].id);
+    const bId=(l.team_b||[])[0]&&String(l.team_b[0].id);
+    const aName=(l.team_a||[])[0]&&l.team_a[0].username;
+    const bName=(l.team_b||[])[0]&&l.team_b[0].username;
+    return '<div style="background:rgba(148,163,255,.04);border:1px solid var(--line);border-radius:10px;padding:10px"><div style="font-weight:800;font-size:12px;margin-bottom:6px">'+esc(aName)+' vs '+esc(bName)+'</div><div style="font-size:11px;color:var(--text3);margin-bottom:8px">Причина: '+esc(l.dispute_reason||'—')+'</div><div style="display:flex;gap:8px"><button class="btn btn-success" style="padding:6px 12px;font-size:11px" onclick="resolveDispute(\''+l.id+'\',\''+aId+'\')">Победа '+esc(aName)+'</button><button class="btn btn-danger" style="padding:6px 12px;font-size:11px" onclick="resolveDispute(\''+l.id+'\',\''+bId+'\')">Победа '+esc(bName)+'</button></div></div>';
   }).join('');
 }
 async function resolveDispute(lobbyId,winnerId){
   if(!isAdmin)return;
-  await sb.rpc('finish_match',{p_lobby_id:lobbyId,p_winner_id:winnerId});
+  const {error}=await sb.rpc('finish_match',{p_lobby_id:lobbyId,p_winner_id:winnerId});
+  if(error){toast('Ошибка: '+error.message,true);return;}
   toast('Спор разрешён');
   loadDisputes();
 }
