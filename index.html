@@ -591,6 +591,7 @@ async function openLobby(lobbyId){
   if(error||!l)return toast('Лобби не найдено',true);
   lobby.active=true;lobby.id=l.id;lobby.banned=l.banned_maps||[];lobby.map=l.selected_map;
   lobby.vetoTurn=l.veto_turn;lobby.serverData=l.server_data||'';lobby.seconds=2100;
+  lobby.status=l.status;
   lobby.mySide=(l.team_a||[]).some(m=>String(m.id)===TG_ID)?'a':'b';
   lobby.isCaptainA=lobby.mySide==='a'&&(l.team_a||[])[0]&&String(l.team_a[0].id)===TG_ID;
   const opp=lobby.mySide==='a'?(l.team_b||[])[0]:(l.team_a||[])[0];
@@ -732,7 +733,7 @@ function closeLobby(){
   if(lobbyCh&&sb){sb.removeChannel(lobbyCh);lobbyCh=null;}
   if(msgsCh&&sb){sb.removeChannel(msgsCh);msgsCh=null;}
   if(queueCh&&sb){sb.removeChannel(queueCh);queueCh=null;}
-  lobby.id=null;lobby.claimPending=false;
+  lobby.id=null;lobby.claimPending=false;lobby.status='none';  // ← добавлено
   document.getElementById('matchCard').style.display='none';
 }
 
