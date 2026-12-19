@@ -615,7 +615,8 @@ function renderTeams(l){
 function renderVeto(){
   const c=document.getElementById('mapVeto');c.innerHTML='';
   const myTurn=(lobby.mySide===lobby.vetoTurn);
-  const canBan=lobby.status==='veto'&&myTurn&&lobby.isCaptainA;
+  // При 2 картах банит только капитан A
+  const canBan=lobby.status==='veto' && myTurn && lobby.isCaptainA;
   const hint=lobby.vetoTurn==='done'?'':(' · ход: капитан '+(lobby.vetoTurn==='a'?'A':'B')+(myTurn&&lobby.isCaptainA?' (ты)':''));
   document.getElementById('vetoHint').textContent=hint;
   PH_MAPS.forEach(m=>{
