@@ -147,6 +147,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
 .mini-av img.av-frame{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);object-fit:contain;pointer-events:none}
 .bulk-bar{display:none;position:sticky;top:64px;z-index:30;background:rgba(28,28,30,.94);backdrop-filter:blur(16px);border:1px solid var(--line-hi);border-radius:14px;padding:10px 12px;margin-bottom:10px;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .bulk-bar.show{display:flex}
+.shop-toolbar{display:flex;gap:8px;align-items:center}
 </style>
 </head>
 <body>
@@ -352,7 +353,11 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
       <button class="card" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:14px" onclick="openShopCat('inventory')"><div style="display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--text)"><i class="fas fa-backpack"></i></span><div style="text-align:left"><div style="font-weight:600;font-size:14px">🎒 Инвентарь и Вывод</div><div style="font-size:10px;color:var(--text3)">Надеть · продать · вывод от 50 PHC</div></div></div><i class="fas fa-chevron-right" style="color:var(--text3)"></i></button>
     </div>
     <div id="shopItemsView" style="display:none;flex-direction:column;gap:14px">
-      <button class="btn btn-ghost" style="align-self:flex-start;padding:8px 14px;font-size:12px" onclick="closeShopCat()"><i class="fas fa-arrow-left"></i> Назад</button>
+      <div class="shop-toolbar">
+        <button class="btn btn-ghost" style="padding:8px 14px;font-size:12px" onclick="closeShopCat()"><i class="fas fa-arrow-left"></i> Назад</button>
+        <span id="shopCatTitle" style="flex:1;font-weight:700;font-size:14px;letter-spacing:-.01em"></span>
+        <button class="btn btn-ghost" style="padding:8px 12px;font-size:12px" title="Обновить витрину" onclick="refreshShop()"><i class="fas fa-rotate"></i></button>
+      </div>
       <div id="shopItems" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>
       <div id="inventoryExtra"></div>
     </div>
@@ -435,7 +440,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
 
     <div id="adminShopCard" class="card" style="display:none;border-color:rgba(232,212,138,.3)">
       <h3 style="font-size:13px;font-weight:700;color:var(--warn);margin-bottom:4px"><i class="fas fa-wand-magic-sparkles"></i> Магазин: рамки и баннеры</h3>
-      <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Загрузи PNG-рамку (прозрачный центр) или картинку-баннер — товар сразу появится в магазине и будет надеваться на профиль</p>
+      <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Загрузи PNG-рамку (прозрачный центр) или картинку-баннер — товар сразу появится в магазине у всех игроков и будет надеваться на профиль</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
         <select id="csKind" onchange="renderCsPreview()">
           <option value="frame">Рамка аватара</option>
@@ -610,6 +615,8 @@ const BASE_SHOP={
     {id:'cl_gold',kind:'color',name:'Золотой ник',price:45,css:{c1:'#e8d48a'}}
   ]
 };
+const KIND_OF={frames:'frame',banners:'banner',colors:'color'};
+const CAT_TITLE={frames:'🖼 Рамки аватара',banners:'🎨 Баннеры профиля',colors:'Aa Цвет никнейма',inventory:'🎒 Инвентарь и вывод'};
 const CASE_ITEMS=[{name:'Скин: Оранжевый AK',value:30},{name:'Скин: Ночной AWP',value:60},{name:'Рамка «Неон»',value:25},{name:'Баннер «Лава»',value:80},{name:'Цвет «Золото»',value:120},{name:'Брелок «PH»',value:10},{name:'Призрачный нож',value:150},{name:'Наклейка «Duel»',value:15}];
 
 let profile={tgId:TG_ID,username:TG_USERNAME,gameNick:'',photo:TG_PHOTO,elo:1000,balance:0,wins:0,losses:0,matches:0,kills:0,deaths:0,streak:0,platform:'pc',league:'1v1',partyCode:null,partySize:1,inventory:[],friends:[],caseProgress:0,cases:0,premium:false,is_banned:false,equippedFrame:null,equippedBanner:null};
@@ -617,7 +624,7 @@ let lobby={active:false,id:null,banned:[],map:null,vetoTurn:'a',status:'none',my
 let searching=false,searchTimer=null,searchSec=0,allLadderRows=[];
 let lobbyCh=null,msgsCh=null,queueCh=null,partyCh=null,inviteCh=null,shopCh=null,admMatchCh=null;
 let customShop=[],inviteQueue=[],currentInvite=null,pendingStatsMatch=null,ppUser=null,lastRemovedFriend=null,lastRemovedItem=null;
-let csFile=null,csFileUrl=null,admSel=new Set(),admRowsCache=[];
+let csFile=null,csFileUrl=null,admSel=new Set(),currentCat=null;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
@@ -643,7 +650,10 @@ function renderLevelBadge(elo,size){
   size=size||44;const L=levelInfo(elo);const r=18,c=2*Math.PI*r;
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 44 44" style="vertical-align:middle"><circle cx="22" cy="22" r="'+r+'" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/><circle cx="22" cy="22" r="'+r+'" fill="none" stroke="'+L.color+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+(c*L.pct).toFixed(1)+' '+c+'" transform="rotate(-90 22 22)" style="filter:drop-shadow(0 0 6px '+L.color+'66)"/><text x="22" y="27" text-anchor="middle" font-size="15" font-weight="700" fill="#f5f5f7" font-family="Inter,sans-serif">'+L.level+'</text></svg>';
 }
-function allShopItems(kind){return (BASE_SHOP[kind]||[]).concat(customShop.filter(i=>i.kind===kind&&i.active));}
+function allShopItems(cat){
+  const k=KIND_OF[cat]||cat;
+  return (BASE_SHOP[cat]||[]).concat(customShop.filter(i=>i.kind===k&&i.active));
+}
 function findShopItem(id){
   for(const k of ['frames','banners','colors']){const f=(BASE_SHOP[k]||[]).find(i=>i.id===id);if(f)return f;}
   return customShop.find(i=>i.id===id)||null;
@@ -737,7 +747,7 @@ function showSection(name){
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.nav===name));
   if(name==='ladder')renderLadder();
   if(name==='friends')renderFriends();
-  if(name==='shop'){renderCaseCard();renderShopCounts();}
+  if(name==='shop'){loadCustomShop();renderCaseCard();}
   if(name==='profile')renderProfile();
   try{tg.HapticFeedback.impactOccurred('light');}catch(e){}
 }
@@ -1207,9 +1217,11 @@ function copyRef(){copyText('https://t.me/ph_faceit_bot?start=ref_'+TG_ID,'Сс�
 /* ---------- МАГАЗИН + КОСМЕТИКА ---------- */
 async function loadCustomShop(){
   if(!sb)return;
-  const {data}=await sb.from('shop_items').select('*').order('created_at',{ascending:false});
-  customShop=data||[];
+  const {data,error}=await sb.from('shop_items').select('*').order('created_at',{ascending:false});
+  if(error){console.warn('shop_items:',error.message);customShop=[];}
+  else customShop=data||[];
   renderShopCounts();renderCsList();
+  if(currentCat&&document.getElementById('shopItemsView').style.display==='flex'&&currentCat!=='inventory')renderShopItems(currentCat);
 }
 function renderShopCounts(){
   const fr=allShopItems('frames'),bn=allShopItems('banners');
@@ -1242,27 +1254,47 @@ function itemPreviewHtml(item){
   }
   return '<div style="font-weight:800;color:'+(item.css?item.css.c1:'#fff')+'">Aa</div>';
 }
-function openShopCat(cat){
-  document.getElementById('shopCategories').style.display='none';
-  document.getElementById('shopItemsView').style.display='flex';
+function renderShopItems(cat){
   const box=document.getElementById('shopItems');box.innerHTML='';box.style.display='grid';
   document.getElementById('inventoryExtra').innerHTML='';
-  if(cat==='inventory'){box.style.display='none';renderInventory(document.getElementById('inventoryExtra'));return;}
-  allShopItems(cat).forEach(item=>{
+  document.getElementById('shopCatTitle').textContent=CAT_TITLE[cat]||'';
+  const items=allShopItems(cat);
+  if(!items.length){box.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text3);font-size:12px;padding:14px">В этой категории пока пусто</div>';return;}
+  items.forEach(item=>{
     const owned=profile.inventory.find(i=>i.id===item.id);
+    const equipped=(item.kind==='frame'&&profile.equippedFrame===item.id)||(item.kind==='banner'&&profile.equippedBanner===item.id);
     const d=document.createElement('div');d.className='card';d.style.padding='14px';
-    d.innerHTML='<div style="margin-bottom:10px">'+itemPreviewHtml(item)+'</div><div style="font-weight:600;font-size:13px;margin-bottom:4px">'+esc(item.name)+'</div><div style="font-size:11px;color:var(--text3);margin-bottom:10px">'+item.price+' PHC'+(item.created_by?' · админ-товар':'')+'</div>'+(owned?'<button class="btn btn-ghost btn-block" style="padding:8px;font-size:11px;color:var(--success)">✓ Куплено</button>':'<button class="btn btn-primary btn-block" style="padding:8px;font-size:11px" onclick="buyItem(\''+cat+'\',\''+item.id+'\')">Купить</button>');
+    d.innerHTML='<div style="margin-bottom:10px">'+itemPreviewHtml(item)+'</div><div style="font-weight:600;font-size:13px;margin-bottom:4px">'+esc(item.name)+(equipped?' <span class="chip ok">надето</span>':'')+'</div><div style="font-size:11px;color:var(--text3);margin-bottom:10px">'+item.price+' PHC'+(item.created_by?' · админ-товар':'')+'</div>'+
+      (owned
+        ?((item.kind==='frame'||item.kind==='banner')?'<button class="btn btn-ghost btn-block" style="padding:8px;font-size:11px" onclick="equipItem(\''+item.id+'\')">'+(equipped?'Снять':'Надеть')+'</button>':'<button class="btn btn-ghost btn-block" style="padding:8px;font-size:11px;color:var(--success)">✓ Куплено</button>')
+        :'<button class="btn btn-primary btn-block" style="padding:8px;font-size:11px" onclick="buyItem(\''+cat+'\',\''+item.id+'\')">Купить</button>');
     box.appendChild(d);
   });
 }
-function closeShopCat(){document.getElementById('shopCategories').style.display='flex';document.getElementById('shopItemsView').style.display='none';}
+async function openShopCat(cat){
+  currentCat=cat;
+  document.getElementById('shopCategories').style.display='none';
+  document.getElementById('shopItemsView').style.display='flex';
+  await loadCustomShop();
+  if(cat==='inventory'){document.getElementById('shopItems').style.display='none';document.getElementById('shopCatTitle').textContent=CAT_TITLE.inventory;renderInventory(document.getElementById('inventoryExtra'));return;}
+  document.getElementById('shopItems').style.display='grid';
+  renderShopItems(cat);
+}
+async function refreshShop(){
+  await loadCustomShop();
+  if(currentCat==='inventory')renderInventory(document.getElementById('inventoryExtra'));
+  else if(currentCat)renderShopItems(currentCat);
+  toast('Витрина обновлена');
+}
+function closeShopCat(){currentCat=null;document.getElementById('shopCategories').style.display='flex';document.getElementById('shopItemsView').style.display='none';}
 async function buyItem(cat,id){
   const item=allShopItems(cat).find(i=>i.id===id);
   if(!item)return;
+  if(profile.inventory.find(i=>i.id===id))return toast('Уже куплено');
   if(profile.balance<item.price)return toast('Недостаточно PHC',true);
   profile.balance-=item.price;
   profile.inventory.push({id:item.id,name:item.name,value:Math.floor(item.price/2),kind:item.kind,css:item.css||null,image_url:item.image_url||null});
-  saveLocal();renderHeader();openShopCat(cat);toast('Куплено: '+item.name);
+  saveLocal();renderHeader();renderShopItems(cat);toast('Куплено: '+item.name);
   await syncUser();
 }
 async function equipItem(id){
@@ -1271,7 +1303,9 @@ async function equipItem(id){
   if(it.kind==='frame')profile.equippedFrame=(profile.equippedFrame===id?null:id);
   else if(it.kind==='banner')profile.equippedBanner=(profile.equippedBanner===id?null:id);
   else return toast('Этот предмет нельзя надеть');
-  saveLocal();applyCosmetics();renderInventory(document.getElementById('inventoryExtra'));
+  saveLocal();applyCosmetics();
+  if(currentCat&&currentCat!=='inventory')renderShopItems(currentCat);
+  if(currentCat==='inventory')renderInventory(document.getElementById('inventoryExtra'));
   toast((profile.equippedFrame===id||profile.equippedBanner===id)?'Надето: '+it.name:'Снято');
   await syncUser();
 }
@@ -1408,7 +1442,6 @@ async function loadAdminMatches(){
   if(filter!=='all')query=query.eq('stats_status',filter);
   const {data}=await query;
   let rows=data||[];
-  admRowsCache=rows;
   if(q)rows=rows.filter(m=>((m.username||'')+' '+(m.opponent||'')).toLowerCase().includes(q));
   if(sort==='kd')rows=rows.slice().sort((a,b)=>(b.kills/(b.deaths||1))-(a.kills/(a.deaths||1)));
   const box=document.getElementById('admMatchList');
@@ -1424,7 +1457,7 @@ async function loadAdminMatches(){
     const kdTxt=m.stats_status==='pending'?'—':m.kills+'/'+m.deaths;
     return '<div class="adm-row'+(admSel.has(m.id)?' sel':'')+'">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">'+
-      '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0"><input type="checkbox" '+(admSel.has(m.id)?'checked':'')+' onchange="toggleSel('+m.id+',this.checked)"><span style="font-weight:600;font-size:12px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" onclick="openPlayerProfile(\''+esc(m.user_id)+'\')">'+esc(m.username)+'</span></label>'+chip(m.stats_status)+'</div>'+
+      '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0"><input type="checkbox" '+(admSel.has(m.id)?'checked':'')+' onchange="toggleSel('+m.id+',this.checked,this)"><span style="font-weight:600;font-size:12px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" onclick="openPlayerProfile(\''+esc(m.user_id)+'\')">'+esc(m.username)+'</span></label>'+chip(m.stats_status)+'</div>'+
       '<div style="font-size:11px;color:var(--text3);margin-bottom:6px">'+d+' · '+esc(m.league||'')+' · '+esc(m.map||'—')+' · vs '+esc(m.opponent||'—')+' · '+(m.result==='win'?'<span style="color:var(--success)">победа</span>':'<span style="color:var(--danger)">поражение</span>')+' '+(m.elo_change>0?'+':'')+m.elo_change+'</div>'+
       '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:'+(canReview?'8px':'0')+'">'+
       '<span class="chip'+(mismatch||(m.kills>=40||(m.kills>=20&&m.deaths<=1))?' bad':'')+'">K/D '+kdTxt+(m.stats_status==='pending'?'':' = '+kd(m.kills,m.deaths))+'</span>'+
@@ -1436,7 +1469,12 @@ async function loadAdminMatches(){
   }).join('');
   updateBulkBar();
 }
-function toggleSel(id,on){if(on)admSel.add(id);else admSel.delete(id);updateBulkBar();const row=event&&event.target?event.target.closest('.adm-row'):null;if(row)row.classList.toggle('sel',on);}
+function toggleSel(id,on,el){
+  if(on)admSel.add(id);else admSel.delete(id);
+  updateBulkBar();
+  const row=el?el.closest('.adm-row'):null;
+  if(row)row.classList.toggle('sel',on);
+}
 function updateBulkBar(){
   const bar=document.getElementById('admBulk');
   bar.classList.toggle('show',admSel.size>0);
