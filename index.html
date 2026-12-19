@@ -661,8 +661,9 @@ function renderTeams(l){
 function renderVeto(){
   const c=document.getElementById('mapVeto');c.innerHTML='';
   const myTurn=(lobby.mySide===lobby.vetoTurn);
-  const canBan=myTurn&&lobby.status==='veto';
-  const hint=lobby.vetoTurn==='done'?'':(' · ход: капитан '+(lobby.vetoTurn==='a'?'A':'B')+(myTurn?' (ты)':''));
+  // При 2 картах банит только капитан A
+  const canBan=lobby.status==='veto' && myTurn && lobby.isCaptainA;
+  const hint=lobby.vetoTurn==='done'?'':(' · ход: капитан '+(lobby.vetoTurn==='a'?'A':'B')+(myTurn&&lobby.isCaptainA?' (ты)':''));
   document.getElementById('vetoHint').textContent=hint;
   PH_MAPS.forEach(m=>{
     const banned=lobby.banned.includes(m.id);
@@ -681,19 +682,18 @@ async function banMap(mapId){
   if(lobby.map)return;
   if(lobby.banned.includes(mapId))return;
   lobby.banned.push(mapId);
-  let newTurn=lobby.vetoTurn==='a'?'b':'a';
-  let sel=null,status='veto';
+  let newTurn='done',status='playing';
   const remaining=PH_MAPS.filter(m=>!lobby.banned.includes(m.id));
+  let sel=null;
   if(remaining.length===1){
-    sel=remaining[0].id;newTurn='done';status='playing';
+    sel=remaining[0].id;
   } else if(remaining.length===0){
     sel=PH_MAPS[Math.floor(Math.random()*PH_MAPS.length)].id;
-    newTurn='done';status='playing';
     addChatMsg('Система','Обе карты забанены — выбрана случайная: '+sel,'var(--warn)');
   }
   lobby.map=sel;lobby.vetoTurn=newTurn;lobby.status=status;
   renderVeto();document.getElementById('selMap').textContent=sel||'—';renderServerUI();
-  if(sel&&lobby.banned.length<PH_MAPS.length)addChatMsg('Система','Карта выбрана: '+sel,'var(--success)');
+  if(sel)addChatMsg('Система','Карта выбрана: '+sel,'var(--success)');
   try{await sb.from('lobbies').update({banned_maps:lobby.banned,veto_turn:newTurn,selected_map:sel,status:status,updated_at:new Date().toISOString()}).eq('id',lobby.id);}catch(e){}
 }
 function renderServerUI(){
