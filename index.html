@@ -900,9 +900,18 @@ async function dbWithdraw(amount, wallet) {
 async function dbLadder() {
   if (!sb) return null;
   try {
-    const { data, error } = await sb.from('users').select('id, username, first_name, game_nick, elo, platform').eq('banned', false).order('elo', { ascending: false }).limit(50);
-    return error ? null : data;
-  } catch (e) { return null; }
+    const { data, error, count } = await sb
+      .from('users')
+      .select('id, username, first_name, game_nick, elo, platform, banned', { count: 'exact' })
+      .order('elo', { ascending: false })
+      .limit(50);
+    console.log('[LADDER] error:', error, '| rows:', (data||[]).length, '| count:', count);
+    if (error) return null;
+    return (data || []).filter(r => r.banned !== true);
+  } catch (e) {
+    console.error('[LADDER] exception:', e);
+    return null;
+  }
 }
 
 const SECTION_TITLES = { play:'Играть', ladder:'Ладдер', friends:'Друзья', shop:'Магазин', profile:'Профиль' };
@@ -1100,19 +1109,28 @@ function renderParty() {
 async function renderLadder() {
   const list = document.getElementById('ladderList');
   list.innerHTML = '<div style="text-align:center;color:var(--text-3);padding:12px"><i class="fas fa-circle-notch spinning"></i> Загрузка...</div>';
+
   let rows = await dbLadder();
-  if (!rows || !rows.length) rows = [];
-  const meInList = rows.some(r => String(r.id) === String(profile.tgId));
-  const me = { id: profile.tgId, username: profile.username, first_name: profile.firstName, game_nick: profile.gameNick, elo: profile.elo, me: true };
-  if (!meInList) rows.push(me);
+  if (!rows) rows = [];
+
+  const myId = String(profile.tgId);
+  const meInList = rows.some(r => String(r.id) === myId);
+  if (!meInList) {
+    rows.push({ id: myId, username: profile.username, first_name: profile.firstName, game_nick: profile.gameNick, elo: profile.elo, me: true });
+  } else {
+    rows.forEach(r => { if (String(r.id) === myId) r.me = true; });
+  }
+
   rows.sort((a, b) => (b.elo || 0) - (a.elo || 0));
   const myRank = rows.findIndex(r => r.me) + 1;
-  document.getElementById('plRank').textContent = '#' + (myRank > 0 ? myRank : rows.length + 1);
+  document.getElementById('plRank').textContent = '#' + (myRank > 0 ? myRank : rows.length);
+
   list.innerHTML = '';
   if (!rows.length) {
-    list.innerHTML = '<div style="text-align:center;color:var(--text-3);padding:16px"><i class="fas fa-users" style="font-size:24px;opacity:.4;display:block;margin-bottom:8px"></i>Пока нет реальных игроков.</div>';
+    list.innerHTML = '<div style="text-align:center;color:var(--text-3);padding:16px"><i class="fas fa-users" style="font-size:24px;opacity:.4;display:block;margin-bottom:8px"></i>Пока нет игроков.</div>';
     return;
   }
+
   rows.slice(0, 30).forEach((r, i) => {
     const rank = i + 1;
     const isMe = r.me;
