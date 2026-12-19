@@ -40,11 +40,15 @@ header{position:sticky;top:0;z-index:40;padding:14px 16px 10px;background:rgba(1
 .balance-chip i{color:var(--warn);text-shadow:0 0 10px rgba(232,212,138,.45)}
 main{padding:16px;display:flex;flex-direction:column;gap:16px}
 .card{background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--line);border-radius:22px;padding:18px;position:relative;box-shadow:0 8px 30px rgba(0,0,0,.42)}
+.cosmetic-host{overflow:hidden}
+.banner-layer{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.2;background-size:cover;background-position:center;transition:opacity .4s}
+.cosmetic-host>*:not(.banner-layer){position:relative;z-index:1}
 .player-card{background:
   radial-gradient(120% 90% at 50% -30%,rgba(255,255,255,.07),transparent 60%),
   linear-gradient(180deg,var(--surface2),var(--surface));
   border:1px solid var(--line-hi);border-radius:24px;padding:20px;box-shadow:0 16px 50px rgba(0,0,0,.6),0 0 70px rgba(255,255,255,.045);position:relative;overflow:hidden}
-.player-card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
+.player-card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);z-index:2}
+.ring{padding:3px;border-radius:20px;display:inline-flex;background:transparent;transition:.35s;flex-shrink:0}
 .avatar{width:56px;height:56px;border-radius:17px;background:linear-gradient(180deg,#ffffff,#c7c7cc);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#0a0a0b;box-shadow:0 0 30px var(--glow),0 4px 14px rgba(0,0,0,.5);flex-shrink:0;overflow:hidden;background-size:cover;background-position:center}
 .edit-btn{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.25s cubic-bezier(.4,0,.2,1)}
 .edit-btn:hover{background:rgba(255,255,255,.12);color:var(--text)}
@@ -91,18 +95,28 @@ main{padding:16px;display:flex;flex-direction:column;gap:16px}
 .section.active>*:nth-child(3){animation-delay:.12s}
 .section.active>*:nth-child(4){animation-delay:.18s}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-input,textarea{font-family:inherit;font-size:14px;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:13px;padding:12px;outline:none;transition:.25s;width:100%}
-input:focus,textarea:focus{border-color:rgba(255,255,255,.3);box-shadow:0 0 0 3px rgba(255,255,255,.07)}
+input,textarea,select{font-family:inherit;font-size:14px;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:13px;padding:12px;outline:none;transition:.25s;width:100%}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23a1a1a6' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+select option{background:var(--surface2);color:var(--text)}
+input:focus,textarea:focus,select:focus{border-color:rgba(255,255,255,.3);box-shadow:0 0 0 3px rgba(255,255,255,.07)}
 input::placeholder,textarea::placeholder{color:var(--text3)}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .modal{position:fixed;inset:0;z-index:100;background:var(--scrim);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:none;align-items:center;justify-content:center;padding:20px}
 .modal.open{display:flex}
-.modal-card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line-hi);border-radius:24px;padding:24px;width:100%;max-width:340px;box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 60px rgba(255,255,255,.05);animation:fadeUp .35s cubic-bezier(.22,1,.36,1)}
+.modal-card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line-hi);border-radius:24px;padding:24px;width:100%;max-width:340px;max-height:86vh;overflow-y:auto;box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 60px rgba(255,255,255,.05);animation:fadeUp .35s cubic-bezier(.22,1,.36,1)}
+.modal.sheet{align-items:flex-end;padding:0}
+.sheet-card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line-hi);border-bottom:none;border-radius:26px 26px 0 0;padding:10px 18px 30px;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;box-shadow:0 -20px 70px rgba(0,0,0,.7),0 0 60px rgba(255,255,255,.05);animation:sheetUp .42s cubic-bezier(.22,1,.36,1);position:relative}
+@keyframes sheetUp{from{transform:translateY(48px);opacity:0}to{transform:none;opacity:1}}
+.grabber{width:38px;height:4px;border-radius:99px;background:rgba(255,255,255,.18);margin:4px auto 14px}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.78);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border-top:1px solid var(--line);padding:8px 8px 12px}
 .nav-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 10px;color:var(--text3);font-size:10px;background:none;border:none;cursor:pointer;font-family:inherit;transition:.25s;font-weight:500}
 .nav-btn i{font-size:18px;transition:.25s}
 .nav-btn.active{color:var(--text)}
 .nav-btn.active i{transform:translateY(-2px);text-shadow:0 0 16px var(--glow)}
-.ladder-row{display:flex;align-items:center;gap:12px;padding:11px;border-radius:15px;background:rgba(255,255,255,.03);border:1px solid var(--line);transition:.25s}
+.ladder-row{display:flex;align-items:center;gap:12px;padding:11px;border-radius:15px;background:rgba(255,255,255,.03);border:1px solid var(--line);transition:.25s;cursor:pointer}
+.ladder-row:hover{background:rgba(255,255,255,.06);border-color:var(--line-hi)}
+.ladder-row:active{transform:scale(.99)}
 .ladder-row.me{background:rgba(255,255,255,.08);border-color:var(--line-hi);box-shadow:0 0 24px rgba(255,255,255,.06)}
 .ladder-rank{width:22px;font-weight:600;color:var(--text3)}
 .ladder-name{flex:1;font-weight:600;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -125,7 +139,24 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
 @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.28)}50%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
 .pulse{animation:pulseGlow 1.4s ease-out infinite}
 .claim-banner{display:none;background:rgba(232,212,138,.06);border:1px solid rgba(232,212,138,.24);border-radius:16px;padding:14px;box-shadow:0 0 24px rgba(232,212,138,.06);margin-top:10px}
-.team-line{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0}
+.team-line{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0;cursor:pointer;border-radius:8px;transition:.2s}
+.team-line:hover{background:rgba(255,255,255,.05)}
+.invite-card{display:none;align-items:center;gap:12px;background:rgba(154,199,232,.07);border:1px solid rgba(154,199,232,.26);border-radius:18px;padding:14px;box-shadow:0 0 26px rgba(154,199,232,.08)}
+.flag-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(232,154,154,.14);border:1px solid rgba(232,154,154,.32);color:var(--danger)}
+.ok-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(134,211,162,.12);border:1px solid rgba(134,211,162,.3);color:var(--success)}
+.admin-row{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+.admin-row input{padding:7px 9px;font-size:12px;border-radius:9px;width:64px;text-align:center}
+.switch{position:relative;width:40px;height:23px;flex-shrink:0;cursor:pointer}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch .track{position:absolute;inset:0;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid var(--line);transition:.25s}
+.switch .track::after{content:'';position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#a1a1a6;transition:.25s cubic-bezier(.4,0,.2,1)}
+.switch input:checked+.track{background:rgba(255,255,255,.28)}
+.switch input:checked+.track::after{left:19px;background:#fff;box-shadow:0 0 10px var(--glow)}
+.preview-box{height:74px;border-radius:16px;border:1px solid var(--line-hi);background-size:cover;background-position:center;position:relative;overflow:hidden;transition:.3s}
+.shop-thumb{width:100%;height:64px;border-radius:12px;border:1px solid var(--line);background-size:cover;background-position:center;margin-bottom:10px;position:relative;overflow:hidden}
+.friend-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+.friend-name{flex:1;font-weight:600;font-size:13px;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friend-name:hover{text-shadow:0 0 12px var(--glow)}
 </style>
 </head>
 <body>
@@ -145,9 +176,10 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
 </header>
 
 <main>
-  <div class="player-card">
+  <div class="player-card cosmetic-host">
+    <div class="banner-layer" id="plBanner"></div>
     <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
-      <div class="avatar" id="plAvatar">?</div>
+      <span class="ring" id="plAvatarRing"><div class="avatar" id="plAvatar">?</div></span>
       <div style="flex:1;min-width:0">
         <div id="plName" style="font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em">—</div>
         <div id="plId" style="font-size:11px;color:var(--text3)">Игровой ID: не указан</div>
@@ -171,6 +203,16 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
   </div>
 
   <section id="playSection" class="section active">
+    <div class="invite-card" id="inviteCard">
+      <i class="fas fa-user-plus" style="font-size:20px;color:var(--info);text-shadow:0 0 16px rgba(154,199,232,.5)"></i>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:13px"><span id="invFrom">—</span> зовёт в пати</div>
+        <div style="font-size:11px;color:var(--text3)">Код: <span id="invCode" style="font-family:ui-monospace,monospace;color:var(--text2)">—</span></div>
+      </div>
+      <button class="btn btn-success" style="padding:8px 12px;font-size:11px" onclick="acceptInvite()">Принять</button>
+      <button class="btn btn-ghost" style="padding:8px 12px;font-size:11px" onclick="declineInvite()">✕</button>
+    </div>
+
     <div class="card">
       <div class="section-label">Выбор лиги</div>
       <div class="segment" style="margin-bottom:14px">
@@ -278,7 +320,8 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
 
   <section id="ladderSection" class="section">
     <div class="card">
-      <h2 style="font-weight:700;margin-bottom:14px;font-size:19px;letter-spacing:-.02em"><i class="fas fa-trophy" style="color:var(--warn);text-shadow:0 0 20px rgba(232,212,138,.4)"></i> Рейтинг сезона</h2>
+      <h2 style="font-weight:700;margin-bottom:4px;font-size:19px;letter-spacing:-.02em"><i class="fas fa-trophy" style="color:var(--warn);text-shadow:0 0 20px rgba(232,212,138,.4)"></i> Рейтинг сезона</h2>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Нажми на игрока, чтобы открыть его профиль</div>
       <div class="search-wrap">
         <i class="fas fa-magnifying-glass search-ico"></i>
         <input type="text" id="ladderSearch" placeholder="Поиск по @username..." oninput="applyLadderSearch(this.value)">
@@ -301,6 +344,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
         </div>
         <div style="font-size:11px;color:var(--text3)">Приглашено: <span id="invitedCount" style="color:var(--text);font-weight:700">0</span></div>
       </div>
+      <button class="btn btn-ghost btn-block" style="margin-bottom:12px" onclick="addFriend()"><i class="fas fa-user-plus" style="margin-right:6px"></i>Добавить друга по @username</button>
       <div id="friendsList" style="text-align:center;color:var(--text3);font-size:13px;padding:16px 0"><i class="fas fa-user-group" style="font-size:24px;opacity:.4;display:block;margin-bottom:8px"></i>Список друзей пуст</div>
     </div>
   </section>
@@ -322,10 +366,10 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
       <div class="progress-bar"><div class="progress-fill" id="caseProgressFill" style="width:0%"></div></div>
     </div>
     <div id="shopCategories" style="display:flex;flex-direction:column;gap:10px">
-      <button class="card" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:14px" onclick="openShopCat('frames')"><div style="display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--text)"><i class="fas fa-image"></i></span><div style="text-align:left"><div style="font-weight:600;font-size:14px">🖼 Рамки аватара</div><div style="font-size:10px;color:var(--text3)">4 товара · от 25 PHC</div></div></div><i class="fas fa-chevron-right" style="color:var(--text3)"></i></button>
-      <button class="card" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:14px" onclick="openShopCat('banners')"><div style="display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--text)"><i class="fas fa-panorama"></i></span><div style="text-align:left"><div style="font-weight:600;font-size:14px">🎨 Баннеры профиля</div><div style="font-size:10px;color:var(--text3)">3 товара · от 40 PHC</div></div></div><i class="fas fa-chevron-right" style="color:var(--text3)"></i></button>
+      <button class="card" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:14px" onclick="openShopCat('frames')"><div style="display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--text)"><i class="fas fa-image"></i></span><div style="text-align:left"><div style="font-weight:600;font-size:14px">🖼 Рамки аватара</div><div style="font-size:10px;color:var(--text3)" id="framesCount">—</div></div></div><i class="fas fa-chevron-right" style="color:var(--text3)"></i></button>
+      <button class="card" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:14px" onclick="openShopCat('banners')"><div style="display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--text)"><i class="fas fa-panorama"></i></span><div style="text-align:left"><div style="font-weight:600;font-size:14px">🎨 Баннеры профиля</div><div style="font-size:10px;color:var(--text3)" id="bannersCount">—</div></div></div><i class="fas fa-chevron-right" style="color:var(--text3)"></i></button>
       <button class="card" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:14px" onclick="openShopCat('colors')"><div style="display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--text)"><i class="fas fa-font"></i></span><div style="text-align:left"><div style="font-weight:600;font-size:14px">Aa Цвет никнейма</div><div style="font-size:10px;color:var(--text3)">4 товара · от 20 PHC</div></div></div><i class="fas fa-chevron-right" style="color:var(--text3)"></i></button>
-      <button class="card" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:14px" onclick="openShopCat('inventory')"><div style="display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--text)"><i class="fas fa-backpack"></i></span><div style="text-align:left"><div style="font-weight:600;font-size:14px">🎒 Инвентарь и Вывод</div><div style="font-size:10px;color:var(--text3)">Продажа · вывод от 50 PHC</div></div></div><i class="fas fa-chevron-right" style="color:var(--text3)"></i></button>
+      <button class="card" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:14px" onclick="openShopCat('inventory')"><div style="display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--text)"><i class="fas fa-backpack"></i></span><div style="text-align:left"><div style="font-weight:600;font-size:14px">🎒 Инвентарь и Вывод</div><div style="font-size:10px;color:var(--text3)">Надеть · продать · вывод от 50 PHC</div></div></div><i class="fas fa-chevron-right" style="color:var(--text3)"></i></button>
     </div>
     <div id="shopItemsView" style="display:none;flex-direction:column;gap:14px">
       <button class="btn btn-ghost" style="align-self:flex-start;padding:8px 14px;font-size:12px" onclick="closeShopCat()"><i class="fas fa-arrow-left"></i> Назад</button>
@@ -335,9 +379,10 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
   </section>
 
   <section id="profileSection" class="section">
-    <div class="card">
+    <div class="card cosmetic-host" id="pfCard">
+      <div class="banner-layer" id="pfBanner"></div>
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
-        <div class="avatar" id="pfAvatar" style="width:64px;height:64px;font-size:24px">P</div>
+        <span class="ring" id="pfAvatarRing"><div class="avatar" id="pfAvatar" style="width:64px;height:64px;font-size:24px">P</div></span>
         <div>
           <div style="display:flex;align-items:center;gap:8px"><span id="pfBadge"></span><span id="profileName" style="font-weight:700;font-size:16px;letter-spacing:-.02em">—</span></div>
           <div style="font-size:11px;color:var(--text3);margin-top:4px">Игровой ID: <span id="profileIdLabel" style="color:var(--text2)">не указан</span></div>
@@ -371,6 +416,8 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <button class="btn btn-ghost" onclick="adminOpenEditor()">Редактор игрока</button>
         <button class="btn btn-ghost" onclick="openReports()">Открытые жалобы</button>
+        <button class="btn btn-ghost" onclick="openStatsAdmin()"><i class="fas fa-crosshairs" style="margin-right:6px;color:var(--warn)"></i>Матчи · K/D</button>
+        <button class="btn btn-ghost" onclick="openShopAdmin()"><i class="fas fa-store" style="margin-right:6px;color:var(--info)"></i>Магазин</button>
       </div>
     </div>
 
@@ -396,6 +443,109 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
   </div>
   <div style="text-align:center;font-size:10px;color:var(--text3);margin-top:8px">@ph_faceit_bot</div>
 </nav>
+
+<!-- ПРОФИЛЬ ИГРОКА (bottom sheet) -->
+<div id="playerModal" class="modal sheet">
+  <div class="sheet-card cosmetic-host">
+    <div class="banner-layer" id="ppBanner"></div>
+    <div class="grabber"></div>
+    <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:14px">
+      <span class="ring" id="ppRing"><div class="avatar" id="ppAvatar">?</div></span>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span id="ppBadge"></span>
+          <span id="ppName" style="font-weight:700;font-size:17px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</span>
+          <span id="ppPremium" style="display:none;color:var(--warn);font-size:12px">★</span>
+        </div>
+        <div id="ppSub" style="font-size:11px;color:var(--text3);margin-top:3px">—</div>
+      </div>
+      <button class="edit-btn" onclick="closeModal('playerModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+      <div><span id="ppElo" style="font-size:27px;font-weight:700;letter-spacing:-.03em;text-shadow:0 0 24px var(--glow)">1000</span> <span style="color:var(--text2);font-weight:600;font-size:11px">ELO</span></div>
+      <div style="margin-left:auto;text-align:right"><span style="font-size:10px;color:var(--text3)">Ранг</span> <span id="ppRank" style="font-weight:700;color:var(--text)">#—</span></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="ppBar" style="width:0%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:12px">
+      <span id="ppProgressText">—</span><span style="color:var(--text);font-weight:600"><span id="ppNext">—</span> до уровня</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center;margin-bottom:14px">
+      <div class="stat-box"><div id="ppMatches" style="font-weight:700">0</div><div class="stat-box-lbl">Матчей</div></div>
+      <div class="stat-box"><div id="ppWr" style="font-weight:700;color:var(--success)">0%</div><div class="stat-box-lbl">Винрейт</div></div>
+      <div class="stat-box"><div id="ppKd" style="font-weight:700;color:var(--text)">0.00</div><div class="stat-box-lbl">K/D</div></div>
+      <div class="stat-box"><div id="ppStreak" style="font-weight:700;color:var(--warn)">0</div><div class="stat-box-lbl">Серия</div></div>
+    </div>
+    <div id="ppActions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px"></div>
+    <div class="section-label">Динамика Elo</div>
+    <div id="ppGraph" style="margin-bottom:16px"></div>
+    <div class="section-label">Последние матчи</div>
+    <div id="ppHistory" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div id="ppMeta" style="display:none;font-size:10px;color:var(--text3);margin-top:14px;font-family:ui-monospace,monospace"></div>
+  </div>
+</div>
+
+<!-- K/D ПОСЛЕ МАТЧА -->
+<div id="statsModal" class="modal"><div class="modal-card">
+  <h3 style="font-weight:700;margin-bottom:6px"><i class="fas fa-crosshairs" style="color:var(--text2);margin-right:6px"></i>Итоги матча</h3>
+  <p style="font-size:11px;color:var(--text3);margin-bottom:14px">Укажи свои убийства и смерти. Значения проверяются: расхождение с отчётом соперника попадает к админу.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px">
+    <div><label class="section-label">Убийства</label><input type="number" id="stKills" min="0" max="60" placeholder="0"></div>
+    <div><label class="section-label">Смерти</label><input type="number" id="stDeaths" min="0" max="60" placeholder="0"></div>
+  </div>
+  <div id="stKdPreview" style="font-size:11px;color:var(--text2);margin-bottom:14px">K/D: 0.00</div>
+  <div style="display:flex;gap:10px">
+    <button class="btn btn-primary" style="flex:1" onclick="submitStats()">Отправить</button>
+    <button class="btn btn-ghost" style="flex:1" onclick="closeModal('statsModal')">Позже</button>
+  </div>
+</div></div>
+
+<!-- АДМИН: ПРОВЕРКА K/D -->
+<div id="statsAdminModal" class="modal"><div class="modal-card" style="max-width:420px">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <h3 style="font-weight:700"><i class="fas fa-crosshairs" style="color:var(--warn);margin-right:6px"></i>Матчи · K/D</h3>
+    <button class="edit-btn" onclick="closeModal('statsAdminModal')"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:12px">
+    <span style="font-size:12px;color:var(--text2)">Только подозрительные</span>
+    <label class="switch"><input type="checkbox" id="saFilter" onchange="renderAdminStats()"><span class="track"></span></label>
+  </div>
+  <div id="saList"></div>
+</div></div>
+
+<!-- АДМИН: МАГАЗИН -->
+<div id="shopAdminModal" class="modal"><div class="modal-card" style="max-width:420px">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <h3 style="font-weight:700"><i class="fas fa-store" style="color:var(--info);margin-right:6px"></i>Магазин · рамки и баннеры</h3>
+    <button class="edit-btn" onclick="closeModal('shopAdminModal')"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+    <div><label class="section-label">Тип</label>
+      <select id="saKind" onchange="updateShopPreview()"><option value="frames">Рамка аватара</option><option value="banners">Баннер профиля</option></select>
+    </div>
+    <div><label class="section-label">Цена · PHC</label><input type="number" id="saPrice" value="35" min="1" oninput="updateShopPreview()"></div>
+  </div>
+  <label class="section-label">Название</label>
+  <input type="text" id="saName" placeholder="Например: Серебряная рамка" style="margin-bottom:10px" oninput="updateShopPreview()">
+  <label class="section-label">Палитра</label>
+  <select id="saPreset" style="margin-bottom:10px" onchange="updateShopPreview()">
+    <option value="linear-gradient(135deg,#f5f5f7,#8e8e93)">Серебро</option>
+    <option value="linear-gradient(135deg,#9ac7e8,#5b8db8)">Лёд</option>
+    <option value="linear-gradient(135deg,#86d3a2,#4e8a66)">Шалфей</option>
+    <option value="linear-gradient(135deg,#e8d48a,#b8a05e)">Песок</option>
+    <option value="linear-gradient(135deg,#e8b48a,#c98a5e)">Терракота</option>
+    <option value="linear-gradient(135deg,#e89a9a,#a05e5e)">Роза</option>
+    <option value="linear-gradient(135deg,#3a3a4c,#14141c)">Графит</option>
+  </select>
+  <label class="section-label">Свой CSS-градиент (необязательно)</label>
+  <input type="text" id="saCustom" placeholder="linear-gradient(135deg,#...,#...)" style="margin-bottom:10px" oninput="updateShopPreview()">
+  <label class="section-label">URL картинки (необязательно)</label>
+  <input type="text" id="saImg" placeholder="https://..." style="margin-bottom:12px" oninput="updateShopPreview()">
+  <label class="section-label">Предпросмотр</label>
+  <div class="preview-box" id="saPreview" style="margin-bottom:14px"></div>
+  <button class="btn btn-primary btn-block" style="margin-bottom:16px" onclick="addShopItem()"><i class="fas fa-plus" style="margin-right:6px"></i>Добавить в магазин</button>
+  <div class="section-label">Товары в базе</div>
+  <div id="saItems"></div>
+</div></div>
 
 <div id="caseModal" class="modal"><div class="modal-card" style="text-align:center">
   <h3 style="font-weight:700;margin-bottom:16px;letter-spacing:-.02em">Кейс дропа PLACEHOLDER HUB</h3>
@@ -456,17 +606,21 @@ const PH_MAPS=[
   {id:'de_flume',name:'de_flume',mode:'Бомба',tag:'Песочница',gradient:'linear-gradient(135deg,#48484a 0%,#2c2c2e 100%)'},
   {id:'de_valle',name:'de_valle',mode:'Бомба',tag:'Песочница',gradient:'linear-gradient(135deg,#3a3a3c 0%,#1f1f21 100%)'}
 ];
-const SHOP={
-  frames:[{id:'fr_neon',name:'Неоновая рамка',price:25},{id:'fr_fire',name:'Огненная рамка',price:40},{id:'fr_gold',name:'Золотая рамка',price:50},{id:'fr_ghost',name:'Призрачная рамка',price:30}],
-  banners:[{id:'bn_orange',name:'Оранжевый градиент',price:40},{id:'bn_night',name:'Ночной город',price:60},{id:'bn_lava',name:'Лава',price:80}],
+let SHOP={
+  frames:[],banners:[],
   colors:[{id:'cl_red',name:'Красный ник',price:20},{id:'cl_blue',name:'Синий ник',price:25},{id:'cl_pink',name:'Розовый ник',price:30},{id:'cl_gold',name:'Золотой ник',price:45}]
+};
+const SHOP_FALLBACK={
+  frames:[{id:'fr_neon',name:'Неоновая рамка',price:25,gradient:'linear-gradient(135deg,#9ac7e8,#5b8db8)'},{id:'fr_fire',name:'Огненная рамка',price:40,gradient:'linear-gradient(135deg,#e8b48a,#c98a5e)'},{id:'fr_gold',name:'Золотая рамка',price:50,gradient:'linear-gradient(135deg,#e8d48a,#b8a05e)'},{id:'fr_ghost',name:'Призрачная рамка',price:30,gradient:'linear-gradient(135deg,#c7c7cc,#6e6e73)'}],
+  banners:[{id:'bn_orange',name:'Тёплый градиент',price:40,gradient:'linear-gradient(135deg,#e8b48a 0%,#8a5e3c 100%)'},{id:'bn_night',name:'Ночной город',price:60,gradient:'linear-gradient(135deg,#3a3a4c 0%,#14141c 100%)'},{id:'bn_lava',name:'Лава',price:80,gradient:'linear-gradient(135deg,#e89a9a 0%,#7a3c3c 100%)'}]
 };
 const CASE_ITEMS=[{name:'Скин: Оранжевый AK',value:30},{name:'Скин: Ночной AWP',value:60},{name:'Рамка «Неон»',value:25},{name:'Баннер «Лава»',value:80},{name:'Цвет «Золото»',value:120},{name:'Брелок «PH»',value:10},{name:'Призрачный нож',value:150},{name:'Наклейка «Duel»',value:15}];
 
-let profile={tgId:TG_ID,username:TG_USERNAME,gameNick:'',photo:TG_PHOTO,elo:1000,balance:0,wins:0,losses:0,matches:0,kills:0,deaths:0,streak:0,platform:'pc',league:'1v1',partyCode:null,partySize:1,inventory:[],friends:[],caseProgress:0,cases:0,premium:false,is_banned:false};
+let profile={tgId:TG_ID,username:TG_USERNAME,gameNick:'',photo:TG_PHOTO,elo:1000,balance:0,wins:0,losses:0,matches:0,kills:0,deaths:0,streak:0,platform:'pc',league:'1v1',partyCode:null,partySize:1,inventory:[],friends:[],caseProgress:0,cases:0,premium:false,is_banned:false,frame:null,banner:null};
 let lobby={active:false,id:null,banned:[],map:null,vetoTurn:'a',status:'none',mySide:null,isCaptainA:false,serverData:'',seconds:2100,timer:null,claimStatus:'none',claimWinner:null,opponentId:null,opponentName:'',claimPending:false};
 let searching=false,searchTimer=null,searchSec=0,allLadderRows=[];
-let lobbyCh=null,msgsCh=null,queueCh=null,partyCh=null;
+let lobbyCh=null,msgsCh=null,queueCh=null,partyCh=null,invCh=null;
+let myInvite=null,statsLobbyId=null,ppCurrent=null;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
@@ -475,6 +629,7 @@ function copyText(text,ok){if(navigator.clipboard)navigator.clipboard.writeText(
 function closeModal(id){document.getElementById(id).classList.remove('open');}
 function openModal(id){document.getElementById(id).classList.add('open');}
 function openSupport(){if(tg)tg.openTelegramLink('https://t.me/placeholderhub_support');}
+function kd(k,d){return d?(k/d).toFixed(2):(k>0?k.toFixed(2):'0.00');}
 
 function levelInfo(elo){
   const bands=[[0,999,1,'#8e8e93'],[1000,1199,2,'#8e8e93'],[1200,1399,3,'#86d3a2'],[1400,1599,4,'#86d3a2'],[1600,1799,5,'#e8d48a'],[1800,1999,6,'#e8d48a'],[2000,2299,7,'#e8b48a'],[2300,2599,8,'#e8b48a'],[2600,2999,9,'#e89a9a'],[3000,99999,10,'#e89a9a']];
@@ -484,6 +639,32 @@ function levelInfo(elo){
 function renderLevelBadge(elo,size){
   size=size||44;const L=levelInfo(elo);const r=18,c=2*Math.PI*r;
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 44 44" style="vertical-align:middle"><circle cx="22" cy="22" r="'+r+'" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/><circle cx="22" cy="22" r="'+r+'" fill="none" stroke="'+L.color+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+(c*L.pct).toFixed(1)+' '+c+'" transform="rotate(-90 22 22)" style="filter:drop-shadow(0 0 6px '+L.color+'66)"/><text x="22" y="27" text-anchor="middle" font-size="15" font-weight="700" fill="#f5f5f7" font-family="Inter,sans-serif">'+L.level+'</text></svg>';
+}
+function levelBands(){return[[0,999],[1000,1199],[1200,1399],[1400,1599],[1600,1799],[1800,1999],[2000,2299],[2300,2599],[2600,2999],[3000,3999]];}
+
+async function loadShopItems(){
+  if(!sb){SHOP.frames=SHOP_FALLBACK.frames;SHOP.banners=SHOP_FALLBACK.banners;return;}
+  try{
+    const {data}=await sb.from('shop_items').select('*').order('created_at');
+    if(data&&data.length){
+      SHOP.frames=data.filter(i=>i.kind==='frames');
+      SHOP.banners=data.filter(i=>i.kind==='banners');
+    }else{SHOP.frames=SHOP_FALLBACK.frames;SHOP.banners=SHOP_FALLBACK.banners;}
+  }catch(e){SHOP.frames=SHOP_FALLBACK.frames;SHOP.banners=SHOP_FALLBACK.banners;}
+  const fc=document.getElementById('framesCount'),bc=document.getElementById('bannersCount');
+  if(fc)fc.textContent=SHOP.frames.length+' товара · от '+Math.min(...SHOP.frames.map(i=>i.price))+' PHC';
+  if(bc)bc.textContent=SHOP.banners.length+' товара · от '+Math.min(...SHOP.banners.map(i=>i.price))+' PHC';
+}
+function findCosmetic(id){
+  if(!id)return null;
+  return SHOP.frames.find(i=>i.id===id)||SHOP.banners.find(i=>i.id===id)||profile.inventory.find(i=>i.id===id)||null;
+}
+function applyCosmetics(){
+  const fr=findCosmetic(profile.frame),bn=findCosmetic(profile.banner);
+  const ringBg=fr?(fr.img?'url('+fr.img+') center/cover':fr.gradient):'transparent';
+  ['plAvatarRing','pfAvatarRing'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.background=ringBg;});
+  const banBg=bn?(bn.img?'url('+bn.img+') center/cover':bn.gradient):'none';
+  ['plBanner','pfBanner'].forEach(id=>{const el=document.getElementById(id);if(el){el.style.background=banBg;el.style.opacity=bn?'.2':'0';}});
 }
 
 async function loadProfile(){
@@ -502,6 +683,7 @@ async function loadProfile(){
       profile.inventory=Array.isArray(data.inventory)?data.inventory:[];
       profile.friends=Array.isArray(data.friends)?data.friends:[];
       profile.photo=data.photo_url||profile.photo;
+      profile.frame=data.frame||null;profile.banner=data.banner||null;
     }else{
       profile.partyCode=profile.partyCode||genPartyCode();
       await sb.from('users').insert({id:TG_ID,username:profile.username,first_name:TGU.first_name||null,photo_url:profile.photo,game_nick:profile.gameNick||null,elo:1000,balance:0,wins:0,losses:0,matches:0,kills:0,deaths:0,streak:0,platform:profile.platform,premium:false,is_banned:false,party_code:profile.partyCode,inventory:[],friends:[]});
@@ -515,7 +697,7 @@ function genPartyCode(){return 'PH-'+rand(1000,9999);}
 function saveLocal(){try{localStorage.setItem('ph_profile_v4',JSON.stringify(profile));}catch(e){}}
 async function syncUser(){
   if(!sb)return;
-  try{await sb.from('users').update({username:profile.username,game_nick:profile.gameNick||null,photo_url:profile.photo,elo:profile.elo,balance:profile.balance,wins:profile.wins,losses:profile.losses,matches:profile.matches,kills:profile.kills,deaths:profile.deaths,streak:profile.streak,platform:profile.platform,premium:profile.premium,party_code:profile.partyCode,inventory:profile.inventory,friends:profile.friends,updated_at:new Date().toISOString()}).eq('id',TG_ID);}catch(e){}
+  try{await sb.from('users').update({username:profile.username,game_nick:profile.gameNick||null,photo_url:profile.photo,elo:profile.elo,balance:profile.balance,wins:profile.wins,losses:profile.losses,matches:profile.matches,kills:profile.kills,deaths:profile.deaths,streak:profile.streak,platform:profile.platform,premium:profile.premium,party_code:profile.partyCode,inventory:profile.inventory,friends:profile.friends,frame:profile.frame,banner:profile.banner,updated_at:new Date().toISOString()}).eq('id',TG_ID);}catch(e){}
 }
 async function countParty(){
   if(!sb||!profile.partyCode){profile.partySize=1;return;}
@@ -527,19 +709,19 @@ function renderHeader(){
   document.getElementById('plName').textContent=profile.username;
   const av=document.getElementById('plAvatar');
   if(profile.photo){av.style.backgroundImage='url('+profile.photo+')';av.textContent='';}
-  else{av.style.background='';av.textContent=(profile.username.replace('@','')||'?').charAt(0).toUpperCase();}
+  else{av.style.backgroundImage='';av.textContent=(profile.username.replace('@','')||'?').charAt(0).toUpperCase();}
   document.getElementById('plId').textContent='Игровой ID: '+(profile.gameNick||'не указан');
   document.getElementById('plBadge').innerHTML=renderLevelBadge(profile.elo,40);
   document.getElementById('plElo').textContent=profile.elo;
   const L=levelInfo(profile.elo);
   document.getElementById('plBar').style.width=(L.pct*100)+'%';
-  const bands=[[0,999],[1000,1199],[1200,1399],[1400,1599],[1600,1799],[1800,1999],[2000,2299],[2300,2599],[2600,2999],[3000,3999]];
-  const b=bands[L.level-1];
+  const b=levelBands()[L.level-1];
   document.getElementById('plProgressText').textContent=profile.elo+' / '+b[1];
   document.getElementById('plNext').textContent=Math.max(0,b[1]-profile.elo);
   document.getElementById('plWr').textContent=profile.matches?Math.round(profile.wins/profile.matches*100)+'%':'0%';
-  document.getElementById('plKd').textContent=profile.deaths?(profile.kills/profile.deaths).toFixed(2):'0.00';
+  document.getElementById('plKd').textContent=kd(profile.kills,profile.deaths);
   document.getElementById('plStreak').textContent=profile.streak;
+  applyCosmetics();
 }
 
 function showSection(name){
@@ -548,7 +730,7 @@ function showSection(name){
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.nav===name));
   if(name==='ladder')renderLadder();
   if(name==='friends')renderFriends();
-  if(name==='shop')renderCaseCard();
+  if(name==='shop'){renderCaseCard();loadShopItems();}
   if(name==='profile')renderProfile();
   try{tg.HapticFeedback.impactOccurred('light');}catch(e){}
 }
@@ -560,8 +742,8 @@ function renderParty(){
   document.getElementById('partyCode').textContent=profile.partyCode||'—';
   document.getElementById('partyMembers').textContent=(profile.partySize||1)+' / 5 🔑';
   const av=document.getElementById('partyAvatars');av.innerHTML='';
-  const members=profile.partyMembers||[{username:profile.username}];
-  members.slice(0,5).forEach(m=>{av.innerHTML+='<div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#ffffff,#c7c7cc);border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#0a0a0b;margin-right:-8px;box-shadow:0 0 14px var(--glow)" title="'+esc(m.username)+'">'+esc((m.username||'?').replace('@','').charAt(0).toUpperCase())+'</div>';});
+  const members=profile.partyMembers||[{username:profile.username,id:TG_ID}];
+  members.slice(0,5).forEach(m=>{av.innerHTML+='<div onclick="openPlayerProfile(\''+esc(m.id||'')+'\')" style="width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#ffffff,#c7c7cc);border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#0a0a0b;margin-right:-8px;box-shadow:0 0 14px var(--glow);cursor:pointer" title="'+esc(m.username)+'">'+esc((m.username||'?').replace('@','').charAt(0).toUpperCase())+'</div>';});
   for(let i=members.length;i<5;i++)av.innerHTML+='<div style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.05);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text3);margin-right:-8px">+</div>';
 }
 function copyPartyCode(){copyText(profile.partyCode,'Код пати скопирован');}
@@ -574,7 +756,7 @@ async function joinParty(){
   profile.partyCode=code.trim().toUpperCase();saveLocal();syncUser();await countParty();renderParty();subscribeParty();toast('Ты в пати: '+profile.partyCode);
 }
 async function leaveParty(){
-  profile.partyCode=genPartyCode();profile.partySize=1;profile.partyMembers=[{username:profile.username}];
+  profile.partyCode=genPartyCode();profile.partySize=1;profile.partyMembers=[{username:profile.username,id:TG_ID}];
   saveLocal();syncUser();renderParty();subscribeParty();toast('Создана новая пати: '+profile.partyCode);
 }
 function subscribeParty(){
@@ -582,6 +764,57 @@ function subscribeParty(){
   partyCh=sb.channel('party:'+profile.partyCode).on('postgres_changes',{event:'*',schema:'public',table:'users',filter:'party_code=eq.'+profile.partyCode},async()=>{await countParty();renderParty();}).subscribe();
 }
 
+/* ---------- ПРИГЛАШЕНИЯ В ПАТИ ---------- */
+async function sendInviteTo(key){
+  if(!sb)return;
+  let uid=String(key);
+  if(!/^\d+$/.test(uid)&&!uid.startsWith('g')){
+    const {data}=await sb.from('users').select('id').eq('username',key).single();
+    if(!data)return toast('Игрок не найден',true);
+    uid=String(data.id);
+  }
+  if(uid===TG_ID)return toast('Это ты 🙂',true);
+  const {data:exist}=await sb.from('party_invites').select('id').eq('from_id',TG_ID).eq('to_id',uid).eq('status','pending');
+  if(exist&&exist.length)return toast('Приглашение уже отправлено',true);
+  const {error}=await sb.from('party_invites').insert({from_id:TG_ID,from_name:profile.username,to_id:uid,party_code:profile.partyCode});
+  if(error)return toast('Ошибка: '+error.message,true);
+  toast('Приглашение в пати отправлено ✈️');
+}
+function showInvite(inv){
+  myInvite=inv;
+  document.getElementById('invFrom').textContent=inv.from_name||'Игрок';
+  document.getElementById('invCode').textContent=inv.party_code||'—';
+  document.getElementById('inviteCard').style.display='flex';
+}
+function hideInvite(){myInvite=null;document.getElementById('inviteCard').style.display='none';}
+async function acceptInvite(){
+  if(!myInvite)return;
+  const {error}=await sb.rpc('accept_invite',{p_invite_id:myInvite.id,p_user_id:TG_ID});
+  if(error)return toast('Ошибка: '+error.message,true);
+  hideInvite();
+  profile.partyCode=myInvite?myInvite.party_code:profile.partyCode;
+  await countParty();saveLocal();syncUser();renderParty();subscribeParty();
+  toast('Ты в пати! 🎉');
+}
+async function declineInvite(){
+  if(!myInvite)return;
+  await sb.rpc('decline_invite',{p_invite_id:myInvite.id,p_user_id:TG_ID});
+  hideInvite();toast('Приглашение отклонено');
+}
+function subscribeInvites(){
+  if(!sb)return;if(invCh)sb.removeChannel(invCh);
+  invCh=sb.channel('inv:'+TG_ID)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'party_invites',filter:'to_id=eq.'+TG_ID},p=>{if(p.new.status==='pending')showInvite(p.new);})
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'party_invites',filter:'to_id=eq.'+TG_ID},p=>{if(myInvite&&p.new.id===myInvite.id&&p.new.status!=='pending')hideInvite();})
+    .subscribe();
+}
+async function fetchInvites(){
+  if(!sb)return;
+  const {data}=await sb.from('party_invites').select('*').eq('to_id',TG_ID).eq('status','pending').order('created_at',{ascending:false}).limit(1);
+  if(data&&data.length)showInvite(data[0]);
+}
+
+/* ---------- МАТЧМЕЙКИНГ ---------- */
 async function toggleMatchmaking(){
   if(!sb)return toast('Supabase не подключён',true);
   if(lobby.active)return toast('Ты уже в лобби',true);
@@ -643,8 +876,8 @@ async function openLobby(lobbyId){
 }
 function renderTeams(l){
   const a=document.getElementById('teamAList'),b=document.getElementById('teamBList');a.innerHTML='';b.innerHTML='';
-  (l.team_a||[]).forEach(m=>{a.innerHTML+='<div class="team-line">'+renderLevelBadge(m.elo||1000,26)+'<span style="font-weight:600'+(String(m.id)===TG_ID?';color:var(--text);text-shadow:0 0 12px var(--glow)':'')+'">'+esc(m.username)+'</span></div>';});
-  (l.team_b||[]).forEach(m=>{b.innerHTML+='<div class="team-line" style="justify-content:flex-end">'+renderLevelBadge(m.elo||1000,26)+'<span style="font-weight:600'+(String(m.id)===TG_ID?';color:var(--text);text-shadow:0 0 12px var(--glow)':'')+'">'+esc(m.username)+'</span></div>';});
+  (l.team_a||[]).forEach(m=>{a.innerHTML+='<div class="team-line" onclick="openPlayerProfile(\''+esc(m.id)+'\')">'+renderLevelBadge(m.elo||1000,26)+'<span style="font-weight:600'+(String(m.id)===TG_ID?';color:var(--text);text-shadow:0 0 12px var(--glow)':'')+'">'+esc(m.username)+'</span></div>';});
+  (l.team_b||[]).forEach(m=>{b.innerHTML+='<div class="team-line" style="justify-content:flex-end" onclick="openPlayerProfile(\''+esc(m.id)+'\')">'+renderLevelBadge(m.elo||1000,26)+'<span style="font-weight:600'+(String(m.id)===TG_ID?';color:var(--text);text-shadow:0 0 12px var(--glow)':'')+'">'+esc(m.username)+'</span></div>';});
 }
 function renderVeto(){
   const c=document.getElementById('mapVeto');c.innerHTML='';
@@ -703,8 +936,10 @@ function subscribeLobby(id){
     if(document.activeElement!==document.getElementById('serverInput'))document.getElementById('serverInput').value=lobby.serverData;
     renderVeto();renderServerUI();updateClaimUI(l);
     if(l.status==='completed'){
+      const lid=l.id;
       await loadProfile();renderHeader();closeLobby();
       toast('Матч завершён. ELO обновлён.');
+      openStats(lid);
     }
   }).subscribe();
 }
@@ -750,33 +985,18 @@ function updateClaimUI(l){
   }
   if(!my&&!opp){banner.style.display='none';return;}
   banner.style.display='block';
-  if(my&&!opp){
-    text.innerHTML='⏳ Ты отметил '+label(my)+'. Ждём ответа соперника...';
-    cancel.style.display='block';actions.style.display='none';
-  }else if(!my&&opp){
-    text.innerHTML='📣 Соперник отметил '+label(opp)+'. Нажми «Победа» или «Поражение» ниже, чтобы подтвердить.';
-    cancel.style.display='none';actions.style.display='grid';
-  }else{
-    text.innerHTML='✅ Ответы совпали — засчитываем результат...';
-    cancel.style.display='none';actions.style.display='none';
-  }
+  if(my&&!opp){text.innerHTML='⏳ Ты отметил '+label(my)+'. Ждём ответа соперника...';cancel.style.display='block';actions.style.display='none';}
+  else if(!my&&opp){text.innerHTML='📣 Соперник отметил '+label(opp)+'. Нажми «Победа» или «Поражение» ниже, чтобы подтвердить.';cancel.style.display='none';actions.style.display='grid';}
+  else{text.innerHTML='✅ Ответы совпали — засчитываем результат...';cancel.style.display='none';actions.style.display='none';}
 }
 async function cancelReport(){
   if(!lobby.id)return;
-  try{
-    const {error}=await sb.rpc('cancel_report',{p_lobby_id:lobby.id,p_user_id:TG_ID});
-    if(error){toast('Ошибка: '+error.message,true);return;}
-    toast('Ответ отменён');
-  }catch(e){toast('Ошибка: '+e.message,true);}
+  try{const {error}=await sb.rpc('cancel_report',{p_lobby_id:lobby.id,p_user_id:TG_ID});if(error){toast('Ошибка: '+error.message,true);return;}toast('Ответ отменён');}catch(e){toast('Ошибка: '+e.message,true);}
 }
 async function openDispute(){
   if(!lobby.id)return;
   const reason=prompt('Причина спора (чит, скриншот, нечестная игра...):');if(!reason)return;
-  try{
-    const {error}=await sb.rpc('open_dispute',{p_lobby_id:lobby.id,p_user_id:TG_ID,p_reason:reason});
-    if(error){toast('Ошибка: '+error.message,true);return;}
-    toast('Спор открыт. Админ рассмотрит.');
-  }catch(e){toast('Ошибка: '+e.message,true);}
+  try{const {error}=await sb.rpc('open_dispute',{p_lobby_id:lobby.id,p_user_id:TG_ID,p_reason:reason});if(error){toast('Ошибка: '+error.message,true);return;}toast('Спор открыт. Админ рассмотрит.');}catch(e){toast('Ошибка: '+e.message,true);}
 }
 function closeLobby(){
   lobby.active=false;clearInterval(lobby.timer);
@@ -787,6 +1007,118 @@ function closeLobby(){
   document.getElementById('matchCard').style.display='none';
 }
 
+/* ---------- K/D ПОСЛЕ МАТЧА ---------- */
+function openStats(lobbyId){
+  statsLobbyId=lobbyId;
+  document.getElementById('stKills').value='';
+  document.getElementById('stDeaths').value='';
+  document.getElementById('stKdPreview').textContent='K/D: 0.00';
+  openModal('statsModal');
+}
+document.addEventListener('input',e=>{
+  if(e.target&&(e.target.id==='stKills'||e.target.id==='stDeaths')){
+    const k=parseInt(document.getElementById('stKills').value)||0;
+    const d=parseInt(document.getElementById('stDeaths').value)||0;
+    document.getElementById('stKdPreview').textContent='K/D: '+kd(k,d);
+  }
+});
+async function submitStats(){
+  if(!statsLobbyId)return closeModal('statsModal');
+  const k=parseInt(document.getElementById('stKills').value),d=parseInt(document.getElementById('stDeaths').value);
+  if(isNaN(k)||isNaN(d)||k<0||d<0||k>60||d>60)return toast('Укажи убийства и смерти от 0 до 60',true);
+  try{
+    const {error}=await sb.rpc('submit_stats',{p_lobby_id:statsLobbyId,p_user_id:TG_ID,p_kills:k,p_deaths:d});
+    if(error){toast('Ошибка: '+error.message,true);return;}
+    closeModal('statsModal');
+    await loadProfile();renderHeader();renderProfile();
+    toast('K/D сохранён: '+k+'/'+d);
+  }catch(e){toast('Ошибка: '+e.message,true);}
+}
+
+/* ---------- АДМИН: ПРОВЕРКА K/D ---------- */
+function openStatsAdmin(){if(!isAdmin)return toast('Нет прав',true);openModal('statsAdminModal');renderAdminStats();}
+async function renderAdminStats(){
+  const box=document.getElementById('saList');
+  box.innerHTML='<div style="text-align:center;color:var(--text3);padding:12px"><i class="fas fa-circle-notch spinning"></i></div>';
+  const onlyFlag=document.getElementById('saFilter').checked;
+  let q=sb.from('matches').select('*').order('created_at',{ascending:false}).limit(40);
+  if(onlyFlag)q=q.eq('flagged',true);
+  const {data}=await q;
+  const ms=data||[];
+  if(!ms.length){box.innerHTML='<div style="text-align:center;color:var(--text3);font-size:12px;padding:12px">'+(onlyFlag?'Подозрительных матчей нет ✅':'Матчей пока нет')+'</div>';return;}
+  box.innerHTML=ms.map(m=>{
+    return '<div class="admin-row"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">'+
+      '<span style="font-weight:600;font-size:12px;cursor:pointer" onclick="openPlayerProfile(\''+esc(m.user_id)+'\')">'+esc(m.username)+'</span>'+
+      '<span style="font-size:10px;color:var(--text3)">vs '+esc(m.opponent||'—')+' · '+esc(m.map||'—')+'</span>'+
+      (m.flagged?'<span class="flag-badge">⚠ подозрительно</span>':'')+
+      (m.reviewed?'<span class="ok-badge">проверено</span>':'')+
+      '</div><div style="display:flex;align-items:center;gap:8px">'+
+      '<input type="number" id="sk_'+m.id+'" value="'+(m.kills||0)+'" min="0" max="60">'+
+      '<span style="color:var(--text3);font-size:12px">/</span>'+
+      '<input type="number" id="sd_'+m.id+'" value="'+(m.deaths||0)+'" min="0" max="60">'+
+      '<span style="font-size:11px;color:var(--text2);flex:1">K/D '+kd(m.kills||0,m.deaths||0)+'</span>'+
+      '<button class="btn btn-primary" style="padding:7px 12px;font-size:11px" onclick="adminSaveStats('+m.id+')">Сохранить</button>'+
+      '</div></div>';
+  }).join('');
+}
+async function adminSaveStats(id){
+  const k=parseInt(document.getElementById('sk_'+id).value),d=parseInt(document.getElementById('sd_'+id).value);
+  if(isNaN(k)||isNaN(d)||k<0||d<0||k>60||d>60)return toast('Значения 0..60',true);
+  const {error}=await sb.rpc('admin_set_stats',{p_match_id:id,p_kills:k,p_deaths:d});
+  if(error)return toast('Ошибка: '+error.message,true);
+  toast('K/D исправлен, totals пересчитаны');
+  renderAdminStats();
+  await loadProfile();renderHeader();
+}
+
+/* ---------- АДМИН: МАГАЗИН ---------- */
+function openShopAdmin(){if(!isAdmin)return toast('Нет прав',true);openModal('shopAdminModal');updateShopPreview();renderShopAdminList();}
+function shopGradient(){
+  const custom=document.getElementById('saCustom').value.trim();
+  return custom||document.getElementById('saPreset').value;
+}
+function updateShopPreview(){
+  const p=document.getElementById('saPreview');
+  const img=document.getElementById('saImg').value.trim();
+  const g=shopGradient();
+  const kind=document.getElementById('saKind').value;
+  if(img){p.style.background='url('+img+') center/cover';}
+  else{p.style.background=g;}
+  p.innerHTML=kind==='frames'
+    ?'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="padding:4px;border-radius:20px;background:'+g+'"><span style="width:48px;height:48px;border-radius:16px;background:linear-gradient(180deg,#fff,#c7c7cc);display:flex;align-items:center;justify-content:center;color:#0a0a0b;font-weight:800">PH</span></span></div>'
+    :'<div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.5));display:flex;align-items:flex-end;padding:10px"><span style="font-size:11px;font-weight:600;color:#fff">'+esc(document.getElementById('saName').value||'Баннер профиля')+'</span></div>';
+}
+async function addShopItem(){
+  const name=document.getElementById('saName').value.trim();
+  const price=parseInt(document.getElementById('saPrice').value);
+  const kind=document.getElementById('saKind').value;
+  const img=document.getElementById('saImg').value.trim()||null;
+  if(!name)return toast('Введи название',true);
+  if(isNaN(price)||price<1)return toast('Цена от 1 PHC',true);
+  const id='adm_'+Date.now();
+  const {error}=await sb.from('shop_items').insert({id,kind,name,price,gradient:shopGradient(),img});
+  if(error)return toast('Ошибка: '+error.message,true);
+  document.getElementById('saName').value='';
+  await loadShopItems();renderShopAdminList();updateShopPreview();
+  toast('«'+name+'» добавлен в магазин 🛍');
+}
+async function renderShopAdminList(){
+  const box=document.getElementById('saItems');
+  const {data}=await sb.from('shop_items').select('*').order('created_at',{ascending:false});
+  const items=data||[];
+  if(!items.length){box.innerHTML='<div style="font-size:12px;color:var(--text3)">Пока пусто</div>';return;}
+  box.innerHTML=items.map(i=>'<div class="admin-row" style="display:flex;align-items:center;gap:10px">'+
+    '<span style="width:34px;height:34px;border-radius:10px;flex-shrink;background:'+(i.img?'url('+i.img+') center/cover':i.gradient)+'"></span>'+
+    '<span style="flex:1;min-width:0;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(i.name)+'<span style="color:var(--text3);font-weight:400"> · '+(i.kind==='frames'?'рамка':'баннер')+' · '+i.price+' PHC</span></span>'+
+    '<button class="btn btn-danger" style="padding:6px 10px;font-size:11px" onclick="deleteShopItem(\''+esc(i.id)+'\')"><i class="fas fa-trash"></i></button></div>').join('');
+}
+async function deleteShopItem(id){
+  const {error}=await sb.from('shop_items').delete().eq('id',id);
+  if(error)return toast('Ошибка: '+error.message,true);
+  await loadShopItems();renderShopAdminList();toast('Товар удалён');
+}
+
+/* ---------- ЛАДДЕР ---------- */
 async function renderLadder(){
   const list=document.getElementById('ladderList');
   list.innerHTML='<div style="text-align:center;color:var(--text3);padding:12px"><i class="fas fa-circle-notch spinning"></i></div>';
@@ -812,21 +1144,107 @@ function applyLadderSearch(q){
     const name=r.username||('@'+(r.first_name||'Игрок'));
     const hl=q?name.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i'),'<mark>$1</mark>'):esc(name);
     const d=document.createElement('div');d.className='ladder-row'+(r.me?' me':'');
-    d.innerHTML='<span class="ladder-rank">'+r.rank+'</span>'+renderLevelBadge(r.elo||1000,30)+'<span class="ladder-name">'+hl+(r.me?' <span style="color:var(--text2);font-size:10px">(вы)</span>':'')+'</span><span class="ladder-elo">'+(r.elo||0)+'</span>';
+    d.onclick=()=>openPlayerProfile(r.id);
+    d.innerHTML='<span class="ladder-rank">'+r.rank+'</span>'+renderLevelBadge(r.elo||1000,30)+'<span class="ladder-name">'+hl+(r.me?' <span style="color:var(--text2);font-size:10px">(вы)</span>':'')+'</span><span class="ladder-elo">'+(r.elo||0)+'</span><i class="fas fa-chevron-right" style="color:var(--text3);font-size:10px"></i>';
     list.appendChild(d);
   });
 }
 
+/* ---------- ПРОФИЛЬ ИГРОКА ---------- */
+async function openPlayerProfile(key){
+  if(!sb)return;
+  openModal('playerModal');
+  ppCurrent=null;
+  document.getElementById('ppName').textContent='Загрузка...';
+  document.getElementById('ppGraph').innerHTML='<div style="text-align:center;color:var(--text3);font-size:12px;padding:8px"><i class="fas fa-circle-notch spinning"></i></div>';
+  document.getElementById('ppHistory').innerHTML='';
+  document.getElementById('ppActions').innerHTML='';
+  let q=sb.from('users').select('*');
+  const k=String(key);
+  if(/^\d+$/.test(k)||k.startsWith('g'))q=q.eq('id',k);else q=q.eq('username',k);
+  const {data:u}=await q.single();
+  if(!u){toast('Игрок не найден',true);closeModal('playerModal');return;}
+  ppCurrent=u;
+  const self=String(u.id)===TG_ID;
+  const av=document.getElementById('ppAvatar');
+  if(u.photo_url){av.style.backgroundImage='url('+u.photo_url+')';av.textContent='';}
+  else{av.style.backgroundImage='';av.textContent=((u.username||'?').replace('@','')||'?').charAt(0).toUpperCase();}
+  document.getElementById('ppName').textContent=u.username||'Игрок';
+  document.getElementById('ppPremium').style.display=u.premium?'inline':'none';
+  document.getElementById('ppSub').textContent='Игровой ID: '+(u.game_nick||'не указан')+' · '+({pc:'ПК',mobile:'Телефон',cross:'Кроссплей'})[u.platform||'pc'];
+  document.getElementById('ppBadge').innerHTML=renderLevelBadge(u.elo||1000,32);
+  document.getElementById('ppElo').textContent=u.elo||1000;
+  const L=levelInfo(u.elo||1000);
+  document.getElementById('ppBar').style.width=(L.pct*100)+'%';
+  const b=levelBands()[L.level-1];
+  document.getElementById('ppProgressText').textContent=(u.elo||1000)+' / '+b[1];
+  document.getElementById('ppNext').textContent=Math.max(0,b[1]-(u.elo||1000));
+  document.getElementById('ppMatches').textContent=u.matches||0;
+  document.getElementById('ppWr').textContent=u.matches?Math.round((u.wins||0)/u.matches*100)+'%':'0%';
+  document.getElementById('ppKd').textContent=kd(u.kills||0,u.deaths||0);
+  document.getElementById('ppStreak').textContent=u.streak||0;
+  const fr=findCosmetic(u.frame),bn=findCosmetic(u.banner);
+  document.getElementById('ppRing').style.background=fr?(fr.img?'url('+fr.img+') center/cover':fr.gradient):'transparent';
+  const pb=document.getElementById('ppBanner');
+  pb.style.background=bn?(bn.img?'url('+bn.img+') center/cover':bn.gradient):'none';
+  pb.style.opacity=bn?'.2':'0';
+  const {count}=await sb.from('users').select('id',{count:'exact',head:true}).eq('is_banned',false).gt('elo',u.elo||1000);
+  document.getElementById('ppRank').textContent='#'+((count||0)+1);
+  const isFriend=profile.friends.includes(u.username);
+  let acts='';
+  if(self){acts='<button class="btn btn-primary" style="grid-column:1/-1" onclick="closeModal(\'playerModal\');showSection(\'profile\')"><i class="fas fa-user" style="margin-right:6px"></i>Это вы — открыть мой профиль</button>';}
+  else{
+    acts+='<button class="btn '+(isFriend?'btn-ghost':'btn-success')+'" onclick="toggleFriendFromSheet()">'+(isFriend?'✓ В друзьях':'<i class="fas fa-user-plus" style="margin-right:6px"></i>В друзья')+'</button>';
+    acts+='<button class="btn btn-primary" onclick="sendInviteTo(\''+esc(u.id)+'\')"><i class="fas fa-paper-plane" style="margin-right:6px"></i>В пати</button>';
+    acts+='<button class="btn btn-ghost" onclick="reportFromProfile(\''+esc(u.username)+'\')"><i class="fas fa-flag" style="margin-right:6px;color:var(--danger)"></i>Жалоба</button>';
+    if(isAdmin)acts+='<button class="btn btn-ghost" onclick="adminEditFromProfile(\''+esc(u.id)+'\')"><i class="fas fa-shield-halved" style="margin-right:6px;color:var(--danger)"></i>Редактор</button>';
+  }
+  document.getElementById('ppActions').innerHTML=acts;
+  const meta=document.getElementById('ppMeta');
+  if(isAdmin){meta.style.display='block';meta.textContent='Telegram ID: '+u.id;}else meta.style.display='none';
+  const ms=await fetchMatches(u.id);
+  drawEloGraph(ms,document.getElementById('ppGraph'),'egSheet');
+  drawHistory(ms,document.getElementById('ppHistory'),false);
+}
+async function toggleFriendFromSheet(){
+  if(!ppCurrent)return;
+  const un=ppCurrent.username;
+  if(profile.friends.includes(un)){profile.friends=profile.friends.filter(f=>f!==un);toast(un+' удалён из друзей');}
+  else{profile.friends.push(un);toast(un+' добавлен в друзья 🤝');}
+  saveLocal();syncUser();renderFriends();
+  openPlayerProfile(ppCurrent.id);
+}
+function reportFromProfile(un){closeModal('playerModal');openModal('reportModal');document.getElementById('reportTarget').value=un;}
+async function adminEditFromProfile(id){
+  closeModal('playerModal');openModal('adminEditorModal');
+  document.getElementById('admTargetId').value=id;
+  const {data}=await sb.from('users').select('elo,balance').eq('id',id).single();
+  if(data){document.getElementById('admElo').value=data.elo;document.getElementById('admBalance').value=data.balance;}
+}
+
+/* ---------- ДРУЗЬЯ ---------- */
 function renderFriends(){
   document.getElementById('refLink').value='https://t.me/ph_faceit_bot?start=ref_'+TG_ID;
   const f=document.getElementById('friendsList');
-  if(!profile.friends.length){f.innerHTML='<i class="fas fa-user-group" style="font-size:24px;opacity:.4;display:block;margin-bottom:8px"></i>Список друзей пуст';return;}
+  if(!profile.friends.length){f.style.textAlign='center';f.innerHTML='<i class="fas fa-user-group" style="font-size:24px;opacity:.4;display:block;margin-bottom:8px"></i>Список друзей пуст';return;}
   f.style.textAlign='left';
-  f.innerHTML=profile.friends.map(n=>'<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:13px;padding:10px;margin-bottom:8px"><span style="font-weight:600">'+esc(n)+'</span><button class="btn btn-ghost" style="padding:6px 12px;font-size:11px" onclick="copyText(profile.partyCode,\'Код пати скопирован\')">В пати</button></div>').join('');
+  f.innerHTML=profile.friends.map(n=>'<div class="friend-row">'+
+    '<span class="friend-name" onclick="openPlayerProfile(\''+esc(n)+'\')">'+esc(n)+'</span>'+
+    '<button class="btn btn-primary" style="padding:6px 12px;font-size:11px" onclick="sendInviteTo(\''+esc(n)+'\')"><i class="fas fa-paper-plane" style="margin-right:4px"></i>В пати</button>'+
+    '<button class="btn btn-ghost" style="padding:6px 10px;font-size:11px" onclick="removeFriend(\''+esc(n)+'\')"><i class="fas fa-xmark"></i></button></div>').join('');
 }
+async function addFriend(){
+  const n=prompt('@username игрока:');if(!n)return;
+  const un=n.startsWith('@')?n:'@'+n;
+  if(profile.friends.includes(un))return toast('Уже в друзьях',true);
+  const {data}=await sb.from('users').select('id').eq('username',un).single();
+  if(!data)return toast('Игрок с таким username не найден',true);
+  profile.friends.push(un);saveLocal();syncUser();renderFriends();toast(un+' в друзьях 🤝');
+}
+function removeFriend(un){profile.friends=profile.friends.filter(f=>f!==un);saveLocal();syncUser();renderFriends();toast(un+' удалён из друзей');}
 function copyRef(){copyText('https://t.me/ph_faceit_bot?start=ref_'+TG_ID,'Ссылка скопирована');}
-function addFriend(){const n=prompt('@username игрока:');if(n&&!profile.friends.includes(n)){profile.friends.push(n);saveLocal();syncUser();renderFriends();toast(n+' в друзьях');}}
 
+/* ---------- МАГАЗИН / ИНВЕНТАРЬ ---------- */
 function renderCaseCard(){
   document.getElementById('caseProgressText').textContent='Прогресс: '+profile.caseProgress+' / 3 побед';
   document.getElementById('caseProgressFill').style.width=(profile.caseProgress/3*100)+'%';
@@ -845,26 +1263,50 @@ function openShopCat(cat){
   if(cat==='inventory'){box.style.display='none';renderInventory(document.getElementById('inventoryExtra'));return;}
   SHOP[cat].forEach(item=>{
     const owned=profile.inventory.find(i=>i.id===item.id);
+    const equipped=(cat==='frames'&&profile.frame===item.id)||(cat==='banners'&&profile.banner===item.id);
     const d=document.createElement('div');d.className='card';d.style.padding='14px';
-    d.innerHTML='<div style="font-weight:600;font-size:13px;margin-bottom:4px">'+item.name+'</div><div style="font-size:11px;color:var(--text3);margin-bottom:10px">'+item.price+' PHC</div>'+(owned?'<button class="btn btn-ghost btn-block" style="padding:8px;font-size:11px;color:var(--success)">✓ Куплено</button>':'<button class="btn btn-primary btn-block" style="padding:8px;font-size:11px" onclick="buyItem(\''+cat+'\',\''+item.id+'\')">Купить</button>');
+    const thumb=item.img?'url('+item.img+') center/cover':item.gradient;
+    d.innerHTML='<div class="shop-thumb" style="background:'+thumb+'"></div><div style="font-weight:600;font-size:13px;margin-bottom:4px">'+esc(item.name)+'</div><div style="font-size:11px;color:var(--text3);margin-bottom:10px">'+item.price+' PHC</div>'+
+      (owned
+        ?(equipped?'<button class="btn btn-ghost btn-block" style="padding:8px;font-size:11px;color:var(--success)">✓ Надето</button>'
+                 :'<button class="btn btn-primary btn-block" style="padding:8px;font-size:11px" onclick="equipItem(\''+esc(item.id)+'\')">Надеть</button>')
+        :'<button class="btn btn-primary btn-block" style="padding:8px;font-size:11px" onclick="buyItem(\''+cat+'\',\''+esc(item.id)+'\')">Купить</button>');
     box.appendChild(d);
   });
 }
 function closeShopCat(){document.getElementById('shopCategories').style.display='flex';document.getElementById('shopItemsView').style.display='none';}
 function buyItem(cat,id){
   const item=SHOP[cat].find(i=>i.id===id);
+  if(!item)return;
   if(profile.balance<item.price)return toast('Недостаточно PHC',true);
-  profile.balance-=item.price;profile.inventory.push({id:item.id,name:item.name,value:Math.floor(item.price/2)});
+  profile.balance-=item.price;
+  profile.inventory.push({id:item.id,name:item.name,value:Math.floor(item.price/2),kind:cat,gradient:item.gradient,img:item.img||null});
   saveLocal();syncUser();renderHeader();openShopCat(cat);toast('Куплено: '+item.name);
+}
+function equipItem(id){
+  const it=profile.inventory.find(i=>i.id===id)||findCosmetic(id);
+  if(!it)return;
+  const kind=it.kind||(SHOP.frames.find(f=>f.id===id)?'frames':'banners');
+  if(kind==='frames')profile.frame=id;else profile.banner=id;
+  saveLocal();syncUser();renderHeader();renderProfile();
+  if(document.getElementById('shopItemsView').style.display!=='none')openShopCat(kind);
+  toast('Надето: '+it.name+' ✨');
 }
 function renderInventory(box){
   let h='<div class="card" style="margin-bottom:12px"><div style="font-weight:700;margin-bottom:8px">🎒 Инвентарь ('+profile.inventory.length+')</div>';
   if(!profile.inventory.length)h+='<div style="font-size:12px;color:var(--text3)">Пусто.</div>';
-  profile.inventory.forEach((it,idx)=>{h+='<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"><span style="font-size:12px;font-weight:600">'+esc(it.name)+'</span><button class="btn btn-ghost" style="padding:6px 12px;font-size:11px;color:var(--warn)" onclick="sellItem('+idx+')">Продать · '+it.value+' PHC</button></div>';});
+  profile.inventory.forEach((it,idx)=>{
+    const equipped=(it.kind==='frames'&&profile.frame===it.id)||(it.kind==='banners'&&profile.banner===it.id);
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">'+
+      '<span style="width:30px;height:30px;border-radius:9px;flex-shrink;background:'+(it.img?'url('+it.img+') center/cover':(it.gradient||'rgba(255,255,255,.1)'))+'"></span>'+
+      '<span style="font-size:12px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(it.name)+'</span>'+
+      (it.kind&&it.kind!=='colors'?(equipped?'<span class="ok-badge">надето</span>':'<button class="btn btn-ghost" style="padding:6px 10px;font-size:11px" onclick="equipItem(\''+esc(it.id)+'\')">Надеть</button>'):'')+
+      '<button class="btn btn-ghost" style="padding:6px 10px;font-size:11px;color:var(--warn)" onclick="sellItem('+idx+')">Продать · '+it.value+'</button></div>';
+  });
   h+='</div><div class="card"><div style="font-weight:700;margin-bottom:8px">💸 Вывод</div><div style="font-size:12px;color:var(--text2);margin-bottom:10px">Баланс: <b style="color:var(--text)">'+profile.balance.toFixed(2)+' PHC</b> · мин 50</div><button class="btn btn-primary btn-block" onclick="openWithdraw()">Вывести</button></div>';
   box.innerHTML=h;
 }
-function sellItem(idx){const it=profile.inventory[idx];profile.balance+=it.value;profile.inventory.splice(idx,1);saveLocal();syncUser();renderHeader();renderInventory(document.getElementById('inventoryExtra'));toast('Продано: '+it.name);}
+function sellItem(idx){const it=profile.inventory[idx];if(profile.frame===it.id)profile.frame=null;if(profile.banner===it.id)profile.banner=null;profile.balance+=it.value;profile.inventory.splice(idx,1);saveLocal();syncUser();renderHeader();renderInventory(document.getElementById('inventoryExtra'));toast('Продано: '+it.name);}
 function openWithdraw(){if(profile.balance<50)return toast('Минимум 50 PHC',true);openModal('withdrawModal');}
 function submitWithdraw(){
   const a=parseFloat(document.getElementById('withdrawAmount').value),w=document.getElementById('withdrawWallet').value.trim();
@@ -889,47 +1331,56 @@ function openWithdraws(){sb.from('withdrawals').select('*').eq('user_id',TG_ID).
 function openReportModal(){openModal('reportModal');}
 function submitReport(){const t=document.getElementById('reportTarget').value.trim(),r=document.getElementById('reportReason').value.trim();if(!t||!r)return toast('Заполните поля',true);sb.from('reports').insert({user_id:TG_ID,reporter_username:profile.username,target:t,reason:r,status:'open'}).catch(()=>{});closeModal('reportModal');document.getElementById('reportTarget').value='';document.getElementById('reportReason').value='';toast('Жалоба отправлена');}
 
+/* ---------- ПРОФИЛЬ + ГРАФИК + ИСТОРИЯ ---------- */
 function renderProfile(){
   document.getElementById('profileName').textContent=profile.username;
   document.getElementById('pfBadge').innerHTML=renderLevelBadge(profile.elo,30);
   const pa=document.getElementById('pfAvatar');
-  if(profile.photo){pa.style.backgroundImage='url('+profile.photo+')';pa.textContent='';}else{pa.textContent=(profile.username.replace('@','')||'?').charAt(0).toUpperCase();}
+  if(profile.photo){pa.style.backgroundImage='url('+profile.photo+')';pa.textContent='';}else{pa.style.backgroundImage='';pa.textContent=(profile.username.replace('@','')||'?').charAt(0).toUpperCase();}
   document.getElementById('profileIdLabel').textContent=profile.gameNick||'не указан';
   document.getElementById('gameNickInput').value=profile.gameNick;
   document.getElementById('statMatches').textContent=profile.matches;
   document.getElementById('statWr').textContent=profile.matches?Math.round(profile.wins/profile.matches*100)+'%':'0%';
-  document.getElementById('statKd').textContent=profile.deaths?(profile.kills/profile.deaths).toFixed(2):'0.00';
+  document.getElementById('statKd').textContent=kd(profile.kills,profile.deaths);
   document.getElementById('statStreak').textContent=profile.streak;
   document.getElementById('adminPanel').style.display=isAdmin?'block':'none';
   if(isAdmin)loadDisputes();
-  renderEloGraph();
-  renderHistory();
+  applyCosmetics();
+  fetchMatches(TG_ID).then(ms=>{
+    drawEloGraph(ms,document.getElementById('eloGraph'),'egMain');
+    drawHistory(ms,document.getElementById('historyList'),true);
+  });
 }
-async function renderHistory(){
-  const h=document.getElementById('historyList');
-  let ms=[];
-  try{const {data}=await sb.from('matches').select('*').eq('user_id',TG_ID).order('created_at',{ascending:false}).limit(10);ms=data||[];}catch(e){}
-  if(!ms.length){h.innerHTML='<div style="text-align:center;color:var(--text3);padding:12px">Пока нет матчей</div>';return;}
-  h.innerHTML=ms.map(m=>{
+async function fetchMatches(uid){
+  try{const {data}=await sb.from('matches').select('*').eq('user_id',String(uid)).order('created_at',{ascending:false}).limit(10);return data||[];}catch(e){return[];}
+}
+function drawHistory(ms,box,own){
+  if(!ms.length){box.innerHTML='<div style="text-align:center;color:var(--text3);padding:12px;font-size:12px">Пока нет матчей</div>';return;}
+  box.innerHTML=ms.map(m=>{
     const win=m.result==='win';
     const d=new Date(m.created_at).toLocaleDateString('ru-RU');
     const delta=(parseInt(m.elo_change)||0);
-    return '<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.04);border-left:3px solid '+(win?'var(--success)':'var(--danger)')+';border-radius:12px;padding:10px"><div><div style="font-weight:600;font-size:12px">'+esc(m.league||'1v1')+' · '+esc(m.map||'—')+'</div><div style="font-size:10px;color:var(--text3)">'+d+' · vs '+esc(m.opponent||'—')+'</div></div><span style="font-weight:700;color:'+(win?'var(--success)':'var(--danger)')+'">'+(win?'ПОБЕДА ':'ПОРАЖЕНИЕ ')+(delta>0?'+':'')+delta+'</span></div>';
+    const kdTxt=m.stats_set?(m.kills+'/'+m.deaths):'—';
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.04);border-left:3px solid '+(win?'var(--success)':'var(--danger)')+';border-radius:12px;padding:10px">'+
+      '<div style="min-width:0"><div style="font-weight:600;font-size:12px">'+esc(m.league||'1v1')+' · '+esc(m.map||'—')+'</div>'+
+      '<div style="font-size:10px;color:var(--text3)">'+d+' · vs <span style="cursor:pointer;color:var(--text2)" onclick="openPlayerProfile(\''+esc(m.opponent||'')+'\')">'+esc(m.opponent||'—')+'</span> · K/D '+kdTxt+(m.flagged?' <span class="flag-badge">⚠</span>':'')+'</div></div>'+
+      '<div style="text-align:right;flex-shrink:0"><span style="font-weight:700;font-size:12px;color:'+(win?'var(--success)':'var(--danger)')+'">'+(win?'ПОБЕДА ':'ПОРАЖЕНИЕ ')+(delta>0?'+':'')+delta+'</span>'+
+      (own&&!m.stats_set&&m.lobby_id?'<br><button class="btn btn-ghost" style="padding:4px 10px;font-size:10px;margin-top:4px" onclick="openStats(\''+esc(m.lobby_id)+'\')">Указать K/D</button>':'')+
+      '</div></div>';
   }).join('');
 }
-async function renderEloGraph(){
-  const box=document.getElementById('eloGraph');box.innerHTML='<div style="text-align:center;color:var(--text3);font-size:12px"><i class="fas fa-circle-notch spinning"></i></div>';
-  let ms=[];
-  try{const {data}=await sb.from('matches').select('elo_change,result,created_at').eq('user_id',TG_ID).order('created_at',{ascending:false}).limit(10);ms=(data||[]).reverse();}catch(e){}
+function drawEloGraph(ms,box,gid){
   if(!ms.length){box.innerHTML='<div style="text-align:center;color:var(--text3);font-size:12px;padding:10px">Сыграй матчи — здесь появится график</div>';return;}
-  let pts=[1000];ms.forEach(m=>pts.push(pts[pts.length-1]+(parseInt(m.elo_change)||0)));
+  const chrono=[...ms].reverse();
+  let pts=[1000];chrono.forEach(m=>pts.push(pts[pts.length-1]+(parseInt(m.elo_change)||0)));
   const W=300,H=90,P=8,min=Math.min(...pts),max=Math.max(...pts),range=(max-min)||1;
   let path='',dots='';
   pts.forEach((v,i)=>{const x=P+i*((W-2*P)/(pts.length-1)),y=H-P-((v-min)/range)*(H-2*P);path+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' ';dots+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" fill="#f5f5f7" style="filter:drop-shadow(0 0 5px rgba(255,255,255,.5))"/>';});
-  box.innerHTML='<svg width="100%" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f5f5f7"/><stop offset="1" stop-color="#8e8e93"/></linearGradient></defs><path d="'+path+'" fill="none" stroke="url(#eg)" stroke-width="2" style="filter:drop-shadow(0 0 7px rgba(255,255,255,.35))"/>'+dots+'</svg><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:4px"><span>старт: 1000</span><span style="color:var(--text);font-weight:700">сейчас: '+pts[pts.length-1]+'</span></div>';
+  box.innerHTML='<svg width="100%" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f5f5f7"/><stop offset="1" stop-color="#8e8e93"/></linearGradient></defs><path d="'+path+'" fill="none" stroke="url(#'+gid+')" stroke-width="2" style="filter:drop-shadow(0 0 7px rgba(255,255,255,.35))"/>'+dots+'</svg><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:4px"><span>старт: 1000</span><span style="color:var(--text);font-weight:700">сейчас: '+pts[pts.length-1]+'</span></div>';
 }
 function saveGameNick(){const v=document.getElementById('gameNickInput').value.trim();profile.gameNick=v;saveLocal();syncUser();renderHeader();renderProfile();toast(v?'Игровой ID: '+v:'Удалён');}
 
+/* ---------- АДМИН ---------- */
 function adminOpenEditor(){if(!isAdmin)return toast('Нет прав',true);openModal('adminEditorModal');document.getElementById('admElo').value=profile.elo;document.getElementById('admBalance').value=profile.balance;}
 async function adminApply(){
   if(!isAdmin)return;const id=document.getElementById('admTargetId').value.trim()||TG_ID;
@@ -972,12 +1423,14 @@ async function resolveDispute(lobbyId,winnerId){
   loadDisputes();
 }
 
+/* ---------- СТАРТ ---------- */
 (async function init(){
+  await loadShopItems();
   await loadProfile();
-  renderHeader();renderParty();renderCaseCard();renderProfile();
+  renderHeader();renderParty();renderCaseCard();renderProfile();renderFriends();
   setLeague(profile.league);setPlatform(profile.platform);
   if(profile.is_banned)showBan();
-  subscribeParty();
+  subscribeParty();subscribeInvites();fetchInvites();
   document.getElementById('inGameCount').textContent=rand(12,48);
   setInterval(()=>{if(!searching)document.getElementById('inGameCount').textContent=rand(12,48);},5000);
   if(sb){
