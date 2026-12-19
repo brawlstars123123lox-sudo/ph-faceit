@@ -1,587 +1,578 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Placeholder FACEIT</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        :root {
-            --bg-main: #0e1015;
-            --bg-card: #181b24;
-            --bg-hover: #222634;
-            --accent: #ff5500;
-            --accent-hover: #e04b00;
-            --text-main: #ffffff;
-            --text-muted: #8b92a5;
-            --success: #00d26a;
-            --danger: #ff3b30;
-            --border: #2a2f3d;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            user-select: none;
-        }
-
-        body {
-            background-color: var(--bg-main);
-            color: var(--text-main);
-            padding-bottom: 75px;
-            overflow-x: hidden;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px;
-            background: var(--bg-card);
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-
-        .brand {
-            font-weight: 800;
-            font-size: 18px;
-            letter-spacing: 0.5px;
-        }
-
-        .brand span {
-            color: var(--accent);
-        }
-
-        .elo-badge {
-            background: rgba(255, 85, 0, 0.15);
-            color: var(--accent);
-            border: 1px solid var(--accent);
-            padding: 4px 10px;
-            border-radius: 8px;
-            font-weight: 700;
-            font-size: 14px;
-        }
-
-        .container {
-            padding: 16px;
-            max-width: 500px;
-            margin: 0 auto;
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-            animation: fadeIn 0.2s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(5px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 16px;
-        }
-
-        .card-title {
-            font-size: 14px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            margin-bottom: 12px;
-            font-weight: 700;
-        }
-
-        .platform-selector {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
-        .platform-btn {
-            background: var(--bg-main);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            padding: 12px;
-            border-radius: 10px;
-            font-weight: 600;
-            cursor: pointer;
-            text-align: center;
-            transition: 0.2s;
-        }
-
-        .platform-btn.active {
-            border-color: var(--accent);
-            color: var(--text-main);
-            background: rgba(255, 85, 0, 0.1);
-        }
-
-        .play-btn {
-            width: 100%;
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 16px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .play-btn:active {
-            transform: scale(0.98);
-        }
-
-        .play-btn.searching {
-            background: var(--danger);
-        }
-
-        .queue-status {
-            text-align: center;
-            margin-top: 12px;
-            font-size: 14px;
-            color: var(--text-muted);
-        }
-
-        .teams-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
-        .team-box {
-            background: var(--bg-main);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px;
-        }
-
-        .team-header {
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 8px;
-            padding-bottom: 6px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .player-row {
-            font-size: 13px;
-            padding: 4px 0;
-            display: flex;
-            justify-content: space-between;
-            color: #d1d5db;
-        }
-
-        .maps-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-
-        .map-item {
-            background: var(--bg-main);
-            border: 1px solid var(--border);
-            padding: 10px;
-            border-radius: 8px;
-            text-align: center;
-            font-weight: 600;
-            font-size: 13px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .map-item.banned {
-            opacity: 0.35;
-            text-decoration: line-through;
-            border-color: var(--danger);
-            pointer-events: none;
-        }
-
-        .map-item.picked {
-            border-color: var(--success);
-            background: rgba(0, 210, 106, 0.15);
-            color: var(--success);
-            pointer-events: none;
-        }
-
-        .server-connect-box {
-            display: flex;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .server-input {
-            flex: 1;
-            background: var(--bg-main);
-            border: 1px solid var(--border);
-            color: white;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 13px;
-        }
-
-        .copy-btn {
-            background: var(--bg-hover);
-            border: 1px solid var(--border);
-            color: white;
-            padding: 0 14px;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .leaderboard-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 0;
-            border-bottom: 1px solid var(--border);
-            font-size: 14px;
-        }
-
-        .leaderboard-row:last-child {
-            border-bottom: none;
-        }
-
-        .stat-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            text-align: center;
-        }
-
-        .stat-box {
-            background: var(--bg-main);
-            padding: 12px 8px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-        }
-
-        .stat-val {
-            font-size: 18px;
-            font-weight: 800;
-            color: var(--accent);
-        }
-
-        .stat-lbl {
-            font-size: 11px;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: var(--bg-card);
-            border-top: 1px solid var(--border);
-            display: flex;
-            justify-content: space-around;
-            padding: 10px 0;
-            z-index: 20;
-        }
-
-        .nav-item {
-            color: var(--text-muted);
-            text-align: center;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            flex: 1;
-        }
-
-        .nav-item.active {
-            color: var(--accent);
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PLACEHOLDER HUB</title>
+  <script>document.write('<scr'+'ipt src="https://telegram.org'+'/js/telegram-web-app.js"></scr'+'ipt>');</script>
+  <script>document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supabase-js@2"></scr'+'ipt>');</script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 80% 0%, rgba(255, 85, 0, 0.22) 0%, rgba(168, 85, 247, 0.08) 38%, #0a0b0e 75%);
+      color: #f4f4f5; margin: 0; padding: 14px 14px 86px 14px;
+      display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+    }
+    .top-bar { width: 100%; max-width: 420px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding: 2px 4px; }
+    .top-title { font-size: 21px; font-weight: 800; }
+    .gold-pill { display: flex; align-items: center; gap: 6px; background: #15171c; border: 1px solid rgba(255, 255, 255, 0.08); padding: 6px 12px; border-radius: 12px; font-size: 13px; font-weight: 800; color: #facc15; cursor: pointer; }
+    .card {
+      background: linear-gradient(155deg, rgba(30, 33, 41, 0.92), rgba(16, 18, 23, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 18px; padding: 16px;
+      width: 100%; max-width: 420px; margin-bottom: 12px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    .banner-carbon { background: linear-gradient(135deg, #16181f 0%, #0f1014 100%); }
+    .banner-sunset { background: linear-gradient(135deg, #2b1410 0%, #141118 100%) !important; border-color: rgba(255, 85, 0, 0.35) !important; }
+    .banner-cyber { background: linear-gradient(135deg, #0f2229 0%, #12131a 100%) !important; border-color: rgba(56, 189, 248, 0.35) !important; }
+    .banner-crimson { background: linear-gradient(135deg, #291018 0%, #121116 100%) !important; border-color: rgba(244, 63, 94, 0.35) !important; }
+    .user-banner { display: flex; align-items: center; gap: 14px; text-align: left; }
+    .avatar-box { width: 54px; height: 54px; border-radius: 15px; background: #1a1d24; border: 2px solid rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; font-size: 21px; font-weight: 900; color: #fff; flex-shrink: 0; overflow: hidden; }
+    .mini-av { width: 24px; height: 24px; border-radius: 7px; background: #1c1f28; border: 1.5px solid rgba(255,255,255,0.15); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #fff; overflow: hidden; flex-shrink: 0; margin-right: 7px; }
+    .avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+    .frame-fire { border-color: #ff5500 !important; box-shadow: 0 0 16px rgba(255, 85, 0, 0.45); }
+    .frame-emerald { border-color: #22c55e !important; box-shadow: 0 0 16px rgba(34, 197, 94, 0.4); }
+    .frame-gold { border-color: #eab308 !important; box-shadow: 0 0 18px rgba(234, 179, 8, 0.45); }
+    .frame-cyber { border-color: #38bdf8 !important; box-shadow: 0 0 16px rgba(56, 189, 248, 0.45); }
+    .faceit-lvl-wrap { position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .faceit-lvl-num { position: absolute; font-size: 16px; font-weight: 900; }
+    .faceit-mini-wrap { position: relative; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; margin-right: 7px; flex-shrink: 0; }
+    .faceit-mini-num { position: absolute; font-size: 10px; font-weight: 900; }
+    .elo-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .elo-prog-bar { width: 100%; height: 5px; background: #1f222a; border-radius: 5px; overflow: hidden; margin: 7px 0 5px 0; }
+    .elo-prog-fill { height: 100%; background: #ff5500; border-radius: 5px; transition: width 0.4s ease; }
+    .mini-stats { text-align: right; font-size: 12px; line-height: 1.7; min-width: 112px; }
+    .mini-stats div { display: flex; justify-content: space-between; gap: 10px; color: #71717a; }
+    .mini-stats b { color: #e4e4e7; font-weight: 700; }
+    .mode-tabs { display: flex; background: #0d0e12; border: 1px solid rgba(255,255,255,0.05); border-radius: 13px; padding: 4px; gap: 4px; margin-bottom: 14px; }
+    .mode-tab { flex: 1; padding: 9px 4px; border: none; border-radius: 10px; background: transparent; color: #71717a; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .mode-tab.active { background: #1e2129; color: #fff; }
+    .online-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .online-cell { background: #0e1014; border: 1px solid rgba(255,255,255,0.04); border-radius: 13px; padding: 10px; text-align: left; }
+    .online-lbl { font-size: 10px; color: #71717a; font-weight: 700; text-transform: uppercase; }
+    .online-val { font-size: 18px; font-weight: 800; color: #fff; margin-top: 3px; }
+    .btn { background: linear-gradient(135deg, #ff6200 0%, #e04400 100%); color: #fff; border: none; border-radius: 13px; padding: 14px; width: 100%; font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 25px rgba(255, 85, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+    .btn.searching { background: linear-gradient(135deg, #231814, #17151a) !important; border: 1px solid #ff6200 !important; color: #ff7b33 !important; animation: searchGlowPulse 1.6s infinite ease-in-out !important; }
+    @keyframes searchGlowPulse { 0% { box-shadow: 0 0 0 0 rgba(255, 85, 0, 0.55); transform: scale(1); } 50% { box-shadow: 0 0 22px 6px rgba(255, 85, 0, 0.25); transform: scale(0.99); } 100% { box-shadow: 0 0 0 0 rgba(255, 85, 0, 0); transform: scale(1); } }
+    .btn.win { background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important; box-shadow: 0 6px 20px rgba(22, 163, 74, 0.4) !important; }
+    .btn.lose { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important; box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4) !important; }
+    .btn.copy { background: #1b1d24 !important; border: 1px solid rgba(255,255,255,0.08) !important; color: #e4e4e7; padding: 10px; font-size: 12px; box-shadow: none !important; }
+    .btn.small { padding: 7px 11px; font-size: 11px; width: auto; margin: 2px; border-radius: 9px; }
+    .party-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+    .party-slot { background: #0e1014; border: 1px dashed #2a2e38; border-radius: 12px; padding: 9px 4px; text-align: center; cursor: pointer; font-size: 10px; color: #71717a; }
+    .party-slot.filled { border-style: solid; border-color: rgba(34, 197, 94, 0.5); color: #fff; }
+    .shop-hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; width: 100%; max-width: 420px; }
+    .shop-hero-card { background: linear-gradient(165deg, #221d14 0%, #13151a 100%); border: 1px solid rgba(234, 179, 8, 0.25); border-radius: 18px; padding: 14px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; }
+    .shop-cat-row { background: #13151a; border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; cursor: pointer; }
+    .cat-preview { width: 46px; height: 46px; border-radius: 12px; background: #1b1e26; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .shop-item-card { background: #13151a; border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .input-box { width: 100%; padding: 11px; border-radius: 11px; border: 1px solid #2c303a; background: #0d0e11; color: #fff; font-size: 14px; margin-bottom: 8px; text-align: center; }
+    .teams-vs { display: flex; justify-content: space-between; gap: 8px; background: #0e1014; border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 10px; margin: 10px 0; }
+    .team-col { flex: 1; font-size: 12px; min-width: 0; }
+    .team-member { display: flex; align-items: center; padding: 6px; border-radius: 9px; background: rgba(255,255,255,0.04); margin-bottom: 5px; cursor: pointer; font-weight: 700; }
+    .maps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 10px 0; }
+    .map-btn { background: #1b1e26; border: 1px solid #2e3340; color: #fff; padding: 9px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .map-btn.banned { background: #101115; border-color: #1f2128; color: #52525b; text-decoration: line-through; }
+    .file-label { display: block; background: #181a20; border: 1px dashed #ff5500; color: #ff8844; padding: 10px; border-radius: 11px; font-size: 12px; font-weight: 700; cursor: pointer; margin-bottom: 8px; text-align: center; }
+    .chat-box { background: #0e1014; border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 10px; margin-top: 10px; text-align: left; }
+    .chat-messages { height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .msg-item { max-width: 82%; padding: 6px 10px; border-radius: 10px; font-size: 12px; word-wrap: break-word; }
+    .msg-mine { align-self: flex-end; background: #ff5500; color: #fff; }
+    .msg-opp { align-self: flex-start; background: #1e2129; color: #f4f4f5; }
+    .chat-input-row { display: flex; gap: 6px; }
+    .chat-input { flex: 1; padding: 8px 11px; border-radius: 10px; border: 1px solid #2c303a; background: #14161c; color: #fff; font-size: 13px; }
+    .chat-send { background: #ff5500; color: #fff; border: none; border-radius: 10px; padding: 0 14px; font-weight: 800; cursor: pointer; }
+    .prize-banner { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: linear-gradient(135deg, rgba(234,179,8,0.14), rgba(255,85,0,0.08)); border: 1px solid rgba(234, 179, 8, 0.3); border-radius: 14px; padding: 10px 8px; margin-bottom: 12px; text-align: center; }
+    .prize-cell { background: rgba(0,0,0,0.35); border-radius: 10px; padding: 7px 4px; }
+    .leader-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; cursor: pointer; }
+    .friend-row { display: flex; justify-content: space-between; align-items: center; background: #0e1015; border: 1px solid rgba(255,255,255,0.06); border-radius: 13px; padding: 10px; margin-bottom: 8px; }
+    .prof-top-row { display: flex; align-items: center; gap: 14px; text-align: left; }
+    .prof-big-avatar { width: 64px; height: 64px; border-radius: 18px; background: #191c24; border: 2.5px solid #ff5500; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; color: #fff; flex-shrink: 0; position: relative; box-shadow: 0 0 22px rgba(255, 85, 0, 0.35); overflow: hidden; }
+    .avatar-edit-badge { position: absolute; bottom: -4px; right: -4px; background: #ff5500; color: #fff; width: 22px; height: 22px; border-radius: 50%; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 2px solid #0b0c0e; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stat-cell { background: #0e1014; border: 1px solid rgba(255,255,255,0.05); border-radius: 13px; padding: 11px; text-align: center; }
+    .stat-val { font-size: 18px; font-weight: 800; color: #fff; }
+    .stat-lbl { font-size: 10px; color: #71717a; text-transform: uppercase; margin-top: 3px; font-weight: 700; }
+    .match-item-card { display: flex; justify-content: space-between; align-items: center; background: #0e1015; border: 1px solid rgba(255,255,255,0.05); border-left: 4px solid #22c55e; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .match-item-card.loss { border-left-color: #ef4444; }
+    .mode-pill { background: rgba(255,255,255,0.06); color: #a1a1aa; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; text-transform: uppercase; }
+    .roulette-window { width: 100%; height: 88px; background: #0c0d10; border: 1px solid #ff5500; border-radius: 13px; overflow: hidden; position: relative; margin: 12px auto; }
+    .roulette-pin { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #ff5500; z-index: 10; }
+    .roulette-strip { display: flex; height: 100%; align-items: center; will-change: transform; }
+    .r-item { min-width: 108px; height: 74px; margin: 0 4px; background: #16181f; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; border-bottom: 3px solid #71717a; font-size: 11px; font-weight: 700; text-align: center; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 66px; background: rgba(13, 14, 18, 0.96); backdrop-filter: blur(14px); border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-around; align-items: center; padding: 6px; z-index: 100; }
+    .nav-btn { flex: 1; border: none; background: transparent; color: #71717a; font-weight: 700; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+    .nav-btn.active { color: #ff5500; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+    .ban-overlay { position: fixed; inset: 0; background: #090a0d; z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  </style>
 </head>
 <body>
+  <div class="top-bar">
+    <div id="pageTitle" class="top-title">Играть</div>
+    <div class="gold-pill" onclick="switchTab('shop')"><span>🪙</span><span id="topGoldBalance">0.00 PHC</span></div>
+  </div>
 
-    <div class="header">
-        <div class="brand">PLACEHOLDER <span>HUB</span></div>
-        <div class="elo-badge" id="user-elo-badge">1000 ELO</div>
+  <!-- ВКЛАДКА 1: ИГРАТЬ -->
+  <div id="tabPlay" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+    <div id="myUserBannerCard" class="card banner-carbon">
+      <div class="user-banner">
+        <div id="avatarBox" class="avatar-box">P</div>
+        <div style="flex:1;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span id="username" style="font-size: 17px; font-weight: 800; color: #fff;">Загрузка...</span>
+            <span id="premCrown" style="display:none; background:rgba(234,179,8,0.18); color:#facc15; font-size:10px; font-weight:800; padding:2px 6px; border-radius:6px;">PRO</span>
+          </div>
+          <div id="so2Display" style="font-size: 12px; color: #71717a; margin-top: 3px; cursor: pointer;" onclick="copyMyId()">Ник/ID: не указан</div>
+        </div>
+      </div>
+      <div id="idForm" style="display: none; margin-top: 12px;">
+        <input id="so2Input" class="input-box" type="text" placeholder="Игровой никнейм или ID в Placeholder Shooter">
+        <button class="btn" onclick="saveSo2Id()">Сохранить</button>
+      </div>
     </div>
 
-    <div class="container">
-        <div id="tab-play" class="tab-content active">
-            <div id="matchmaking-view">
-                <div class="card">
-                    <div class="card-title">1. Выбери дивизион</div>
-                    <div class="platform-selector">
-                        <div class="platform-btn active" onclick="selectPlatform('PC', this)">💻 ПК (Клавиатура)</div>
-                        <div class="platform-btn" onclick="selectPlatform('MOBILE', this)">📱 Телефон (Сенсор)</div>
-                    </div>
-
-                    <div class="card-title">2. Режим: Обезвреживание бомбы (5x5)</div>
-                    <button id="search-btn" class="play-btn" onclick="toggleSearch()">Найти матч</button>
-                    <div id="queue-status" class="queue-status">В очереди сейчас: 0 / 10 игроков</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title">Правила лиги</div>
-                    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">
-                        • Хост создаёт закрытый сервер в игре.<br>
-                        • Обязательна запись демо (вкладка «Демозаписи»).<br>
-                        • Победа: <b style="color: var(--success);">+25 Elo</b> | Поражение: <b style="color: var(--danger);">-25 Elo</b>
-                    </p>
-                </div>
-            </div>
-
-            <div id="lobby-view" style="display: none;">
-                <div class="card">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <span class="card-title" style="margin:0;">Матч #1042 • <span id="lobby-platform">PC</span></span>
-                        <span style="color: var(--success); font-size: 12px; font-weight: 700;">● ЛОББИ ГОТОВО</span>
-                    </div>
-
-                    <div class="teams-grid">
-                        <div class="team-box">
-                            <div class="team-header"><span>Team A</span><span>1012 Elo</span></div>
-                            <div id="team-a-list"></div>
-                        </div>
-                        <div class="team-box">
-                            <div class="team-header"><span>Team B</span><span>1008 Elo</span></div>
-                            <div id="team-b-list"></div>
-                        </div>
-                    </div>
-
-                    <div class="card-title" id="veto-title">Нажми на карту, чтобы забанить (останется 1)</div>
-                    <div class="maps-grid" id="maps-pool"></div>
-
-                    <div id="server-info-section" style="display: none; margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px;">
-                        <div class="card-title" style="color: var(--success);">Карта выбрана! Данные для входа:</div>
-                        <p style="font-size: 12px; color: var(--text-muted);">Капитан Team A создаёт «Закрытый» сервер в игре и вставляет IP/код ниже:</p>
-                        <div class="server-connect-box">
-                            <input type="text" id="server-ip" class="server-input" value="185.12.44.10:27015 (Pass: 5512)">
-                            <button class="copy-btn" onclick="copyServer()">Копировать</button>
-                        </div>
-                        <button class="play-btn" style="margin-top: 12px; background: var(--success); font-size: 14px;" onclick="finishMatchDemo()">Завершить матч (Тест +25 Elo)</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div id="tab-ladder" class="tab-content">
-            <div class="card">
-                <div class="card-title">Топ игроков сезона</div>
-                <div id="leaderboard-list"></div>
-            </div>
-        </div>
-
-        <div id="tab-profile" class="tab-content">
-            <div class="card">
-                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
-                    <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px;" id="avatar-letter">P</div>
-                    <div>
-                        <div style="font-weight: 700; font-size: 16px;" id="profile-name">Player</div>
-                        <div style="font-size: 12px; color: var(--text-muted);" id="profile-id">ID: 000000</div>
-                    </div>
-                </div>
-
-                <div class="stat-grid">
-                    <div class="stat-box">
-                        <div class="stat-val" id="stat-elo">1000</div>
-                        <div class="stat-lbl">Рейтинг Elo</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-val" id="stat-matches">0</div>
-                        <div class="stat-lbl">Матчей</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-val" id="stat-winrate">0%</div>
-                        <div class="stat-lbl">Винрейт</div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="card elo-card">
+      <div id="myLvlRing" class="faceit-lvl-wrap"></div>
+      <div style="flex:1; text-align:left;">
+        <div><b id="elo" style="font-size: 20px; font-weight: 900;">1000</b> <span style="background:rgba(255,85,0,0.15); color:#ff6b22; font-size:10px; font-weight:800; padding:2px 6px; border-radius:5px;">ELO</span></div>
+        <div class="elo-prog-bar"><div id="eloProgFill" class="elo-prog-fill" style="width: 33%;"></div></div>
+        <div style="font-size: 11px; color: #71717a;"><span id="eloRangeText">951 / 1101</span> <span id="eloNeedText" style="color:#ff6b22; font-weight:700; margin-left:6px;">101 до уровня</span></div>
+      </div>
+      <div class="mini-stats">
+        <div><span>Ранг</span><b id="miniRank">#1</b></div>
+        <div><span>W/R</span><b id="miniWr">0%</b></div>
+        <div><span>K/D</span><b id="miniKd">0.00</b></div>
+      </div>
     </div>
 
-    <div class="bottom-nav">
-        <div class="nav-item active" onclick="switchTab('play', this)">🎮 Играть</div>
-        <div class="nav-item" onclick="switchTab('ladder', this)">🏆 Ладдер</div>
-        <div class="nav-item" onclick="switchTab('profile', this)">👤 Профиль</div>
+    <div id="matchmakingCard" class="card">
+      <div style="font-size:10px; color:#71717a; text-transform:uppercase; font-weight:700; text-align:left; margin-bottom:8px;">Выбор лиги</div>
+      <div class="mode-tabs">
+        <button id="mode1v1" class="mode-tab active" onclick="selectMode('1v1')">1v1 Дуэль</button>
+        <button id="mode2v2" class="mode-tab" onclick="selectMode('2v2')">2v2 Союзники</button>
+        <button id="mode5v5" class="mode-tab" onclick="selectMode('5v5')">5v5 ММ</button>
+      </div>
+      <div style="font-size:10px; color:#71717a; text-transform:uppercase; font-weight:700; text-align:left; margin-bottom:8px; margin-top:12px;">Дивизион (платформа)</div>
+      <div class="mode-tabs" style="margin-bottom:14px;">
+        <button id="platPC" class="mode-tab" onclick="selectPlatform('pc')">💻 ПК</button>
+        <button id="platMobile" class="mode-tab" onclick="selectPlatform('mobile')">📱 Телефон</button>
+        <button id="platCross" class="mode-tab active" onclick="selectPlatform('cross')">🌐 Кроссплей</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div id="modeTitleBig" style="font-size: 19px; font-weight: 900;">DUEL 1V1</div>
+        <span style="background:rgba(34,197,94,0.12); color:#4ade80; border:1px solid rgba(34,197,94,0.3); font-size:10px; font-weight:800; padding:3px 8px; border-radius:10px;">ОТКРЫТА</span>
+      </div>
+      <div id="modeSubDesc" style="font-size:12px; color:#71717a; text-align:left; margin-top:3px;">Открытый рейтинговый матчмейкинг 1 на 1</div>
+      <div class="online-grid">
+        <div class="online-cell"><div class="online-lbl">В игре</div><div id="statInGame" class="online-val">0</div></div>
+        <div class="online-cell"><div class="online-lbl">В поиске</div><div id="statInQueue" class="online-val">0</div></div>
+        <div class="online-cell"><div class="online-lbl">Ожидание</div><div class="online-val">18s</div></div>
+      </div>
+      <button id="searchBtn" class="btn" style="display: none;" onclick="toggleSearch()">Найти матч</button>
+      <p id="status" style="color: #ff6b22; font-size: 12px; font-weight: 700; margin: 8px 0 0 0;"></p>
     </div>
 
-    <script>
-        const tg = window.Telegram?.WebApp;
-        if (tg) {
-            tg.ready();
-            tg.expand();
-        }
+    <div id="partyCard" class="card" style="text-align:left;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <span style="font-size:10px; color:#71717a; text-transform:uppercase; font-weight:700;">Пати</span>
+          <span id="myPartyCodeBadge" style="margin-left:8px; background:rgba(255,85,0,0.15); color:#ff6b22; font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px; cursor:pointer;" onclick="copyMyPartyCode()">Код: ... 📋</span>
+        </div>
+        <span id="partyCountText" style="font-size:12px; font-weight:700; color:#a1a1aa;">1 / 5</span>
+      </div>
+      <div id="partySlotsGrid" class="party-slots"></div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn copy small" style="flex:1;" onclick="joinPartyByCode()">🔑 Вступить по коду</button>
+        <button id="leavePartyBtn" class="btn lose small" style="display:none; flex:1;" onclick="leaveParty()">Выйти из пати</button>
+      </div>
+    </div>
+    <!-- ЛОББИ МАТЧА -->
+    <div id="matchCard" class="card" style="display: none; border-color: rgba(255, 85, 0, 0.4);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span id="matchTitle" style="font-weight:800; color:#ff6b22; font-size:13px; text-transform:uppercase;">Лобби 1v1</span>
+        <span id="matchTimer" style="background:rgba(255,85,0,0.12); color:#ff7733; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:800;">35:00</span>
+      </div>
+      <div class="teams-vs">
+        <div class="team-col"><div style="font-size:10px; color:#22c55e; font-weight:800; margin-bottom:5px;">КОМАНДА A</div><div id="team1List"></div></div>
+        <div style="display:flex; align-items:center; font-weight:900; color:#52525b;">VS</div>
+        <div class="team-col"><div style="font-size:10px; color:#ef4444; font-weight:800; margin-bottom:5px;">КОМАНДА B</div><div id="team2List"></div></div>
+      </div>
+      <div id="vetoSection" style="margin-bottom: 10px;">
+        <div id="vetoTurnText" style="font-size: 12px; font-weight: 700; color: #facc15; margin-bottom: 6px;">Вычеркивание карт...</div>
+        <div id="mapsGrid" class="maps-grid"></div>
+      </div>
+      <div id="playSection" style="display: none;">
+        <div id="pickedMapBanner" style="background:rgba(255,85,0,0.12); border:1px solid rgba(255,85,0,0.35); padding:8px; border-radius:10px; font-weight:800; color:#ff7733; margin-bottom:8px; font-size:13px;">Карта: de_flume</div>
+        <p id="opponentSo2Id" style="font-size: 12px; color: #facc15; margin: 4px 0 10px 0; font-weight: 700;"></p>
 
-        let userData = {
-            name: tg?.initDataUnsafe?.user?.first_name || 'Player_15722',
-            id: tg?.initDataUnsafe?.user?.id || '15722',
-            elo: 1000,
-            matches: 0,
-            wins: 0,
-            platform: 'PC'
-        };
+        <!-- Закрытый сервер Placeholder Shooter -->
+        <div id="serverSection" style="background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.3); border-radius:12px; padding:10px; margin-bottom:10px; text-align:left;">
+          <div style="font-size:10px; color:#38bdf8; text-transform:uppercase; font-weight:800; margin-bottom:6px;">🖥 Закрытый сервер Placeholder Shooter</div>
+          <div id="serverInfoDisplay" style="background:rgba(0,0,0,0.35); border-radius:10px; padding:8px; font-size:12px; font-weight:700; color:#e4e4e7; margin-bottom:8px; word-break:break-all;">
+            Капитан Команды А ещё не создал сервер
+          </div>
+          <div id="serverInputsBox" style="display:none;">
+            <input id="serverIpInput" class="input-box" type="text" placeholder="Название / IP закрытого лобби" style="margin-bottom:6px; font-size:13px;">
+            <input id="serverPassInput" class="input-box" type="text" placeholder="Пароль сервера (если есть)" style="margin-bottom:6px; font-size:13px;">
+            <button class="btn small" style="width:100%; padding:9px; font-size:12px;" onclick="saveServerInfo()">💾 Сохранить данные сервера</button>
+          </div>
+          <button id="copyServerBtn" class="btn copy" style="width:100%; padding:9px; font-size:12px;" onclick="copyServerInfo()">📋 Копировать данные сервера</button>
+        </div>
 
-        const gameMaps = ['de_flume', 'de_sandstone', 'de_mirage_lite', 'de_dust_beta', 'de_train_yard'];
-        let remainingMaps = [...gameMaps];
+        <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+          <button id="copyOppBtn" class="btn copy" onclick="copyOppId()">Копировать Ник/ID</button>
+          <button id="dmOppBtn" class="btn copy" onclick="openOppDm()">ЛС Капитана</button>
+        </div>
+        <div id="resultForm">
+          <div style="display: flex; gap: 8px; margin-bottom: 4px;">
+            <input id="myKillsInput" class="input-box" type="number" min="0" max="60" placeholder="Убийства (K)">
+            <input id="myDeathsInput" class="input-box" type="number" min="0" max="60" placeholder="Смерти (D)">
+          </div>
+          <label class="file-label" for="screenFile" id="fileLabelText">Прикрепить скриншот финала</label>
+          <input id="screenFile" type="file" accept="image/*" style="display: none;" onchange="onFileSelected()">
+          <div style="display: flex; gap: 8px;">
+            <button id="btnWin" class="btn win" onclick="submitResult('win')">Победа</button>
+            <button id="btnLose" class="btn lose" onclick="submitResult('lose')">Поражение</button>
+          </div>
+        </div>
+        <p id="voteStatus" style="font-size: 12px; margin-top: 6px; color: #facc15; font-weight: 700;"></p>
+      </div>
+      <div class="chat-box">
+        <div style="font-size: 10px; color: #71717a; text-transform: uppercase; font-weight: 800; margin-bottom: 5px;">Чат лобби</div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="chat-input-row">
+          <input id="chatInput" class="chat-input" type="text" maxlength="200" placeholder="Сообщение..." onkeydown="if(event.key==='Enter') sendChatMsg()">
+          <button class="chat-send" onclick="sendChatMsg()">➤</button>
+        </div>
+      </div>
+    </div>
 
-        let isSearching = false;
-        let searchInterval = null;
-        let playersInQueue = 0;
+    <div id="adminPanel" class="card" style="display: none; border-color: rgba(168,85,247,0.4); text-align: left;">
+      <h3 style="margin-top: 0; text-align: center; color: #d8b4fe; font-size: 13px; text-transform: uppercase;">Админ: Жалобы, Баны, Выплаты и Матчи</h3>
+            <div style="background:rgba(255,85,0,0.08); border:1px solid rgba(255,85,0,0.3); border-radius:12px; padding:10px; margin-bottom:10px;">
+        <div style="font-size:11px; font-weight:800; color:#ff6b22; margin-bottom:6px;">➕ ДОБАВИТЬ КАРТИНКУ-БАННЕР В МАГАЗИН</div>
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <input id="newBannerName" class="input-box" style="margin:0; flex:2; font-size:12px; padding:8px;" placeholder="Название баннера">
+          <input id="newBannerPrice" class="input-box" style="margin:0; flex:1; font-size:12px; padding:8px;" type="number" placeholder="Цена PHC">
+        </div>
+        <div style="display:flex; gap:6px;">
+          <input id="newBannerFile" type="file" accept="image/*" style="flex:1; font-size:11px; color:#a1a1aa;">
+          <button class="btn small" onclick="adminUploadBanner()">Загрузить</button>
+        </div>
+      </div>
+            <div style="background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.3); border-radius:12px; padding:10px; margin-bottom:10px;">
+        <div style="font-size:11px; font-weight:800; color:#38bdf8; margin-bottom:6px;">➕ ДОБАВИТЬ РАМКУ АВАТАРА В МАГАЗИН</div>
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <input id="newFrameName" class="input-box" style="margin:0; flex:2; font-size:12px; padding:8px;" placeholder="Название рамки">
+          <input id="newFramePrice" class="input-box" style="margin:0; flex:1; font-size:12px; padding:8px;" type="number" placeholder="Цена PHC">
+        </div>
+        <div style="display:flex; gap:6px;">
+          <input id="newFrameFile" type="file" accept="image/*" style="flex:1; font-size:11px; color:#a1a1aa;">
+          <button class="btn small" style="background:#0284c7;" onclick="adminUploadFrame()">Загрузить</button>
+        </div>
+      </div>
 
-        function initApp() {
-            document.getElementById('profile-name').innerText = userData.name;
-            document.getElementById('profile-id').innerText = `TG ID: ${userData.id}`;
-            document.getElementById('avatar-letter').innerText = userData.name[0].toUpperCase();
-            updateStatsUI();
-            renderLeaderboard();
-        }
+      <div style="font-size:11px; font-weight:800; color:#facc15; margin-bottom:6px; text-transform:uppercase;">💰 Выплаты (заявки на вывод)</div>
+      <div id="adminWithdrawalsList" style="margin-bottom:10px;">Загрузка...</div>
 
-        function updateStatsUI() {
-            document.getElementById('user-elo-badge').innerText = `${userData.elo} ELO`;
-            document.getElementById('stat-elo').innerText = userData.elo;
-            document.getElementById('stat-matches').innerText = userData.matches;
-            const wr = userData.matches === 0 ? 0 : Math.round((userData.wins / userData.matches) * 100);
-            document.getElementById('stat-winrate').innerText = `${wr}%`;
-        }
+      <div style="font-size:11px; font-weight:800; color:#facc15; margin-bottom:6px; text-transform:uppercase;">🎮 Активные / Спорные матчи</div>
+      <div id="adminMatchesList">Загрузка...</div>
+    </div>
+  </div>
+  <!-- ВКЛАДКА 2: ЛАДДЕР -->
+  <div id="tabLadder" style="width: 100%; display: none; flex-direction: column; align-items: center;">
+    <div class="card" style="text-align: left;">
+      <h3 style="margin-top: 0; margin-bottom: 10px; text-align: center; font-size: 15px; text-transform: uppercase;">Рейтинг сезона</h3>
+      <div class="prize-banner">
+        <div class="prize-cell"><div style="font-size:14px;">🥇</div><div style="font-size:10px; color:#a1a1aa; font-weight:700;">1 МЕСТО</div><div style="font-size:12px; font-weight:900; color:#facc15;">2 000 PHC</div></div>
+        <div class="prize-cell"><div style="font-size:14px;">🥈</div><div style="font-size:10px; color:#a1a1aa; font-weight:700;">2 МЕСТО</div><div style="font-size:12px; font-weight:900; color:#e4e4e7;">1 000 PHC</div></div>
+        <div class="prize-cell"><div style="font-size:14px;">🥉</div><div style="font-size:10px; color:#a1a1aa; font-weight:700;">3 МЕСТО</div><div style="font-size:12px; font-weight:900; color:#f97316;">500 PHC</div></div>
+      </div>
+      <div id="leaderboard">Загрузка топа...</div>
+    </div>
+  </div>
 
-        function selectPlatform(platform, el) {
-            if (isSearching) return;
-            userData.platform = platform;
-            document.querySelectorAll('.platform-btn').forEach(btn => btn.classList.remove('active'));
-            el.classList.add('active');
-        }
+  <!-- ВКЛАДКА 3: ДРУЗЬЯ -->
+  <div id="tabFriends" style="width: 100%; display: none; flex-direction: column; align-items: center;">
+    <div class="card" style="text-align: left;">
+      <h3 style="margin-top: 0; margin-bottom: 4px; text-align: center; font-size: 15px; text-transform: uppercase;">Мои друзья</h3>
+      <div style="text-align:center; font-size:11px; color:#71717a; margin-bottom:10px;">Добавляй игроков из Ладдера или матча, чтобы звать в пати в 1 клик</div>
+            <div style="background:linear-gradient(135deg, rgba(234,179,8,0.14), rgba(255,85,0,0.1)); border:1px solid rgba(234,179,8,0.35); border-radius:13px; padding:11px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:12px; font-weight:900; color:#facc15;">🎁 ПРИГЛАСИ ДРУГА (+10 PHC)</span>
+          <span id="refCountBadge" style="background:rgba(0,0,0,0.4); color:#fff; font-size:11px; font-weight:800; padding:2px 8px; border-radius:8px;">Приглашено: 0</span>
+        </div>
+        <div style="font-size:11px; color:#d4d4d8; margin-bottom:8px;">Отправь ссылку другу — как только он впервые запустит приложение, ты получишь <b>10.00 PHC</b>!</div>
+        <button id="copyRefBtn" class="btn win small" style="width:100%; padding:9px; font-size:12px;" onclick="copyMyRefLink()">🔗 Скопировать реферальную ссылку</button>
+      </div>
 
-        function toggleSearch() {
-            const btn = document.getElementById('search-btn');
-            const status = document.getElementById('queue-status');
+       <div id="incomingInvitesBox" style="margin-bottom: 10px;"></div>
+      <div id="friendsListBox">Список друзей пуст</div>
+    </div>
+  </div>
 
-            if (!isSearching) {
-                isSearching = true;
-                playersInQueue = 1;
-                btn.innerText = 'Отменить поиск';
-                btn.classList.add('searching');
-                status.innerText = `В очереди (${userData.platform}): ${playersInQueue} / 10 игроков`;
+  <!-- ВКЛАДКА 4: МАГАЗИН И КЕЙСЫ -->
+  <div id="tabShop" style="width: 100%; display: none; flex-direction: column; align-items: center;">
+    <div class="shop-hero-grid">
+      <div class="shop-hero-card">
+        <div>
+          <div style="width:32px; height:32px; border-radius:10px; background:rgba(234,179,8,0.18); display:flex; align-items:center; justify-content:center; color:#facc15; font-weight:900; margin-bottom:10px;">★</div>
+          <div style="font-weight:900; font-size:14px; color:#fff;">ПРЕМИУМ</div>
+          <div style="font-size:11px; color:#a1a1aa; margin-top:3px;">PRO бейдж + бонус к дропу</div>
+        </div>
+        <button id="buyPremBtn" class="btn win" style="margin-top:12px; padding:9px; font-size:11px;" onclick="buyPremium()">КУПИТЬ · 100 PHC</button>
+      </div>
+      <div class="shop-hero-card" style="background: linear-gradient(165deg, #211714 0%, #13151a 100%); border-color: rgba(255, 85, 0, 0.25);">
+        <div>
+          <div style="width:32px; height:32px; border-radius:10px; background:rgba(255,85,0,0.18); display:flex; align-items:center; justify-content:center; color:#ff6b22; font-weight:900; margin-bottom:10px;">🎁</div>
+          <div style="font-weight:900; font-size:14px; color:#fff;">КЕЙС ДРОПА</div>
+          <div id="winProgText" style="font-size:11px; color:#a1a1aa; margin-top:3px;">Прогресс: 0 / 3 побед</div>
+        </div>
+        <button id="openCaseBtn" class="btn" style="margin-top:12px; padding:9px; font-size:11px;" onclick="openCaseModal()">ОТКРЫТЬ (0)</button>
+      </div>
+    </div>
+    <div style="width:100%; max-width:420px;" id="shopCategoriesView">
+      <div class="shop-cat-row" onclick="openShopCategory('frames')"><div style="display:flex; align-items:center; gap:12px;"><div class="cat-preview" style="border: 2px solid #ff5500;">🖼</div><div><div style="font-weight:800; font-size:14px;">Рамки аватара</div><div style="font-size:11px; color:#22c55e;">4 товара · от 25 PHC</div></div></div><span style="color:#71717a; font-size:18px;">›</span></div>
+      <div class="shop-cat-row" onclick="openShopCategory('banners')"><div style="display:flex; align-items:center; gap:12px;"><div class="cat-preview" style="background:linear-gradient(135deg,#2b1410,#141118);">🎨</div><div><div style="font-weight:800; font-size:14px;">Баннеры профиля</div><div style="font-size:11px; color:#22c55e;">3 товара · от 40 PHC</div></div></div><span style="color:#71717a; font-size:18px;">›</span></div>
+      <div class="shop-cat-row" onclick="openShopCategory('colors')"><div style="display:flex; align-items:center; gap:12px;"><div class="cat-preview" style="color:#38bdf8; font-weight:900;">Aa</div><div><div style="font-weight:800; font-size:14px;">Цвет никнейма</div><div style="font-size:11px; color:#22c55e;">4 товара · от 20 PHC</div></div></div><span style="color:#71717a; font-size:18px;">›</span></div>
+      <div class="shop-cat-row" onclick="openShopCategory('inventory')"><div style="display:flex; align-items:center; gap:12px;"><div class="cat-preview">🎒</div><div><div style="font-weight:800; font-size:14px;">Инвентарь и Вывод</div><div style="font-size:11px; color:#facc15;">Продажа скинов · вывод от 50 PHC</div></div></div><span style="color:#71717a; font-size:18px;">›</span></div>
+    </div>
+    <div id="shopItemsView" style="width:100%; max-width:420px; display:none;">
+      <button class="btn copy small" style="margin-bottom:10px;" onclick="closeShopCategory()">← Назад к категориям</button>
+      <div id="shopItemsContainer"></div>
+    </div>
+  </div>
+  <!-- ВКЛАДКА 5: ПРОФИЛЬ -->
+  <div id="tabProfile" style="width: 100%; display: none; flex-direction: column; align-items: center;">
+    <div id="backToPlayBar" style="width: 100%; max-width: 420px; display: none; margin-bottom: 8px;">
+      <button class="btn copy" style="text-align:left;" onclick="switchTab('play')">← Назад</button>
+    </div>
 
-                searchInterval = setInterval(() => {
-                    playersInQueue += Math.floor(Math.random() * 3) + 1;
-                    if (playersInQueue >= 10) {
-                        playersInQueue = 10;
-                        clearInterval(searchInterval);
-                        openMatchLobby();
-                    } else {
-                        status.innerText = `В очереди (${userData.platform}): ${playersInQueue} / 10 игроков`;
-                    }
-                }, 800);
-            } else {
-                isSearching = false;
-                clearInterval(searchInterval);
-                btn.innerText = 'Найти матч';
-                btn.classList.remove('searching');
-                status.innerText = 'В очереди сейчас: 0 / 10 игроков';
-            }
-        }
+    <div id="viewedBannerCard" class="card banner-carbon">
+      <div class="prof-top-row">
+        <div id="profBigAvatar" class="prof-big-avatar" style="cursor:pointer;" onclick="triggerAvatarUpload()">P</div>
+        <input id="avatarFileInput" type="file" accept="image/*" style="display:none;" onchange="uploadNewAvatar()">
+        <div style="flex:1;">
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <div id="profLvlRing" class="faceit-lvl-wrap" style="width:34px; height:34px;"></div>
+            <h2 id="profName" style="margin: 0; font-size: 18px; font-weight: 900;">Игрок</h2>
+            <span id="profPremBadge" style="display:none; background:rgba(234,179,8,0.2); color:#facc15; font-size:10px; font-weight:900; padding:2px 6px; border-radius:6px;">PRO</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px;">
+            <span id="profElo" style="font-size: 15px; font-weight: 900; color: #ff6b22;">1000 ELO</span>
+            <span id="profSo2Pill" style="background:rgba(255,255,255,0.06); padding:3px 9px; border-radius:8px; font-size:11px; color:#a1a1aa; cursor:pointer;" onclick="copyViewedId()">Ник/ID: не указан</span>
+            <span id="editMyIdBtn" style="display:none; background:rgba(255,85,0,0.18); color:#ff6b22; padding:3px 8px; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;" onclick="changeMySo2Id()">✏️ Сменить</span>
+            <span id="profPlatformPill" style="background:rgba(56,189,248,0.14); padding:3px 9px; border-radius:8px; font-size:11px; color:#38bdf8; font-weight:700;">🌐 Кроссплей</span>
+          </div>
+        </div>
+      </div>
+    </div>
 
-        function openMatchLobby() {
-            isSearching = false;
-            document.getElementById('matchmaking-view').style.display = 'none';
-            document.getElementById('lobby-view').style.display = 'block';
-            document.getElementById('lobby-platform').innerText = userData.platform;
+    <div class="card">
+      <div style="font-size:10px; color:#71717a; text-transform:uppercase; font-weight:800; text-align:left; margin-bottom:8px;">Статистика игрока</div>
+      <div class="stats-grid">
+        <div class="stat-cell"><div id="statMatches" class="stat-val">0</div><div class="stat-lbl">Матчей</div></div>
+        <div class="stat-cell"><div id="statWinrate" class="stat-val" style="color:#4ade80;">0%</div><div class="stat-lbl">Винрейт</div></div>
+        <div class="stat-cell"><div id="statKd" class="stat-val" style="color:#ff6b22;">0.00</div><div class="stat-lbl" id="statKdSub">K/D (0 / 0)</div></div>
+        <div class="stat-cell"><div id="statStreak" class="stat-val">0</div><div class="stat-lbl">Серия побед</div></div>
+      </div>
+    </div>
 
-            const teamA = [userData.name, 'SprivolkFan', 'Killa_PC', 'Shadow_X', 'NikoLite'];
-            const teamB = ['ProShooter', 'ZeroPing', 'AimBotik', 'Vortex_99', 'Ghost_UA'];
+    <div id="addFriendBar" style="width:100%; max-width:420px; display:none; margin-bottom:8px;">
+      <button id="addFriendBtn" class="btn win" style="padding:11px; font-size:13px;" onclick="toggleFriendStatus()">➕ Добавить в друзья</button>
+    </div>
 
-            document.getElementById('team-a-list').innerHTML = teamA.map(p => `<div class="player-row"><span>${p}</span><span>1005</span></div>`).join('');
-            document.getElementById('team-b-list').innerHTML = teamB.map(p => `<div class="player-row"><span>${p}</span><span>1002</span></div>`).join('');
+    <div id="reportPlayerBar" style="width:100%; max-width:420px; display:none; margin-bottom:12px;">
+      <button class="btn copy" style="color:#f87171; border-color:rgba(239,68,68,0.35);" onclick="sendPlayerReport()">🚩 Пожаловаться на игрока</button>
+    </div>
 
-            renderMapsVeto();
-        }
+    <div id="adminEditPlayerBox" class="card" style="display: none; border-color: rgba(168,85,247,0.4); text-align: left;">
+      <h3 style="margin-top: 0; margin-bottom: 8px; text-align: center; color: #d8b4fe; font-size: 13px;">Админ: Редактор игрока</h3>
+      <div style="display: flex; gap: 6px;">
+        <div style="flex:1;"><div style="font-size:10px; color:#71717a; text-align:center;">ELO</div><input id="editEloInput" class="input-box" type="number"></div>
+        <div style="flex:1;"><div style="font-size:10px; color:#71717a; text-align:center;">Убийства</div><input id="editKillsInput" class="input-box" type="number"></div>
+        <div style="flex:1;"><div style="font-size:10px; color:#71717a; text-align:center;">Смерти</div><input id="editDeathsInput" class="input-box" type="number"></div>
+      </div>
+      <button class="btn" style="padding:11px; font-size:13px;" onclick="savePlayerStatsAdmin()">Сохранить изменения</button>
+      <button id="adminBanToggleBtn" class="btn lose" style="padding:10px; font-size:12px; margin-top:6px;" onclick="toggleBanViewedPlayer()">🔨 Забанить игрока</button>
+    </div>
 
-        function renderMapsVeto() {
-            remainingMaps = [...gameMaps];
-            document.getElementById('server-info-section').style.display = 'none';
-            document.getElementById('veto-title').innerText = 'Нажми на карту, чтобы забанить (останется 1)';
-            const pool = document.getElementById('maps-pool');
-            pool.innerHTML = gameMaps.map(map => `<div class="map-item" onclick="banMap('${map}', this)">${map}</div>`).join('');
-        }
+    <div class="card" style="text-align: left;">
+      <h3 style="margin-top: 0; margin-bottom: 8px; text-align: center; font-size: 13px; text-transform: uppercase; color:#a1a1aa;">История матчей</h3>
+      <div id="matchHistory">Пока нет сыгранных матчей</div>
+    </div>
+  </div>
 
-        function banMap(mapName, el) {
-            if (remainingMaps.length <= 1) return;
-            el.classList.add('banned');
-            remainingMaps = remainingMaps.filter(m => m !== mapName);
+  <div class="bottom-nav">
+    <button id="navLadder" class="nav-btn" onclick="switchTab('ladder')"><span style="font-size:16px;">📊</span>Ладдер</button>
+    <button id="navFriends" class="nav-btn" onclick="switchTab('friends')"><span style="font-size:16px;">👥</span>Друзья</button>
+    <button id="navPlay" class="nav-btn active" onclick="switchTab('play')"><span style="font-size:16px;">⚔️</span>Играть</button>
+    <button id="navShop" class="nav-btn" onclick="switchTab('shop')"><span style="font-size:16px;">🛍</span>Магазин</button>
+    <button id="navProfile" class="nav-btn" onclick="switchTab('profile')"><span style="font-size:16px;">👤</span>Профиль</button>
+  </div>
 
-            if (remainingMaps.length === 1) {
-                const winnerMap = remainingMaps[0];
-                document.querySelectorAll('.map-item').forEach(item => {
-                    if (item.innerText === winnerMap) item.classList.add('picked');
-                });
-                document.getElementById('veto-title').innerText = `Итоговая карта: ${winnerMap}`;
-                document.getElementById('server-info-section').style.display = 'block';
-            }
-        }
+  <div id="imgModal" class="modal-bg" onclick="this.style.display='none'">
+    <img id="modalImg" src="" style="max-width: 100%; max-height: 82vh; border-radius: 12px; border: 2px solid #ff5500;">
+    <button class="btn small" style="margin-top: 12px;">Закрыть</button>
+  </div>
 
-        function copyServer() {
-            const input = document.getElementById('server-ip');
-            input.select();
-            navigator.clipboard.writeText(input.value);
-            alert('Данные сервера скопированы! Вставь их в игре в разделе «Подключиться по...»');
-        }
+  <div id="caseModal" class="modal-bg">
+    <div class="card" style="border: 1px solid #ff5500; max-width: 390px; text-align: center;">
+      <h3 style="margin-top:0; color:#ff6b22; text-transform:uppercase; font-size:15px;">Кейс дропа Placeholder Shooter</h3>
+      <div class="roulette-window"><div class="roulette-pin"></div><div id="rouletteStrip" class="roulette-strip"></div></div>
+      <div id="caseResultText" style="font-size:14px; font-weight:800; min-height:20px; margin-bottom:10px; color:#facc15;"></div>
+      <button id="spinStartBtn" class="btn" onclick="startRouletteSpin()">Крутить кейс</button>
+      <button id="closeCaseBtn" class="btn copy" style="display:none;" onclick="document.getElementById('caseModal').style.display='none'">Забрать в инвентарь</button>
+    </div>
+  </div>
 
-        function finishMatchDemo() {
-            userData.elo += 25;
-            userData.matches += 1;
-            userData.wins += 1;
-            updateStatsUI();
-            renderLeaderboard();
+  <div id="banScreen" class="ban-overlay">
+    <div style="font-size:48px; margin-bottom:12px;">🔨</div>
+    <h2 style="color:#ef4444; margin:0 0 8px 0;">Аккаунт заблокирован</h2>
+    <p id="banReasonText" style="color:#a1a1aa; font-size:14px; max-width:320px; line-height:1.5;">Вы нарушили правила лиги PLACEHOLDER HUB.</p>
+  </div>
+  <script>
+    // =========================================================================
+    // ВСТАВЬ СЮДА ДАННЫЕ НОВОГО ПРОЕКТА SUPABASE
+    // =========================================================================
+    const SUPABASE_URL = 'https://YOUR-NEW-PROJECT-ID.supabase.co';
+    const SUPABASE_KEY = 'YOUR-NEW-ANON-KEY-HERE';
+    // =========================================================================
+    // Необходимые таблицы в Supabase (создай в SQL Editor):
+    // players (tg_id int8 primary key, username text, so2_id text, elo int4 default 1000,
+    //   total_kills int4 default 0, total_deaths int4 default 0,
+    //   party_id text, avatar_url text, active_frame text, active_banner text, name_color text,
+    //   gold_balance numeric default 0, is_premium bool default false, is_banned bool default false,
+    //   ban_reason text, win_progress int4 default 0, cases_count int4 default 0,
+    //   owned_items text[] default '{}', friends int8[] default '{}',
+    //   platform text default 'cross', win_streak int4 default 0, created_at timestamptz default now())
+    // queue (id bigserial primary key, tg_id int8, username text, elo int4, mode text,
+    //   platform text default 'cross', party_id text, party_size int4 default 1)
+    // matches (id bigserial primary key, mode text, status text, player1_id int8, player1_name text,
+    //   player2_id int8, player2_name text, team1_ids int8[], team2_ids int8[],
+    //   team1_names text[], team2_names text[], banned_maps text[] default '{}',
+    //   picked_map text, p1_vote text, p2_vote text, p1_kills int4, p1_deaths int4, p2_kills int4, p2_deaths int4,
+    //   p1_screen text, p2_screen text, winner_id int8, server_ip text, server_password text,
+    //   created_at timestamptz default now())
+    // player_items (id bigserial primary key, tg_id int8, skin_name text, rarity text, price numeric, status text, created_at timestamptz default now())
+    // invites (id bigserial primary key, type text, from_id int8, from_name text, to_id int8, party_id text, status text, created_at timestamptz default now())
+    // reports (id bigserial primary key, from_id int8, from_name text, to_id int8, to_name text, reason text, status text, created_at timestamptz default now())
+    // withdrawals (id bigserial primary key, tg_id int8, username text, so2_id text, amount numeric, status text, created_at timestamptz default now())
+    // match_chat (id bigserial primary key, match_id int8, from_id int8, from_name text, text text, created_at timestamptz default now())
+    // referrals (id bigserial primary key, referrer_id int8, referred_id int8 unique, created_at timestamptz default now())
+    // custom_shop_items (id bigserial primary key, type text, name text, price numeric, image_url text, created_at timestamptz default now())
+    // Storage bucket: screenshots (public)
+    // =========================================================================
 
-            document.getElementById('lobby-view').style.display = 'none';
-            document.getElementById('matchmaking-view').style.display = 'block';
-            const btn = document.getElementById('search-btn');
-            btn.innerText = 'Найти матч';
-            btn.classList.remove('searching');
-            document.getElementById('queue-status').innerText = 'В очереди сейчас: 0 / 10 игроков';
-        }
+    const ADMIN_USERNAME = '@Pav3lLDurovv';
+    const MATCH_DURATION_SEC = 35 * 60;
+    const MAP_POOLS = {
+      '1v1': ['de_flume', 'de_sandstone', 'de_mirage_lite', 'de_dust_beta', 'de_train_yard'],
+      '2v2': ['de_flume', 'de_sandstone', 'de_mirage_lite', 'de_dust_beta', 'de_train_yard'],
+      '5v5': ['de_flume', 'de_sandstone', 'de_mirage_lite', 'de_dust_beta', 'de_train_yard']
+    };
+    const MODE_SIZES = { '1v1': 1, '2v2': 2, '5v5': 5 };
+    const PLATFORM_LABELS = { pc: '💻 ПК', mobile: '📱 Телефон', cross: '🌐 Кроссплей' };
 
-        function renderLeaderboard() {
-            const topPlayers = [
-                { name: 'sprivolk_dev', elo: 1450 },
-                { name: 'CyberKotleta', elo: 1320 },
-                { name: 'FlumeKing', elo: 1210 },
-                { name: userData.name, elo: userData.elo },
-                { name: 'Rookie_01', elo: 960 }
-            ].sort((a, b) => b.elo - a.elo);
+    const SHOP_CATALOG = {
+      frames: [
+        { id: 'frame_fire', name: 'Неоновый огонь', price: 25, cls: 'frame-fire', desc: 'Оранжевое свечение аватара' },
+        { id: 'frame_emerald', name: 'Кибер-изумруд', price: 35, cls: 'frame-emerald', desc: 'Зеленая турнирная рамка' },
+        { id: 'frame_cyber', name: 'Ледяной импульс', price: 50, cls: 'frame-cyber', desc: 'Голубое неоновое кольцо' },
+        { id: 'frame_gold', name: 'Золото чемпиона', price: 85, cls: 'frame-gold', desc: 'Элитная золотая обводка' }
+      ],
+      banners: [
+        { id: 'banner_sunset', name: 'Закат над de_sandstone', price: 40, cls: 'banner-sunset', desc: 'Теплый темный градиент' },
+        { id: 'banner_cyber', name: 'Ночной de_dust_beta', price: 55, cls: 'banner-cyber', desc: 'Холодный кибер-фон' },
+        { id: 'banner_crimson', name: 'Багровый de_flume', price: 75, cls: 'banner-crimson', desc: 'Агрессивный темно-красный фон' }
+      ],
+      colors: [
+        { id: 'color_orange', name: 'Огненный оранжевый', price: 20, val: '#ff6b22', desc: 'Фирменный цвет хаба' },
+        { id: 'color_green', name: 'Токсик зеленый', price: 25, val: '#4ade80', desc: 'Яркий изумрудный ник' },
+        { id: 'color_sky', name: 'Небесный неон', price: 30, val: '#38bdf8', desc: 'Свежий голубой оттенок' },
+        { id: 'color_gold', name: 'Золотой статус', price: 60, val: '#facc15', desc: 'Редкий золотой никнейм' }
+      ]
+    };
 
-            document.getElementById('leaderboard-list').innerHTML = topPlayers.map((p, idx) => `
-                <div class="leaderboard-row">
-                    <span><b>#${idx + 1}</b> ${p.name}</span>
-                    <span style="color: var(--accent); font-weight: 700;">${p.elo} ELO</span>
-                </div>
-            `).join('');
-        }
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        function switchTab(tabName, el) {
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            document.getElementById(`tab-${tabName}`).classList.add('active');
-            el.classList.add('active');
-        }
+    const tg = window.Telegram?.WebApp;
+    if (tg) tg.expand();
 
-        initApp();
-    </script>
-</body>
-</html>
+    let currentPlayer = null, viewedPlayer = null, activeMatch = null;
+    let selectedMode = '1v1', selectedPlatform = 'cross', isSearching = false, searchStartTime = 0;
+    let pollInterval = null, timerInterval = null, isBanningMap = false, lastChatCount = -1;
+    let currentOppSo2Id = '', currentOppUsername = '', currentOppTgId = null;
+    let isExpiringMatch = false;
+
+    function platformsCompatible(a, b) {
+      if (!a) a = 'cross';
+      if (!b) b = 'cross';
+      if (a === 'cross' || b === 'cross') return true;
+      return a === b;
+    }
+
+    function playMatchFoundSound() {
+      try {
+        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.11);
+          gain.gain.setValueAtTime(0.22, ctx.currentTime + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.11 + 0.35);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.11);
+          osc.stop(ctx.currentTime + idx * 0.11 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function sendTgNotify(targetTgId, messageText) {
+      if (!targetTgId) return;
+      fetch('/api/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: Number(targetTgId), text: messageText })
+      }).catch(() => {});
+    }
+
+    function getLevelData(elo) {
+      if (elo >= 2001) return { lvl: 10, color: '#ef4444', min: 2001, next: null };
+      if (elo >= 1851) return { lvl: 9, color: '#f97316', min: 1851, next: 2001 };
+      if (elo >= 1701) return { lvl: 8, color: '#f97316', min: 1701, next: 1851 };
+      if (elo >= 1551) return { lvl: 7, color: '#eab308', min: 1551, next: 1701 };
+      if (elo >= 1401) return { lvl: 6, color: '#eab308', min: 1401, next: 1551 };
+      if (elo >= 1251) return { lvl: 5, color: '#eab308', min: 1251, next: 1401 };
+      if (elo >= 1101) return { lvl: 4, color: '#eab308', min: 1101, next: 1251 };
+      if (elo >= 951) return { lvl: 3, color: '#22c55e', min: 951, next: 1101 };
+      if (elo >= 801) return { lvl: 2, color: '#22c55e', min: 801, next: 951 };
+      return { lvl: 1, color: '#a1a1aa', min: 0, next: 801 };
+    }
+
+    function renderFaceitRing(el, elo, size = 46) {
+      if (!el) return;
+      const info = getLevelData(elo);
+      const dash = Math.round((info.lvl / 10) * 113);
+      const glow = info.lvl >= 8 ? 'filter: drop-shadow(0 0 6px ' + info.color + '88);' : '';
+      el.innerHTML = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 44 44" style="' + glow + '">' +
+        '<circle cx="22" cy="22" r="18" fill="#14161c" stroke="#242730" stroke-width="3.5"/>' +
+        '<circle cx="22" cy="22" r="18" fill="none" stroke="' + info.color + '" stroke-width="3.5" stroke-dasharray="' + dash + ' 113" stroke-linecap="round" transform="rotate(-90 22 22)"/>' +
+        '</svg><span class="' + (size > 30 ? 'faceit-lvl-num' : 'faceit-mini-num') + '" style="color:' + info.color + ';">' + info.lvl + '</span>';
+    }
+
+    function renderAvatarContent(el, player) {
+      if (!el || !player) return;
+      if (player.avatar_url) el.innerHTML = '<img src="' + player.avatar_url + '" class="avatar-img">';
+      else el.innerText = player.username.replace('@', '')[0].toUpperCase();
+    }
+
+    function applyPlayerCosmetics(player) {
+      if (!player) return;
+      const av = document.getElementById('avatarBox');
+      av.className =
