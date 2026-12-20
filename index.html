@@ -26,13 +26,14 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;background:radial-grad
 body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.028;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.7'/%3E%3C/svg%3E")}
 header{position:sticky;top:0;z-index:40;padding:14px 16px 10px;background:rgba(10,10,11,.72);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border-bottom:1px solid var(--line)}
 .header-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.logo{font-size:15px;font-weight:700;display:flex;align-items:center;gap:9px;letter-spacing:-.02em}
-.logo-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(180deg,#fff,#d1d1d6);display:flex;align-items:center;justify-content:center;color:#0a0a0b;font-weight:800;font-size:12px;box-shadow:0 0 24px var(--glow),0 2px 8px rgba(0,0,0,.5)}
-.logo span{background:linear-gradient(90deg,#fff,#a1a1a6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.hdr-right{display:flex;align-items:center;gap:8px}
+.logo{font-size:15px;font-weight:700;display:flex;align-items:center;gap:9px;letter-spacing:-.02em;min-width:0}
+.logo-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(180deg,#fff,#d1d1d6);display:flex;align-items:center;justify-content:center;color:#0a0a0b;font-weight:800;font-size:12px;box-shadow:0 0 24px var(--glow),0 2px 8px rgba(0,0,0,.5);flex-shrink:0}
+.logo span{background:linear-gradient(90deg,#fff,#a1a1a6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .snd-btn{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.25s}
 .snd-btn.on{color:var(--text);border-color:var(--line-hi);box-shadow:0 0 14px rgba(255,255,255,.08)}
-.balance-chip{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:6px 13px;border-radius:999px;font-weight:600;font-size:13px;color:var(--text);backdrop-filter:blur(12px)}
+.snd-btn:hover{background:rgba(255,255,255,.12);color:var(--text)}
+.balance-chip{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:6px 13px;border-radius:999px;font-weight:600;font-size:13px;color:var(--text);backdrop-filter:blur(12px);white-space:nowrap}
 .balance-chip i{color:var(--warn);text-shadow:0 0 10px rgba(232,212,138,.45)}
 main{padding:16px;display:flex;flex-direction:column;gap:16px}
 .card{background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--line);border-radius:22px;padding:18px;position:relative;box-shadow:0 8px 30px rgba(0,0,0,.42)}
@@ -62,6 +63,9 @@ main{padding:16px;display:flex;flex-direction:column;gap:16px}
 .seg-btn.active{background:rgba(255,255,255,.13);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12)}
 .section-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.4px;font-weight:600;margin-bottom:10px}
 .status-badge{font-size:10px;font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(134,211,162,.1);border:1px solid rgba(134,211,162,.26);color:var(--success)}
+.online-chip{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;background:rgba(134,211,162,.08);border:1px solid rgba(134,211,162,.26);color:var(--success);white-space:nowrap}
+@keyframes livePing{0%{box-shadow:0 0 0 0 rgba(134,211,162,.55)}70%{box-shadow:0 0 0 6px rgba(134,211,162,0)}100%{box-shadow:0 0 0 0 rgba(134,211,162,0)}}
+.live-dot{width:7px;height:7px;border-radius:99px;background:var(--success);animation:livePing 2s infinite;flex-shrink:0}
 .stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center}
 .stat-box{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px}
 .stat-box-val{font-size:19px;font-weight:700;color:var(--text);letter-spacing:-.02em}
@@ -98,7 +102,7 @@ input[type=file]::file-selector-button{background:rgba(255,255,255,.12);border:1
 input[type=checkbox]{width:auto;accent-color:#f5f5f7}
 .modal{position:fixed;inset:0;z-index:100;background:var(--scrim);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:none;align-items:center;justify-content:center;padding:20px}
 .modal.open{display:flex}
-.modal-card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line-hi);border-radius:24px;padding:24px;width:100%;max-width:340px;box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 60px rgba(255,255,255,.05);animation:fadeUp .35s cubic-bezier(.22,1,.36,1)}
+.modal-card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line-hi);border-radius:24px;padding:24px;width:100%;max-width:340px;box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 60px rgba(255,255,255,.05);animation:fadeUp .35s cubic-bezier(.22,1,.36,1);max-height:88vh;overflow-y:auto}
 .modal-card.wide{max-width:420px}
 .modal.sheet{align-items:flex-end;padding:0}
 .sheet-card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line-hi);border-bottom:none;border-radius:26px 26px 0 0;padding:14px 18px 30px;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;box-shadow:0 -20px 70px rgba(0,0,0,.7),0 0 60px rgba(255,255,255,.05);animation:sheetUp .42s cubic-bezier(.22,1,.36,1)}
@@ -159,7 +163,6 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
 .bulk-bar{display:none;position:sticky;top:64px;z-index:30;background:rgba(28,28,30,.94);backdrop-filter:blur(16px);border:1px solid var(--line-hi);border-radius:14px;padding:10px 12px;margin-bottom:10px;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .bulk-bar.show{display:flex}
 .shop-toolbar{display:flex;gap:8px;align-items:center}
-/* FACEIT levels */
 .lvl-legend{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:8px;scrollbar-width:thin}
 .lvl-cell{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 7px;border-radius:14px;border:1px solid transparent;background:rgba(255,255,255,.03);cursor:pointer;transition:.25s;min-width:56px}
 .lvl-cell:hover{background:rgba(255,255,255,.07)}
@@ -182,10 +185,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
 .lvl-now{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
 .lvl-now .t{font-size:11px;color:var(--text2);line-height:1.45}
 .lvl-now .t b{color:var(--text)}
-/* ================= SHOP ================= */
-.shop-hero{border-radius:24px;padding:22px 20px;position:relative;overflow:hidden;border:1px solid var(--line-hi);
-background:radial-gradient(90% 120% at 8% -20%,rgba(255,200,0,.16),transparent 55%),radial-gradient(80% 110% at 96% 10%,rgba(255,61,129,.14),transparent 55%),radial-gradient(70% 90% at 50% 120%,rgba(34,211,238,.12),transparent 60%),linear-gradient(180deg,var(--surface2),var(--surface));
-box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
+.shop-hero{border-radius:24px;padding:22px 20px;position:relative;overflow:hidden;border:1px solid var(--line-hi);background:radial-gradient(90% 120% at 8% -20%,rgba(255,200,0,.16),transparent 55%),radial-gradient(80% 110% at 96% 10%,rgba(255,61,129,.14),transparent 55%),radial-gradient(70% 90% at 50% 120%,rgba(34,211,238,.12),transparent 60%),linear-gradient(180deg,var(--surface2),var(--surface));box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
 .shop-hero::before{content:'';position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 40%,rgba(255,255,255,.05) 47%,transparent 55% 100%);animation:heroSweep 9s linear infinite;pointer-events:none}
 @keyframes heroSweep{to{transform:rotate(360deg)}}
 .shop-hero h2{font-size:24px;font-weight:900;letter-spacing:-.03em;position:relative}
@@ -194,7 +194,6 @@ box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
 .shop-hero .hero-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;position:relative}
 .prem-card{border-color:rgba(255,200,0,.35);background:radial-gradient(120% 140% at 100% 0%,rgba(255,200,0,.12),transparent 55%),linear-gradient(180deg,var(--surface2),var(--surface))}
 .prem-perks{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-/* crate */
 .case-card{overflow:hidden;border-color:rgba(255,200,0,.28);background:radial-gradient(110% 130% at 50% -30%,rgba(255,200,0,.1),transparent 60%),linear-gradient(180deg,var(--surface2),var(--surface))}
 .crate-stage{display:flex;align-items:center;gap:18px}
 .crate{width:92px;height:84px;position:relative;flex-shrink:0;filter:drop-shadow(0 14px 26px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(255,200,0,.22));animation:crateFloat 4.2s ease-in-out infinite}
@@ -212,7 +211,6 @@ box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
 .pip.on{background:linear-gradient(90deg,#ffc800,#ff6309);border-color:rgba(255,200,0,.5);box-shadow:0 0 12px rgba(255,200,0,.45)}
 .case-count{font-size:11px;color:var(--text2)}
 .case-count b{color:var(--warn)}
-/* categories */
 .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cat-tile{border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,var(--surface2),var(--surface));padding:14px;cursor:pointer;transition:.25s;position:relative;overflow:hidden;text-align:left;font-family:inherit;color:var(--text)}
 .cat-tile:hover{transform:translateY(-2px);border-color:var(--line-hi);box-shadow:0 12px 30px rgba(0,0,0,.5)}
@@ -221,7 +219,6 @@ box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
 .cat-tile .ct{font-size:10px;color:var(--text3);margin-top:3px}
 .cat-tile .go{position:absolute;top:12px;right:12px;color:var(--text3);font-size:11px;transition:.25s}
 .cat-tile:hover .go{color:var(--text);transform:translateX(2px)}
-/* item cards */
 .item-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .item-card{border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,var(--surface2),var(--surface));padding:14px;position:relative;overflow:hidden;transition:.25s;display:flex;flex-direction:column;gap:8px}
 .item-card:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.5)}
@@ -231,7 +228,6 @@ box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
 .item-card .pr i{color:var(--warn)}
 .rar-tag{position:absolute;top:8px;left:8px;font-size:8px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:99px;text-transform:uppercase}
 .item-card.owned{border-color:rgba(134,211,162,.35)}
-/* reel */
 .reel-h{height:118px;overflow:hidden;border-radius:16px;background:rgba(0,0,0,.45);border:1px solid var(--line-hi);position:relative;margin:14px 0;box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
 .reel-h::before,.reel-h::after{content:'';position:absolute;top:0;bottom:0;width:56px;z-index:2;pointer-events:none}
 .reel-h::before{left:0;background:linear-gradient(90deg,rgba(10,10,11,.95),transparent)}
@@ -261,6 +257,13 @@ box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
 .drop-row .dv{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
 .drop-row .dn{flex:1;min-width:0;font-size:11.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .drop-row .dt{font-size:9px;color:var(--text3)}
+.how-step{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.how-step:last-child{border-bottom:none}
+.how-step .num{width:26px;height:26px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid var(--line-hi);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;color:var(--text)}
+.how-step .tx{font-size:12px;color:var(--text2);line-height:1.55}
+.how-step .tx b{color:var(--text)}
+.leave-btn{background:rgba(232,154,154,.07);border:1px solid rgba(232,154,154,.26);color:var(--danger)}
+.leave-btn:hover{background:rgba(232,154,154,.14)}
 </style>
 </head>
 <body>
@@ -286,6 +289,7 @@ box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
   <div class="header-row">
     <div class="logo"><div class="logo-mark">PH</div><span>PLACEHOLDER HUB</span></div>
     <div class="hdr-right">
+      <button class="snd-btn" title="Как играть" onclick="openHowTo()"><i class="fas fa-circle-question"></i></button>
       <button class="snd-btn on" id="sndBtn" title="Звук" onclick="toggleSound()"><i class="fas fa-volume-high"></i></button>
       <div class="balance-chip"><i class="fas fa-coins"></i><span id="balancePHC">0.00 PHC</span></div>
     </div>
@@ -332,9 +336,12 @@ box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
         <button id="mobileBtn" class="seg-btn" onclick="setPlatform('mobile')">📱 Телефон</button>
         <button id="crossBtn" class="seg-btn" onclick="setPlatform('cross')">🔀 Кроссплей</button>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap">
         <div id="duelTitle" style="font-weight:700;font-size:17px;letter-spacing:-.02em">DUEL 1V1</div>
-        <span class="status-badge">ОТКРЫТА</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="online-chip"><span class="live-dot"></span><span id="onlineCount">0</span> онлайн</span>
+          <span class="status-badge">ОТКРЫТА</span>
+        </div>
       </div>
       <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Рейтинговый матчмейкинг · Placeholder Shooter</div>
       <div class="stats-grid" style="margin-bottom:14px">
@@ -343,6 +350,7 @@ box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
         <div class="stat-box"><div class="stat-box-val" id="queueTime">—</div><div class="stat-box-lbl">Ожидание</div></div>
       </div>
       <button id="findBtn" class="btn btn-primary btn-lg btn-block" onclick="toggleMatchmaking()"><i class="fas fa-play"></i> Найти матч</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="openHowTo()"><i class="fas fa-circle-question" style="color:var(--info)"></i> Как играть</button>
     </div>
 
     <div class="card">
@@ -382,15 +390,15 @@ box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
         <div style="margin-top:8px;font-size:13px;color:var(--text2)">Карта: <span id="selMap" style="color:var(--success);font-weight:700">—</span></div>
       </div>
       <div id="serverOwnerBox" style="display:none;background:rgba(0,0,0,.32);border:1px solid var(--line-hi);border-radius:16px;padding:14px">
-        <div style="font-size:13px;font-weight:600;margin-bottom:8px"><i class="fas fa-server" style="margin-right:6px;color:var(--text2)"></i>Ты капитан A — создай закрытый сервер в Placeholder Shooter</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px"><i class="fas fa-key" style="margin-right:6px;color:var(--warn)"></i>Ты капитан A — создай закрытую комнату и введи её код</div>
         <div style="display:flex;gap:8px">
-          <input type="text" id="serverInput" placeholder="IP:Порт / пароль / название комнаты">
+          <input type="text" id="serverInput" placeholder="Код комнаты" style="font-family:ui-monospace,monospace;letter-spacing:.05em">
           <button class="btn btn-ghost" style="padding:10px 14px" onclick="saveServerData()"><i class="fas fa-floppy-disk"></i></button>
         </div>
       </div>
       <div id="serverCopyBox" style="display:none">
-        <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Данные сервера: <span id="serverPreview" style="color:var(--text);font-family:ui-monospace,monospace">—</span></div>
-        <button class="btn btn-primary btn-block" onclick="copyServerData()"><i class="fas fa-copy"></i> Копировать данные сервера</button>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Код комнаты: <span id="serverPreview" style="color:var(--warn);font-family:ui-monospace,monospace;font-weight:700;font-size:14px">—</span></div>
+        <button class="btn btn-primary btn-block" onclick="copyServerData()"><i class="fas fa-copy"></i> Скопировать код комнаты</button>
       </div>
       <div class="claim-banner" id="claimBanner">
         <div id="claimText" style="font-size:13px;font-weight:600;margin-bottom:10px"></div>
@@ -413,12 +421,16 @@ box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
           <button class="btn btn-primary" style="padding:12px 16px" onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
         </div>
       </div>
+      <button class="btn leave-btn btn-block" onclick="leaveLobby()"><i class="fas fa-door-open"></i> Выйти из лобби — отменит матч у обоих</button>
     </div>
   </section>
 
   <section id="ladderSection" class="section">
     <div class="card">
-      <h2 style="font-weight:700;margin-bottom:4px;font-size:19px;letter-spacing:-.02em"><i class="fas fa-trophy" style="color:var(--warn);text-shadow:0 0 20px rgba(232,212,138,.4)"></i> Рейтинг сезона</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap">
+        <h2 style="font-weight:700;font-size:19px;letter-spacing:-.02em"><i class="fas fa-trophy" style="color:var(--warn);text-shadow:0 0 20px rgba(232,212,138,.4)"></i> Рейтинг сезона</h2>
+        <span class="online-chip"><span class="live-dot"></span><span id="onlineCountLadder">0</span> онлайн</span>
+      </div>
       <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Уровни FACEIT · нажми на уровень, чтобы отфильтровать ладдер</p>
       <div class="lvl-now" id="lvlNow"></div>
       <div class="lvl-legend" id="lvlLegend"></div>
@@ -451,7 +463,6 @@ box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
     </div>
   </section>
 
-  <!-- ================= SHOP ================= -->
   <section id="shopSection" class="section">
     <div class="shop-hero">
       <h2>МАГАЗИН <em>ЛИГИ</em></h2>
@@ -708,6 +719,27 @@ box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
   </div>
 </div>
 
+<div id="howModal" class="modal">
+  <div class="modal-card wide">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="font-weight:800;font-size:17px;letter-spacing:-.02em"><i class="fas fa-circle-question" style="color:var(--info);margin-right:6px"></i>Как играть</h3>
+      <button class="edit-btn" onclick="closeModal('howModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div id="howVideoWrap" style="display:none;border-radius:14px;overflow:hidden;border:1px solid var(--line-hi);margin-bottom:14px;aspect-ratio:16/9;background:#000">
+      <iframe id="howVideo" style="width:100%;height:100%;border:0" src="" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+    </div>
+    <div>
+      <div class="how-step"><div class="num">1</div><div class="tx"><b>Найди матч.</b> Выбери лигу и дивизион, нажми «Найти матч» и дождись соперника.</div></div>
+      <div class="how-step"><div class="num">2</div><div class="tx"><b>Вето карт.</b> Капитан A банит одну карту — вторая выбирается автоматически.</div></div>
+      <div class="how-step"><div class="num">3</div><div class="tx"><b>Код комнаты.</b> Капитан A создаёт закрытую комнату в Placeholder Shooter и вводит её код в лобби.</div></div>
+      <div class="how-step"><div class="num">4</div><div class="tx"><b>Подключение.</b> Остальные копируют код кнопкой и вставляют его в игре, чтобы зайти в комнату.</div></div>
+      <div class="how-step"><div class="num">5</div><div class="tx"><b>Результат.</b> После матча каждый отмечает «Победа» или «Поражение». Зачёт — когда ответы совпали.</div></div>
+      <div class="how-step"><div class="num">6</div><div class="tx"><b>K/D и спор.</b> Укажи убийства/смерти. Расхождение с соперником или спор уходит админу. Выйти из лобби можно кнопкой внизу — матч отменится у обоих.</div></div>
+    </div>
+    <button class="btn btn-primary btn-block" style="margin-top:14px" onclick="closeModal('howModal');showSection('play')">Понятно, играть</button>
+  </div>
+</div>
+
 <div id="statsModal" class="modal">
   <div class="modal-card">
     <h3 style="font-weight:700;margin-bottom:6px;letter-spacing:-.02em"><i class="fas fa-crosshairs" style="color:var(--text2);margin-right:6px"></i>Итоги матча</h3>
@@ -724,7 +756,6 @@ box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
   </div>
 </div>
 
-<!-- ================= CASE MODAL ================= -->
 <div id="caseModal" class="modal">
   <div class="modal-card wide">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
@@ -786,6 +817,7 @@ box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
 const SUPABASE_URL='https://vvcuavhctpuptglhhgiw.supabase.co';
 const SUPABASE_KEY='sb_publishable_vPRamWAipTJ1QB8vzsTB_w_CK1v07fv';
 const ADMIN_IDS=[1420737087];
+const HOWTO_VIDEO_URL='';
 
 let sb=null;
 if(SUPABASE_URL&&SUPABASE_KEY)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -799,7 +831,6 @@ const TG_USERNAME=TGU.username?'@'+TGU.username:(TGU.first_name||'Игрок');
 const TG_PHOTO=TGU.photo_url||null;
 const isAdmin=ADMIN_IDS.map(String).includes(TG_ID);
 
-/* ---------- SOUND ---------- */
 let soundOn=true,actx=null;
 function ac(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx;}
 function blip(freq,dur,type,vol){if(!soundOn)return;const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type||'square';o.frequency.value=freq;g.gain.setValueAtTime(vol||.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur);}
@@ -807,7 +838,52 @@ function tickSound(){blip(1500+Math.random()*300,.03,'square',.028);}
 function winSound(r){if(!soundOn)return;const seq={common:[440],uncommon:[523,659],rare:[523,659,784],epic:[523,659,784,1046],legendary:[523,659,784,1046,1318],mythic:[392,523,659,784,1046,1568]}[r]||[440];seq.forEach((f,i)=>setTimeout(()=>blip(f,.16,'triangle',.06),i*90));}
 function toggleSound(){soundOn=!soundOn;const b=document.getElementById('sndBtn');b.classList.toggle('on',soundOn);b.innerHTML='<i class="fas fa-volume-'+(soundOn?'high':'xmark')+'"></i>';if(soundOn)blip(880,.08,'sine',.05);}
 
-/* ---------- FACEIT LEVELS ---------- */
+/* ---------- РЕАЛЬНЫЙ ОНЛАЙН ---------- */
+let presenceCh=null,onlineStats={online:0,ingame:0,searching:0},presenceJoined=false;
+function myPresenceState(){return lobby.active?'in_lobby':(searching?'searching':'idle');}
+function renderOnline(){
+  document.getElementById('onlineCount').textContent=onlineStats.online;
+  document.getElementById('onlineCountLadder').textContent=onlineStats.online;
+  document.getElementById('inGameCount').textContent=onlineStats.ingame;
+  document.getElementById('searchingCount').textContent=onlineStats.searching;
+}
+function pushPresence(){
+  if(presenceCh&&presenceJoined){try{presenceCh.track({user_id:TG_ID,username:profile.username,state:myPresenceState(),ts:Date.now()});}catch(e){}}
+}
+function subscribePresence(){
+  if(!sb){pollOnlineFallback();return;}
+  presenceCh=sb.channel('hub:online',{config:{presence:{key:TG_ID}}});
+  presenceCh.on('presence',{event:'sync'},()=>{
+    const st=presenceCh.presenceState();
+    const keys=Object.keys(st);
+    let ingame=0,searching=0;
+    keys.forEach(k=>{const p=(st[k]&&st[k][0])||{};if(p.state==='in_lobby')ingame++;else if(p.state==='searching')searching++;});
+    onlineStats={online:keys.length,ingame,searching};
+    renderOnline();
+  });
+  presenceCh.subscribe(async(status)=>{
+    if(status==='SUBSCRIBED'){presenceJoined=true;pushPresence();pollOnlineFallback();}
+    if(status==='CLOSED'||status==='CHANNEL_ERROR'){presenceJoined=false;}
+  });
+}
+async function heartbeat(){
+  if(!sb||document.visibilityState!=='visible')return;
+  try{await sb.from('users').update({last_seen:new Date().toISOString()}).eq('id',TG_ID);}catch(e){}
+}
+async function pollOnlineFallback(){
+  if(!sb)return;
+  if(presenceJoined)return;
+  try{
+    const since=new Date(Date.now()-90000).toISOString();
+    const {count}=await sb.from('users').select('id',{count:'exact',head:true}).gt('last_seen',since);
+    const {data:ls}=await sb.from('lobbies').select('team_a,team_b').in('status',['veto','playing']);
+    let ingame=0;(ls||[]).forEach(l=>{ingame+=(l.team_a||[]).length+(l.team_b||[]).length;});
+    const {count:q}=await sb.from('matchmaking_queue').select('user_id',{count:'exact',head:true});
+    onlineStats={online:Math.max(count||0,1),ingame,searching:q||0};
+    renderOnline();
+  }catch(e){}
+}
+
 const FACEIT_LEVELS=[
   {lvl:1,min:100,max:500,color:'#c7c7cc'},
   {lvl:2,min:501,max:750,color:'#1ce400'},
@@ -919,9 +995,15 @@ function toast(msg,err,actLabel,actFn,gold){
   clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),actLabel?6000:2800);
 }
 function copyText(text,ok){if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast(ok));else{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(ok);}}
-function closeModal(id){document.getElementById(id).classList.remove('open');if(id==='caseModal')stopCaseRAF();}
+function closeModal(id){document.getElementById(id).classList.remove('open');if(id==='caseModal')stopCaseRAF();if(id==='howModal'){document.getElementById('howVideo').src='';}}
 function openModal(id){document.getElementById(id).classList.add('open');}
 function openSupport(){if(tg)tg.openTelegramLink('https://t.me/placeholderhub_support');}
+function openHowTo(){
+  const w=document.getElementById('howVideoWrap');
+  if(HOWTO_VIDEO_URL){document.getElementById('howVideo').src=HOWTO_VIDEO_URL;w.style.display='block';}
+  else{w.style.display='none';}
+  openModal('howModal');
+}
 function kd(k,d){return d>0?(k/d).toFixed(2):(k>0?k.toFixed(2):'0.00');}
 
 function allShopItems(cat){const k=KIND_OF[cat]||cat;return (BASE_SHOP[cat]||[]).concat(customShop.filter(i=>i.kind===k&&i.active));}
@@ -976,7 +1058,7 @@ async function loadProfile(){
       profile.drops=Array.isArray(data.drops)?data.drops:(profile.drops||[]);
     }else{
       profile.partyCode=profile.partyCode||genPartyCode();
-      await sb.from('users').insert({id:TG_ID,username:profile.username,first_name:TGU.first_name||null,photo_url:profile.photo,game_nick:profile.gameNick||null,elo:1000,balance:0,wins:0,losses:0,matches:0,kills:0,deaths:0,streak:0,platform:profile.platform,premium:false,is_banned:false,party_code:profile.partyCode,inventory:[],friends:[],cases:1,case_progress:0,drops:[]});
+      await sb.from('users').insert({id:TG_ID,username:profile.username,first_name:TGU.first_name||null,photo_url:profile.photo,game_nick:profile.gameNick||null,elo:1000,balance:0,wins:0,losses:0,matches:0,kills:0,deaths:0,streak:0,platform:profile.platform,premium:false,is_banned:false,party_code:profile.partyCode,inventory:[],friends:[],cases:1,case_progress:0,drops:[],last_seen:new Date().toISOString()});
     }
   }catch(e){console.warn('loadProfile:',e);}
   if(!profile.partyCode)profile.partyCode=genPartyCode();
@@ -987,7 +1069,7 @@ function genPartyCode(){return 'PH-'+rand(1000,9999);}
 function saveLocal(){try{localStorage.setItem('ph_profile_v4',JSON.stringify(profile));}catch(e){}}
 async function syncUser(){
   if(!sb)return;
-  try{await sb.from('users').update({username:profile.username,game_nick:profile.gameNick||null,photo_url:profile.photo,elo:profile.elo,balance:profile.balance,wins:profile.wins,losses:profile.losses,matches:profile.matches,kills:profile.kills,deaths:profile.deaths,streak:profile.streak,platform:profile.platform,premium:profile.premium,party_code:profile.partyCode,inventory:profile.inventory,friends:profile.friends,equipped_frame:profile.equippedFrame,equipped_banner:profile.equippedBanner,cases:profile.cases,case_progress:profile.caseProgress,drops:profile.drops,updated_at:new Date().toISOString()}).eq('id',TG_ID);}catch(e){}
+  try{await sb.from('users').update({username:profile.username,game_nick:profile.gameNick||null,photo_url:profile.photo,elo:profile.elo,balance:profile.balance,wins:profile.wins,losses:profile.losses,matches:profile.matches,kills:profile.kills,deaths:profile.deaths,streak:profile.streak,platform:profile.platform,premium:profile.premium,party_code:profile.partyCode,inventory:profile.inventory,friends:profile.friends,equipped_frame:profile.equippedFrame,equipped_banner:profile.equippedBanner,cases:profile.cases,case_progress:profile.caseProgress,drops:profile.drops,last_seen:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',TG_ID);}catch(e){}
 }
 async function countParty(){
   if(!sb||!profile.partyCode){profile.partySize=1;return;}
@@ -1030,7 +1112,6 @@ function showSection(name){
 function setLeague(l){profile.league=l;saveLocal();syncUser();document.querySelectorAll('[data-league]').forEach(b=>b.classList.toggle('active',b.dataset.league===l));document.getElementById('duelTitle').textContent={'1v1':'DUEL 1V1','2v2':'ALLIANCE 2V2','5v5':'TACTICAL 5V5'}[l];}
 function setPlatform(p){profile.platform=p;saveLocal();syncUser();document.getElementById('pcBtn').classList.toggle('active',p==='pc');document.getElementById('mobileBtn').classList.toggle('active',p==='mobile');document.getElementById('crossBtn').classList.toggle('active',p==='cross');}
 
-/* ---------- PARTY ---------- */
 function renderParty(){
   document.getElementById('partyCode').textContent=profile.partyCode||'—';
   document.getElementById('partyMembers').textContent=(profile.partySize||1)+' / 5 🔑';
@@ -1091,7 +1172,6 @@ function showNextInvite(){
 async function acceptInvite(){if(!currentInvite)return;const inv=currentInvite;document.getElementById('inviteBanner').classList.remove('show');currentInvite=null;await sb.from('party_invites').update({status:'accepted'}).eq('id',inv.id);await joinPartyByCode(inv.party_code);showNextInvite();}
 async function declineInvite(){if(!currentInvite)return;const inv=currentInvite;document.getElementById('inviteBanner').classList.remove('show');currentInvite=null;await sb.from('party_invites').update({status:'declined'}).eq('id',inv.id);toast('Приглашение отклонено');showNextInvite();}
 
-/* ---------- FRIEND REQUESTS ---------- */
 async function loadFriendRequests(){
   if(!sb){frIn=[];frOut=[];return;}
   const {data,error}=await sb.from('friend_requests').select('*').eq('status','pending').or('to_id.eq.'+TG_ID+',from_id.eq.'+TG_ID).order('created_at',{ascending:false});
@@ -1132,7 +1212,6 @@ function renderFriendRequests(){
   box.innerHTML=h;
 }
 
-/* ---------- MATCHMAKING / LOBBY ---------- */
 async function toggleMatchmaking(){
   if(!sb)return toast('Supabase не подключён',true);
   if(lobby.active)return toast('Ты уже в лобби',true);
@@ -1141,16 +1220,16 @@ async function toggleMatchmaking(){
     searching=true;searchSec=0;
     btn.innerHTML='<i class="fas fa-circle-notch spinning"></i> Поиск соперника...';
     btn.style.background='linear-gradient(180deg,#3a3a3c,#2c2c2e)';btn.style.color='#f5f5f7';btn.classList.add('pulse');
-    document.getElementById('searchingCount').textContent='1';
     searchTimer=setInterval(()=>{searchSec++;document.getElementById('queueTime').textContent=searchSec+'s';},1000);
+    pushPresence();pollOnlineFallback();
     subscribeQueue();
     const {data:lobbyId,error}=await sb.rpc('find_match',{p_user_id:TG_ID,p_username:profile.username,p_league:profile.league,p_platform:profile.platform,p_elo:profile.elo,p_party_code:profile.partyCode});
     if(error){toast('Ошибка: '+error.message,true);cancelSearch();return;}
     if(lobbyId){await openLobby(lobbyId);}else{toast('Ты в очереди. Ждём соперника...');}
   }else{cancelSearch();toast('Поиск отменён');}
 }
-async function cancelSearch(){searching=false;clearInterval(searchTimer);resetFindBtn();try{await sb.rpc('cancel_match',{p_user_id:TG_ID});}catch(e){}if(queueCh){sb.removeChannel(queueCh);queueCh=null;}document.getElementById('searchingCount').textContent='0';}
-function resetFindBtn(){const btn=document.getElementById('findBtn');btn.innerHTML='<i class="fas fa-play"></i> Найти матч';btn.style.background='';btn.style.color='';btn.classList.remove('pulse');document.getElementById('searchingCount').textContent='0';document.getElementById('queueTime').textContent='—';}
+async function cancelSearch(){searching=false;clearInterval(searchTimer);resetFindBtn();try{await sb.rpc('cancel_match',{p_user_id:TG_ID});}catch(e){}if(queueCh){sb.removeChannel(queueCh);queueCh=null;}pushPresence();pollOnlineFallback();}
+function resetFindBtn(){const btn=document.getElementById('findBtn');btn.innerHTML='<i class="fas fa-play"></i> Найти матч';btn.style.background='';btn.style.color='';btn.classList.remove('pulse');document.getElementById('queueTime').textContent='—';}
 function subscribeQueue(){
   if(queueCh)sb.removeChannel(queueCh);
   queueCh=sb.channel('queue:'+TG_ID).on('postgres_changes',{event:'INSERT',schema:'public',table:'lobbies'},(p)=>{const l=p.new;const inA=(l.team_a||[]).some(m=>String(m.id)===TG_ID);const inB=(l.team_b||[]).some(m=>String(m.id)===TG_ID);if(inA||inB){cancelSearch();openLobby(l.id);}}).subscribe();
@@ -1158,6 +1237,7 @@ function subscribeQueue(){
 async function openLobby(lobbyId){
   const {data:l,error}=await sb.from('lobbies').select('*').eq('id',lobbyId).single();
   if(error||!l)return toast('Лобби не найдено',true);
+  if(l.status==='cancelled'){toast('Это лобби отменено',true);return;}
   if(l.claim_status==='disputed'){toast('Этот матч в споре — лобби закрыто',true);return;}
   lobby.active=true;lobby.id=l.id;lobby.banned=l.banned_maps||[];lobby.map=l.selected_map;
   lobby.vetoTurn=l.veto_turn;lobby.serverData=l.server_data||'';lobby.seconds=2100;lobby.status=l.status;
@@ -1174,6 +1254,7 @@ async function openLobby(lobbyId){
   renderTeams(l);renderVeto();renderServerUI();updateClaimUI(l);startLobbyTimer();
   addChatMsg('Система','Матч найден! Дивизион: '+({pc:'ПК',mobile:'Телефон',cross:'Кроссплей'})[l.platform],'#f5f5f7');
   subscribeLobby(l.id);subscribeMessages(l.id);
+  pushPresence();pollOnlineFallback();
   setTimeout(()=>{document.getElementById('matchCard').scrollIntoView({behavior:'smooth',block:'start'});},200);
   try{tg.HapticFeedback.notificationOccurred('success');}catch(e){}
 }
@@ -1213,28 +1294,32 @@ function renderServerUI(){
   const owner=document.getElementById('serverOwnerBox'),cp=document.getElementById('serverCopyBox');
   if(lobby.status!=='playing'){owner.style.display='none';cp.style.display='none';return;}
   if(lobby.isCaptainA){owner.style.display='block';cp.style.display='none';}
-  else{owner.style.display='none';cp.style.display='block';document.getElementById('serverPreview').textContent=lobby.serverData||'ожидание капитана...';}
+  else{owner.style.display='none';cp.style.display='block';document.getElementById('serverPreview').textContent=lobby.serverData||'ожидание кода...';}
 }
 async function saveServerData(){
   lobby.serverData=document.getElementById('serverInput').value.trim();
-  if(!lobby.serverData)return toast('Введите IP / пароль / комнату',true);
-  addChatMsg('Капитан A','Данные сервера обновлены ✅','#f5f5f7');toast('Сохранено');
+  if(!lobby.serverData)return toast('Введи код комнаты',true);
+  addChatMsg('Капитан A','Код комнаты обновлён ✅','#f5f5f7');toast('Код комнаты сохранён');
   try{await sb.from('lobbies').update({server_data:lobby.serverData,updated_at:new Date().toISOString()}).eq('id',lobby.id);}catch(e){}
 }
-function copyServerData(){if(!lobby.serverData)return toast('Капитан ещё не ввёл данные',true);copyText(lobby.serverData,'Данные сервера скопированы!');}
+function copyServerData(){if(!lobby.serverData)return toast('Капитан ещё не ввёл код комнаты',true);copyText(lobby.serverData,'Код комнаты скопирован!');}
 function startLobbyTimer(){clearInterval(lobby.timer);lobby.timer=setInterval(()=>{lobby.seconds--;const m=String(Math.floor(lobby.seconds/60)).padStart(2,'0'),s=String(lobby.seconds%60).padStart(2,'0');document.getElementById('lobbyTimer').textContent=m+':'+s;if(lobby.seconds<=0){clearInterval(lobby.timer);closeLobby();toast('Время лобби вышло',true);}},1000);}
 function subscribeLobby(id){
   if(lobbyCh)sb.removeChannel(lobbyCh);
-  lobbyCh=sb.channel('lobby:'+id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'lobbies',filter:'id=eq.'+id},async(p)=>{
-    const l=p.new;
-    if(l.claim_status==='disputed'){closeLobby();toast('Спор открыт — лобби закрыто. Админ рассмотрит матч.',true);renderProfile();return;}
-    lobby.banned=l.banned_maps||[];lobby.map=l.selected_map;lobby.vetoTurn=l.veto_turn;lobby.status=l.status;
-    lobby.serverData=l.server_data||'';lobby.claimStatus=l.claim_status;
-    document.getElementById('selMap').textContent=lobby.map||'—';
-    if(document.activeElement!==document.getElementById('serverInput'))document.getElementById('serverInput').value=lobby.serverData;
-    renderVeto();renderServerUI();updateClaimUI(l);
-    if(l.status==='completed'){const lid=lobby.id;await loadProfile();renderHeader();closeLobby();toast('Матч завершён. ELO обновлён.');const {data:m}=await sb.from('matches').select('*').eq('lobby_id',lid).eq('user_id',TG_ID).order('created_at',{ascending:false}).limit(1).single();if(m&&m.stats_status==='pending')openStatsFor(m);renderProfile();}
-  }).subscribe();
+  lobbyCh=sb.channel('lobby:'+id)
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'lobbies',filter:'id=eq.'+id},async(p)=>{
+      const l=p.new;
+      if(l.status==='cancelled'){closeLobby();toast('Матч отменён — лобби закрыто у обоих',true);renderProfile();return;}
+      if(l.claim_status==='disputed'){closeLobby();toast('Спор открыт — лобби закрыто. Админ рассмотрит матч.',true);renderProfile();return;}
+      lobby.banned=l.banned_maps||[];lobby.map=l.selected_map;lobby.vetoTurn=l.veto_turn;lobby.status=l.status;
+      lobby.serverData=l.server_data||'';lobby.claimStatus=l.claim_status;
+      document.getElementById('selMap').textContent=lobby.map||'—';
+      if(document.activeElement!==document.getElementById('serverInput'))document.getElementById('serverInput').value=lobby.serverData;
+      renderVeto();renderServerUI();updateClaimUI(l);
+      if(l.status==='completed'){const lid=lobby.id;await loadProfile();renderHeader();closeLobby();toast('Матч завершён. ELO обновлён.');const {data:m}=await sb.from('matches').select('*').eq('lobby_id',lid).eq('user_id',TG_ID).order('created_at',{ascending:false}).limit(1).single();if(m&&m.stats_status==='pending')openStatsFor(m);renderProfile();}
+    })
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'lobbies',filter:'id=eq.'+id},()=>{closeLobby();toast('Лобби удалено',true);renderProfile();})
+    .subscribe();
 }
 function subscribeMessages(id){
   if(msgsCh)sb.removeChannel(msgsCh);
@@ -1243,6 +1328,15 @@ function subscribeMessages(id){
 function addChatMsg(author,text,color){const c=document.getElementById('lobbyChat');if(c.querySelector('i'))c.innerHTML='';const d=document.createElement('div');d.innerHTML='<span style="color:'+(color||'#f5f5f7')+';font-weight:600">'+esc(author)+':</span> <span style="color:var(--text2)">'+esc(text)+'</span>';c.appendChild(d);c.scrollTop=c.scrollHeight;}
 async function sendChat(){const i=document.getElementById('chatInput');const t=i.value.trim();if(!t)return;i.value='';addChatMsg(profile.username,t);try{await sb.from('lobby_messages').insert({user_id:TG_ID,username:profile.username,message:t,lobby_id:lobby.id});}catch(e){}}
 function attachScreenshot(){try{tg.sendData(JSON.stringify({action:'screenshot',lobby:lobby.id,ts:Date.now()}));}catch(e){}toast('Скриншот прикреплён');}
+async function leaveLobby(){
+  if(!lobby.active||!lobby.id)return;
+  if(!confirm('Выйти из лобби? Матч будет отменён у обоих игроков, ELO не изменится.'))return;
+  const id=lobby.id;
+  closeLobby();
+  toast('Ты вышел. Лобби закрыто у обоих.');
+  try{await sb.from('lobbies').update({status:'cancelled',claim_status:'none',report_a:null,report_b:null,updated_at:new Date().toISOString()}).eq('id',id);}catch(e){}
+  renderProfile();
+}
 async function reportResult(res){
   if(!lobby.active||!lobby.id)return toast('Нет активного лобби',true);
   if(lobby.status!=='playing')return toast('Сначала завершите выбор карты',true);
@@ -1252,7 +1346,7 @@ function updateClaimUI(l){
   const banner=document.getElementById('claimBanner'),text=document.getElementById('claimText'),actions=document.getElementById('claimActions'),cancel=document.getElementById('claimCancel');
   const my=lobby.mySide==='a'?l.report_a:l.report_b;const opp=lobby.mySide==='a'?l.report_b:l.report_a;
   const label=r=>r==='win'?'победу':'поражение';
-  if(l.status==='completed'||l.claim_status==='agreed'||l.claim_status==='disputed'){banner.style.display='none';return;}
+  if(l.status==='completed'||l.status==='cancelled'||l.claim_status==='agreed'||l.claim_status==='disputed'){banner.style.display='none';return;}
   if(!my&&!opp){banner.style.display='none';return;}
   banner.style.display='block';
   if(my&&!opp){text.innerHTML='⏳ Ты отметил '+label(my)+'. Ждём ответа соперника...';cancel.style.display='block';actions.style.display='none';}
@@ -1273,6 +1367,7 @@ function closeLobby(){
   lobby.id=null;lobby.status='none';lobby.claimStatus='none';
   document.getElementById('matchCard').style.display='none';
   document.getElementById('claimBanner').style.display='none';
+  pushPresence();pollOnlineFallback();
 }
 function subscribeMyMatches(){
   if(!sb)return;if(myMatchCh)sb.removeChannel(myMatchCh);
@@ -1297,7 +1392,6 @@ function subscribeMyMatches(){
     .subscribe();
 }
 
-/* ---------- K/D ---------- */
 function openStatsFor(m){
   pendingStatsMatch=m;
   document.getElementById('statsSub').textContent=(m.league||'1v1')+' · '+(m.map||'—')+' · vs '+(m.opponent||'—')+'. Значения проверяются: расхождение с отчётом соперника попадает к админу.';
@@ -1328,7 +1422,6 @@ async function openPendingStats(){const {data}=await sb.from('matches').select('
 async function openStatsForById(id){const {data}=await sb.from('matches').select('*').eq('id',id).single();if(data)openStatsFor(data);}
 async function checkPendingStats(){if(!sb)return;const {data}=await sb.from('matches').select('id').eq('user_id',TG_ID).eq('stats_status','pending').limit(1);document.getElementById('pendingStatsBox').style.display=(data&&data.length)?'block':'none';}
 
-/* ---------- LADDER / PROFILE SHEET ---------- */
 async function renderLadder(){
   const list=document.getElementById('ladderList');
   list.innerHTML='<div style="text-align:center;color:var(--text3);padding:12px"><i class="fas fa-circle-notch spinning"></i></div>';
@@ -1422,7 +1515,6 @@ function renderPlayerActions(u){
 function reportFromSheet(un){closeModal('playerModal');openModal('reportModal');document.getElementById('reportTarget').value=un;}
 async function adminEditFromSheet(id){closeModal('playerModal');openModal('adminEditorModal');document.getElementById('admTargetId').value=id;const {data}=await sb.from('users').select('elo,balance').eq('id',id).single();if(data){document.getElementById('admElo').value=data.elo;document.getElementById('admBalance').value=data.balance;}}
 
-/* ---------- FRIENDS ---------- */
 async function renderFriends(){
   document.getElementById('refLink').value='https://t.me/ph_faceit_bot?start=ref_'+TG_ID;
   document.getElementById('invitedCount').textContent=profile.friends.length;
@@ -1449,7 +1541,6 @@ function removeFriend(idx){
 }
 function copyRef(){copyText('https://t.me/ph_faceit_bot?start=ref_'+TG_ID,'Ссылка скопирована');}
 
-/* ---------- SHOP ---------- */
 async function loadCustomShop(){
   if(!sb)return;
   const {data,error}=await sb.from('shop_items').select('*').order('created_at',{ascending:false});
@@ -1593,7 +1684,6 @@ async function submitWithdraw(){
   toast('Заявка на '+a.toFixed(2)+' PHC создана');
 }
 
-/* ---------- CASE DROP ---------- */
 function rollRarity(){
   let weights=Object.entries(RARITY).map(([k,v])=>[k,v.w]);
   if(profile.premium){weights=weights.map(([k,w])=>[k,(k==='rare'||k==='epic'||k==='legendary'||k==='mythic')?w*1.1:w]);}
@@ -1602,11 +1692,7 @@ function rollRarity(){
   for(const [k,w] of weights){r-=w;if(r<=0)return k;}
   return 'common';
 }
-function rollItem(){
-  const rar=rollRarity();
-  const pool=CASE_POOL.filter(i=>i.rarity===rar);
-  return Object.assign({},pool[Math.floor(Math.random()*pool.length)]);
-}
+function rollItem(){const rar=rollRarity();const pool=CASE_POOL.filter(i=>i.rarity===rar);return Object.assign({},pool[Math.floor(Math.random()*pool.length)]);}
 function reelCellHtml(item,win){
   const R=RARITY[item.rarity];
   return '<div class="reel-cell'+(win?' win':'')+'" style="color:'+R.color+';border-color:'+R.color+'55;background:radial-gradient(90% 90% at 50% 0%,'+R.color+'18,transparent 70%),linear-gradient(180deg,var(--surface3),var(--surface))">'
@@ -1617,10 +1703,7 @@ function buildReel(winner){
   const strip=document.getElementById('caseReel');
   const WIN_IDX=32;
   let h='';
-  for(let i=0;i<44;i++){
-    const it=i===WIN_IDX?winner:CASE_POOL[Math.floor(Math.random()*CASE_POOL.length)];
-    h+=reelCellHtml(it,i===WIN_IDX);
-  }
+  for(let i=0;i<44;i++){const it=i===WIN_IDX?winner:CASE_POOL[Math.floor(Math.random()*CASE_POOL.length)];h+=reelCellHtml(it,i===WIN_IDX);}
   strip.style.transition='none';strip.style.transform='translateX(0)';
   strip.innerHTML=h;
   return WIN_IDX;
@@ -1638,9 +1721,7 @@ function openCase(){
   openModal('caseModal');
 }
 function closeCase(){closeModal('caseModal');}
-function renderChances(){
-  document.getElementById('chancesGrid').innerHTML=Object.entries(RARITY).map(([k,v])=>'<div class="chance"><span class="dot" style="background:'+v.color+';box-shadow:0 0 8px '+v.color+'88"></span>'+v.name+'<span class="pc">'+v.w+'%</span></div>').join('');
-}
+function renderChances(){document.getElementById('chancesGrid').innerHTML=Object.entries(RARITY).map(([k,v])=>'<div class="chance"><span class="dot" style="background:'+v.color+';box-shadow:0 0 8px '+v.color+'88"></span>'+v.name+'<span class="pc">'+v.w+'%</span></div>').join('');}
 function spinCase(){
   if(caseSpinning)return;
   if((profile.cases||0)<=0)return toast('Нет кейсов',true);
@@ -1713,12 +1794,7 @@ async function finishSpin(winner){
   await syncUser();
 }
 async function equipFromDrop(id){await equipItem(id);closeCase();showSection('shop');if(currentCat==='inventory')renderInventory(document.getElementById('inventoryExtra'));}
-async function sellFromDrop(id){
-  const idx=profile.inventory.findIndex(i=>i.id===id);
-  if(idx<0)return closeCase();
-  await sellItem(idx);
-  closeCase();
-}
+async function sellFromDrop(id){const idx=profile.inventory.findIndex(i=>i.id===id);if(idx<0)return closeCase();await sellItem(idx);closeCase();}
 function renderDrops(){
   const box=document.getElementById('dropsList');
   document.getElementById('dropsTotal').textContent=(profile.drops||[]).length;
@@ -1730,7 +1806,6 @@ function renderDrops(){
   }).join('');
 }
 
-/* ---------- ADMIN SHOP ---------- */
 function csCssFromForm(){return {c1:document.getElementById('csC1').value,c2:document.getElementById('csC2').value,angle:parseInt(document.getElementById('csAngle').value)||135,glow:document.getElementById('csGlow').checked};}
 function onCsFile(inp){csFile=inp.files&&inp.files[0]?inp.files[0]:null;if(csFileUrl){URL.revokeObjectURL(csFileUrl);csFileUrl=null;}if(csFile)csFileUrl=URL.createObjectURL(csFile);renderCsPreview();}
 function renderCsPreview(){
@@ -1782,7 +1857,6 @@ async function deleteShopItem(id){
   toast('Товар удалён',false,'Вернуть',async()=>{if(lastRemovedItem){await sb.from('shop_items').insert(lastRemovedItem);lastRemovedItem=null;await loadCustomShop();toast('Возвращено');}});
 }
 
-/* ---------- ADMIN MATCHES ---------- */
 function subscribeAdminMatches(){
   if(!sb||!isAdmin)return;
   if(admMatchCh)sb.removeChannel(admMatchCh);
@@ -1834,7 +1908,6 @@ async function reviewMatch(id,action){
   toast(action==='verify'?'Отчёт подтверждён':'Отчёт отклонён, K/D обнулён');loadAdminMatches();
 }
 
-/* ---------- ADMIN MISC ---------- */
 function openReports(){sb.from('reports').select('target,reason').eq('status','open').then(({data})=>{const n=(data||[]).length;alert(n?('ЖАЛОБЫ:\n'+data.map(r=>'→ '+r.target+': '+r.reason).join('\n')):'Жалоб нет');});}
 function openReportModal(){openModal('reportModal');}
 async function submitReport(){const t=document.getElementById('reportTarget').value.trim(),r=document.getElementById('reportReason').value.trim();if(!t||!r)return toast('Заполните поля',true);await sb.from('reports').insert({user_id:TG_ID,reporter_username:profile.username,target:t,reason:r,status:'open'});closeModal('reportModal');document.getElementById('reportTarget').value='';document.getElementById('reportReason').value='';toast('Жалоба отправлена');}
@@ -1875,7 +1948,6 @@ async function resolveDispute(lobbyId,winnerId){
   toast('Спор разрешён — матч засчитан, лобби закрыто у обоих');loadDisputes();loadAdminMatches();
 }
 
-/* ---------- PROFILE / GRAPHS ---------- */
 async function fetchMatches(uid){try{const {data}=await sb.from('matches').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(10);return data||[];}catch(e){return [];}}
 function drawEloGraph(ms,box,gid){
   if(!ms.length){box.innerHTML='<div style="text-align:center;color:var(--text3);font-size:12px;padding:10px">Сыграй матчи — здесь появится график</div>';return;}
@@ -1915,7 +1987,6 @@ function renderProfile(){
 }
 async function saveGameNick(){const v=document.getElementById('gameNickInput').value.trim();profile.gameNick=v;saveLocal();await syncUser();renderHeader();renderProfile();toast(v?'Игровой ID: '+v:'Удалён');}
 
-/* ---------- INIT ---------- */
 (async function init(){
   await loadCustomShop();
   await loadProfile();
@@ -1924,8 +1995,10 @@ async function saveGameNick(){const v=document.getElementById('gameNickInput').v
   setLeague(profile.league);setPlatform(profile.platform);
   if(profile.is_banned)showBan();
   subscribeParty();subscribeInvites();subscribeShop();subscribeAdminMatches();subscribeFriends();subscribeMyMatches();
-  document.getElementById('inGameCount').textContent=rand(12,48);
-  setInterval(()=>{if(!searching)document.getElementById('inGameCount').textContent=rand(12,48);},5000);
+  subscribePresence();
+  heartbeat();
+  setInterval(()=>{heartbeat();pushPresence();pollOnlineFallback();},30000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){heartbeat();pushPresence();pollOnlineFallback();}});
   if(sb){
     try{
       const {data}=await sb.from('lobbies').select('id,team_a,team_b,status,claim_status').in('status',['veto','playing']).order('created_at',{ascending:false}).limit(20);
