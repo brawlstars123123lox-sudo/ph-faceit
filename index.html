@@ -140,6 +140,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
 .ladder-name{flex:1;font-weight:600;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ladder-elo{font-weight:700;color:var(--text);text-shadow:0 0 12px var(--glow);font-size:13px}
 .ladder-row mark{background:rgba(255,255,255,.2);color:#fff;border-radius:4px;padding:0 2px}
+.ttag-inline{font-family:ui-monospace,monospace;color:var(--team);font-weight:800;font-size:10px;margin-right:5px;text-shadow:0 0 10px rgba(34,211,238,.4)}
 .search-wrap{position:relative;margin-bottom:8px}
 .search-wrap input{padding:12px 40px 12px 42px;border-radius:14px}
 .search-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none;font-size:13px}
@@ -336,7 +337,6 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
 .split-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .split-grid .sg label{font-size:9px;color:var(--text3);font-weight:700;display:block;margin-bottom:4px;text-align:center}
 .split-grid .sg input{padding:8px 4px;text-align:center;font-size:12px}
-/* ---------- КОМАНДА ---------- */
 .team-hero{border-radius:24px;padding:22px 20px;position:relative;overflow:hidden;border:1px solid rgba(34,211,238,.35);background:radial-gradient(90% 120% at 10% -20%,rgba(34,211,238,.18),transparent 55%),radial-gradient(80% 110% at 95% 0%,rgba(14,116,144,.2),transparent 55%),radial-gradient(70% 90% at 50% 120%,rgba(34,211,238,.08),transparent 60%),linear-gradient(180deg,var(--surface2),var(--surface));box-shadow:0 16px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
 .team-hero::before{content:'';position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 42%,rgba(34,211,238,.07) 48%,transparent 56% 100%);animation:heroSweep 12s linear infinite;pointer-events:none}
 .team-hero h2{font-size:24px;font-weight:900;letter-spacing:-.03em;position:relative;display:flex;align-items:center;gap:10px}
@@ -344,9 +344,11 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
 .team-hero p{font-size:12px;color:var(--text2);margin-top:6px;position:relative;max-width:36ch}
 .team-hero .hero-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;position:relative}
 .team-head{display:flex;align-items:center;gap:16px}
-.team-head .tlogo{width:72px;height:72px;border-radius:22px;font-size:32px;border:2px solid rgba(34,211,238,.4);box-shadow:0 0 30px rgba(34,211,238,.25)}
 .team-head .tname{font-weight:900;font-size:20px;letter-spacing:-.02em}
 .team-head .ttag{font-family:ui-monospace,monospace;font-weight:800;color:var(--team);font-size:13px}
+.logo-wrap{position:relative;display:inline-flex;flex-shrink:0}
+.logo-cam{position:absolute;right:-8px;bottom:-8px;width:28px;height:28px;border-radius:9px;background:rgba(28,28,30,.92);border:1px solid rgba(34,211,238,.45);color:var(--team);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;transition:.2s;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.logo-cam:hover{background:rgba(34,211,238,.2)}
 .member-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.035);margin-bottom:8px}
 .member-row .mn{flex:1;min-width:0;font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .member-row .mn:hover{text-shadow:0 0 12px var(--glow)}
@@ -526,7 +528,6 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
     </div>
   </section>
 
-  <!-- ================= ТУРНИРЫ ================= -->
   <section id="tourSection" class="section">
     <div class="tour-hero">
       <h2><i class="fas fa-star"></i> ТУРНИРЫ ЛИГИ</h2>
@@ -577,7 +578,6 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
     <div id="tourDetailView" style="display:none;flex-direction:column;gap:14px"></div>
   </section>
 
-  <!-- ================= КОМАНДА ================= -->
   <section id="teamSection" class="section">
     <div class="team-hero">
       <h2><i class="fas fa-shield-halved"></i> МОЯ КОМАНДА</h2>
@@ -593,14 +593,14 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
         <h2 style="font-weight:700;font-size:19px;letter-spacing:-.02em"><i class="fas fa-trophy" style="color:var(--warn);text-shadow:0 0 20px rgba(232,212,138,.4)"></i> Рейтинг сезона</h2>
         <span class="online-chip"><span class="live-dot"></span><span id="onlineCountLadder">0</span> онлайн</span>
       </div>
-      <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Все игроки лиги · нажми на игрока — откроется карточка с аватаром, рамкой и баннером</p>
+      <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Все игроки лиги · тег команды виден рядом с ником · нажми на игрока — откроется карточка</p>
       <div class="lvl-now" id="lvlNow"></div>
       <div class="lvl-legend" id="lvlLegend"></div>
       <div class="section-label" style="margin-bottom:8px">Таблица уровней</div>
       <div class="lvl-table" id="lvlTable"></div>
       <div class="search-wrap">
         <i class="fas fa-magnifying-glass search-ico"></i>
-        <input type="text" id="ladderSearch" placeholder="Поиск по @username..." oninput="applyLadderSearch(this.value)">
+        <input type="text" id="ladderSearch" placeholder="Поиск по @username или тегу команды..." oninput="applyLadderSearch(this.value)">
       </div>
       <div class="search-meta" id="searchMeta"></div>
       <div id="ladderList" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -862,6 +862,26 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
     <div style="display:flex;gap:8px;margin-top:14px">
       <button class="btn btn-primary" style="flex:1" onclick="saveAvatar()"><i class="fas fa-check"></i> Сохранить</button>
       <button class="btn btn-ghost" onclick="resetAvatar()">Сбросить</button>
+    </div>
+  </div>
+</div>
+
+<div id="teamAvatarModal" class="modal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="font-weight:800;font-size:17px;letter-spacing:-.02em"><i class="fas fa-shield-halved" style="color:var(--team);margin-right:6px"></i>Аватар команды</h3>
+      <button class="edit-btn" onclick="closeModal('teamAvatarModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div id="taPreview"></div>
+    <div class="section-label" style="margin-bottom:6px">Своя картинка (PNG / JPG / WEBP)</div>
+    <input type="file" id="taFile" accept="image/*" onchange="onTaFile(this)">
+    <div class="section-label" style="margin:12px 0 6px">Эмодзи</div>
+    <div class="av-presets" id="taEmojis"></div>
+    <div class="section-label" style="margin:4px 0 6px">Градиенты</div>
+    <div class="av-presets" id="taGrads"></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn btn-team" style="flex:1" onclick="saveTeamAvatar()"><i class="fas fa-check"></i> Сохранить</button>
+      <button class="btn btn-ghost" onclick="resetTeamAvatar()">Сбросить</button>
     </div>
   </div>
 </div>
@@ -1146,8 +1166,8 @@ const CASE_POOL=[
   {name:'Баннер «Абсолют»',rarity:'mythic',kind:'banner',value:220,icon:'fa-star',css:{c1:'#e80000',c2:'#ff6309',angle:120,glow:true}}
 ];
 const AV_GRADS=[['#ff6309','#ff3d81'],['#22d3ee','#1e3a8a'],['#1ce400','#065f46'],['#ffc800','#ff6309'],['#ff3d81','#7c3aed'],['#9ac7e8','#334155'],['#e89a9a','#7f1d1d'],['#f5f5f7','#6e6e73']];
-const AV_EMOJI=['😎','🐲','','👑','','💀','','⚡'];
-const TEAM_EMOJI=['🛡️','🐺','🐲','','👑','⚔️','🔥','💀','🌪️','🎯','','🦅'];
+const AV_EMOJI=['😎','🐲','🐺','👑','🔥','💀','🎯','⚡'];
+const TEAM_EMOJI=['🛡️','','🐲','','👑','️','🔥','💀','🌪️','🎯','','🦅'];
 
 let profile={tgId:TG_ID,username:TG_USERNAME,gameNick:'',photo:TG_PHOTO,customAvatar:null,elo:1000,balance:0,wins:0,losses:0,matches:0,kills:0,deaths:0,streak:0,platform:'pc',league:'1v1',partyCode:null,partySize:1,inventory:[],friends:[],caseProgress:0,cases:1,premium:false,is_banned:false,equippedFrame:null,equippedBanner:null,drops:[]};
 let lobby={active:false,id:null,banned:[],map:null,vetoTurn:'a',status:'none',mySide:null,isCaptainA:false,serverData:'',seconds:2100,timer:null,claimStatus:'none',opponentId:null,opponentName:''};
@@ -1160,6 +1180,8 @@ let caseSpinning=false,caseRAF=null;
 let avChoice=null,avFile=null,avFileUrl=null;
 let tourList=[],tourCounts={},curTour=null,curTourEntries=[];
 let myTeam=null,myTeamMembers=[],teamInvitesIn=[],teamInvitesOut=[],curTeamInvite=null,teamInviteQueue=[],teamLogoChoice='emoji:🛡️',teamSearchRows=[];
+let teamByUser={},teamsById={};
+let taChoice=null,taFile=null,taFileUrl=null;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
@@ -1531,7 +1553,8 @@ async function renderTeams(l){
   const um=await teamUsers(ids);
   const line=(m,right)=>{
     const u=um[String(m.id)]||m;
-    return '<div class="team-line" style="'+(right?'justify-content:flex-end':'')+'" onclick="openPlayerProfile(\''+esc(m.id)+'\')">'+avatarHTML(u,24)+renderLevelBadge(u.elo||m.elo||1000,22)+'<span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'+(String(m.id)===TG_ID?';color:var(--text);text-shadow:0 0 12px var(--glow)':'')+'">'+esc(m.username)+'</span></div>';
+    const tm=teamByUser[String(m.id)];
+    return '<div class="team-line" style="'+(right?'justify-content:flex-end':'')+'" onclick="openPlayerProfile(\''+esc(m.id)+'\')">'+avatarHTML(u,24)+renderLevelBadge(u.elo||m.elo||1000,22)+'<span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'+(String(m.id)===TG_ID?';color:var(--text);text-shadow:0 0 12px var(--glow)':'')+'">'+(tm?'<span class="ttag-inline">['+esc(tm.tag||'—')+']</span>':'')+esc(m.username)+'</span></div>';
   };
   a.innerHTML=(l.team_a||[]).map(m=>line(m,false)).join('');
   b.innerHTML=(l.team_b||[]).map(m=>line(m,true)).join('');
@@ -1693,6 +1716,17 @@ async function openPendingStats(){const {data}=await sb.from('matches').select('
 async function openStatsForById(id){const {data}=await sb.from('matches').select('*').eq('id',id).single();if(data)openStatsFor(data);}
 async function checkPendingStats(){if(!sb)return;const {data}=await sb.from('matches').select('id').eq('user_id',TG_ID).eq('stats_status','pending').limit(1);document.getElementById('pendingStatsBox').style.display=(data&&data.length)?'block':'none';}
 
+async function loadTeamIndex(){
+  if(!sb)return;
+  try{
+    const [ms,ts]=await Promise.all([
+      sb.from('team_members').select('user_id,team_id'),
+      sb.from('teams').select('id,name,tag,logo')
+    ]);
+    teamsById={};(ts.data||[]).forEach(t=>teamsById[t.id]=t);
+    teamByUser={};(ms.data||[]).forEach(m=>{teamByUser[String(m.user_id)]=teamsById[m.team_id]||null;});
+  }catch(e){}
+}
 async function renderLadder(){
   const list=document.getElementById('ladderList');
   list.innerHTML='<div style="text-align:center;color:var(--text3);padding:12px"><i class="fas fa-circle-notch spinning"></i></div>';
@@ -1711,7 +1745,7 @@ function applyLadderSearch(q){
   q=(q||'').trim();const list=document.getElementById('ladderList'),meta=document.getElementById('searchMeta');
   let rows=allLadderRows;
   if(ladderLvl!==null)rows=rows.filter(r=>levelInfo(r.elo||0).lvl===ladderLvl);
-  if(q){const low=q.toLowerCase();rows=rows.filter(r=>((r.username||'')+' '+(r.first_name||'')+' '+(r.game_nick||'')).toLowerCase().includes(low));}
+  if(q){const low=q.toLowerCase();rows=rows.filter(r=>{const tm=teamByUser[String(r.id)];return ((r.username||'')+' '+(r.first_name||'')+' '+(r.game_nick||'')+' '+(tm?(tm.tag||'')+' '+(tm.name||''):'')).toLowerCase().includes(low);});}
   meta.textContent=(ladderLvl!==null?'Уровень '+ladderLvl+' · ':'')+(q?(rows.length?'Найдено: '+rows.length+' из '+allLadderRows.length:'Никого не найдено'):('Всего игроков: '+rows.length));
   list.innerHTML='';
   if(!rows.length){list.innerHTML='<div style="text-align:center;color:var(--text3);font-size:12px;padding:14px">На этом уровне пока никого нет</div>';return;}
@@ -1719,9 +1753,10 @@ function applyLadderSearch(q){
   rows.forEach(r=>{
     const name=r.username||('@'+(r.first_name||'Игрок'));
     const hl=q?esc(name).replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i'),'<mark>$1</mark>'):esc(name);
+    const tm=teamByUser[String(r.id)];
     const d=document.createElement('div');d.className='ladder-row'+(r.me?' me':'');
     d.onclick=()=>openPlayerProfile(r.id);
-    d.innerHTML='<span class="ladder-rank">'+r.rank+'</span>'+avatarHTML(r,32)+renderLevelBadge(r.elo||1000,26)+'<span class="ladder-name">'+hl+(r.me?' <span style="color:var(--text2);font-size:10px">(вы)</span>':'')+'</span><span class="ladder-elo">'+(r.elo||0)+'</span><i class="fas fa-chevron-right" style="color:var(--text3);font-size:10px"></i>';
+    d.innerHTML='<span class="ladder-rank">'+r.rank+'</span>'+avatarHTML(r,32)+renderLevelBadge(r.elo||1000,26)+'<span class="ladder-name">'+(tm?'<span class="ttag-inline" title="'+esc(tm.name)+'">['+esc(tm.tag||'—')+']</span>':'')+hl+(r.me?' <span style="color:var(--text2);font-size:10px">(вы)</span>':'')+'</span><span class="ladder-elo">'+(r.elo||0)+'</span><i class="fas fa-chevron-right" style="color:var(--text3);font-size:10px"></i>';
     frag.appendChild(d);
   });
   list.appendChild(frag);
@@ -1742,16 +1777,24 @@ async function openPlayerProfile(key){
   if(String(u.id)===TG_ID){u.photo_url=u.photo_url||profile.photo;u.custom_avatar=u.custom_avatar||profile.customAvatar;u.equipped_frame=u.equipped_frame||profile.equippedFrame;u.equipped_banner=u.equipped_banner||profile.equippedBanner;}
   const fr=u.equipped_frame?findShopItem(u.equipped_frame):null;
   const bn=u.equipped_banner?findShopItem(u.equipped_banner):null;
+  let tm=teamByUser[String(u.id)]||null;
+  if(!tm){
+    try{
+      const {data:mem}=await sb.from('team_members').select('team_id').eq('user_id',String(u.id)).limit(1);
+      if(mem&&mem.length){const {data:t}=await sb.from('teams').select('id,name,tag,logo').eq('id',mem[0].team_id).single();tm=t||null;}
+    }catch(e){}
+  }
   applyBanner(document.getElementById('ppBanner'),bn,false);
   const bchip=document.getElementById('ppBannerChip');
   if(bn){bchip.style.display='inline-flex';bchip.innerHTML='<i class="fas fa-panorama"></i> '+esc(bn.name);}else bchip.style.display='none';
   document.getElementById('ppAvatarSlot').innerHTML=avatarHTML(u,72);
   document.getElementById('ppCosm').innerHTML=
+    (tm?'<span class="chip team">'+avatarHTML({custom_avatar:tm.logo,username:tm.name},16,'border-radius:5px;')+' ['+esc(tm.tag||'—')+'] '+esc(tm.name)+'</span>':'')+
     (fr?'<span class="chip info"><i class="fas fa-image"></i> Рамка: '+esc(fr.name)+'</span>':'<span class="chip">Рамка не надета</span>')+
     (bn?'<span class="chip warn"><i class="fas fa-panorama"></i> Баннер: '+esc(bn.name)+'</span>':'<span class="chip">Баннер не надет</span>');
   document.getElementById('ppName').textContent=u.username||('@'+(u.first_name||'Игрок'));
   document.getElementById('ppPremium').style.display=u.premium?'inline':'none';
-  document.getElementById('ppSub').textContent='Игровой ID: '+(u.game_nick||'не указан')+' · '+({pc:'ПК',mobile:'Телефон',cross:'Кроссплей'})[u.platform||'pc'];
+  document.getElementById('ppSub').textContent='Игровой ID: '+(u.game_nick||'не указан')+' · '+({pc:'ПК',mobile:'Телефон',cross:'Кроссплей'})[u.platform||'pc']+(tm?' · команда '+esc(tm.name):'');
   document.getElementById('ppBadge').innerHTML=renderLevelBadge(u.elo||1000,32);
   document.getElementById('ppElo').textContent=u.elo||1000;
   const L=levelInfo(u.elo||1000);
@@ -1808,7 +1851,8 @@ async function renderFriends(){
     const u=fr.id?users[String(fr.id)]:null;
     const un=u?(u.username||fr.username):fr.username;
     const elo=u?u.elo:null;const key=fr.id||fr.username;
-    return '<div class="friend-row">'+avatarHTML(u||{username:un},34)+'<span class="fn" onclick="openPlayerProfile(\''+esc(key)+'\')">'+esc(un)+(elo!=null?' <span style="color:var(--text3);font-size:10px">'+elo+'</span>':'')+'</span><button class="btn btn-ghost" style="padding:6px 10px;font-size:11px" title="Пригласить в пати" onclick="inviteFriend(\''+esc(key)+'\',\''+esc(un)+'\')"><i class="fas fa-paper-plane"></i></button><button class="btn btn-ghost" style="padding:6px 10px;font-size:11px;color:var(--danger)" title="Удалить" onclick="removeFriend('+idx+')"><i class="fas fa-xmark"></i></button></div>';
+    const tm=teamByUser[String(key)];
+    return '<div class="friend-row">'+avatarHTML(u||{username:un},34)+'<span class="fn" onclick="openPlayerProfile(\''+esc(key)+'\')">'+(tm?'<span class="ttag-inline">['+esc(tm.tag||'—')+']</span>':'')+esc(un)+(elo!=null?' <span style="color:var(--text3);font-size:10px">'+elo+'</span>':'')+'</span><button class="btn btn-ghost" style="padding:6px 10px;font-size:11px" title="Пригласить в пати" onclick="inviteFriend(\''+esc(key)+'\',\''+esc(un)+'\')"><i class="fas fa-paper-plane"></i></button><button class="btn btn-ghost" style="padding:6px 10px;font-size:11px;color:var(--danger)" title="Удалить" onclick="removeFriend('+idx+')"><i class="fas fa-xmark"></i></button></div>';
   }).join('');
 }
 async function inviteFriend(key,un){let id=key;if(!/^\d+$/.test(String(key))&&!String(key).startsWith('g')){const {data}=await sb.from('users').select('id').eq('username',key).single();if(!data)return toast('Игрок не найден',true);id=data.id;}await sendInvite(id,un);}
@@ -2152,7 +2196,8 @@ async function loadAdminMatches(){
       const sib=g.find(x=>x.user_id!==m.user_id);
       const mismatch=sib&&sib.stats_status!=='pending'&&(sib.kills!==m.deaths||sib.deaths!==m.kills);
       const kdTxt=m.stats_status==='pending'?'—':m.kills+'/'+m.deaths;
-      return '<div class="adm-row'+(admSel.has(m.id)?' sel':'')+'" style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0"><input type="checkbox" '+(admSel.has(m.id)?'checked':'')+' onchange="toggleSel('+m.id+',this.checked,this)">'+avatarHTML(u,26)+'<span style="font-weight:600;font-size:12px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" onclick="openPlayerProfile(\''+esc(m.user_id)+'\')">'+esc(m.username)+'</span></label>'+chip(m.stats_status)+'</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:'+(canReview?'8px':'0')+'"><span class="chip'+(m.result==='win'?' ok':' bad')+'">'+(m.result==='win'?'победа +'+m.elo_change:'поражение '+m.elo_change)+'</span><span class="chip'+(mismatch||(m.kills>=40||(m.kills>=20&&m.deaths<=1))?' bad':'')+'">K/D '+kdTxt+(m.stats_status==='pending'?'':' = '+kd(m.kills,m.deaths))+'</span>'+(sib?'<span class="chip'+(mismatch?' bad':'')+'">соперник: '+(sib.stats_status==='pending'?'—':sib.kills+'/'+sib.deaths)+'</span>':'')+(mismatch?'<span class="chip bad">расхождение</span>':'')+(m.flag_reason?'<span style="font-size:10px;color:var(--danger)">'+esc(m.flag_reason)+'</span>':'')+'</div>'+(canReview?'<div style="display:flex;gap:8px"><button class="btn btn-success" style="padding:6px 12px;font-size:11px" onclick="reviewMatch('+m.id+',\'verify\')">✓ Подтвердить</button><button class="btn btn-danger" style="padding:6px 12px;font-size:11px" onclick="reviewMatch('+m.id+',\'reject\')">⛔ Отклонить</button></div>':'')+'</div>';
+      const tm=teamByUser[String(m.user_id)];
+      return '<div class="adm-row'+(admSel.has(m.id)?' sel':'')+'" style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0"><input type="checkbox" '+(admSel.has(m.id)?'checked':'')+' onchange="toggleSel('+m.id+',this.checked,this)">'+avatarHTML(u,26)+'<span style="font-weight:600;font-size:12px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" onclick="openPlayerProfile(\''+esc(m.user_id)+'\')">'+(tm?'<span class="ttag-inline">['+esc(tm.tag||'—')+']</span>':'')+esc(m.username)+'</span></label>'+chip(m.stats_status)+'</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:'+(canReview?'8px':'0')+'"><span class="chip'+(m.result==='win'?' ok':' bad')+'">'+(m.result==='win'?'победа +'+m.elo_change:'поражение '+m.elo_change)+'</span><span class="chip'+(mismatch||(m.kills>=40||(m.kills>=20&&m.deaths<=1))?' bad':'')+'">K/D '+kdTxt+(m.stats_status==='pending'?'':' = '+kd(m.kills,m.deaths))+'</span>'+(sib?'<span class="chip'+(mismatch?' bad':'')+'">соперник: '+(sib.stats_status==='pending'?'—':sib.kills+'/'+sib.deaths)+'</span>':'')+(mismatch?'<span class="chip bad">расхождение</span>':'')+(m.flag_reason?'<span style="font-size:10px;color:var(--danger)">'+esc(m.flag_reason)+'</span>':'')+'</div>'+(canReview?'<div style="display:flex;gap:8px"><button class="btn btn-success" style="padding:6px 12px;font-size:11px" onclick="reviewMatch('+m.id+',\'verify\')">✓ Подтвердить</button><button class="btn btn-danger" style="padding:6px 12px;font-size:11px" onclick="reviewMatch('+m.id+',\'reject\')">⛔ Отклонить</button></div>':'')+'</div>';
     }).join('');
     return '<div class="adm-match"><div class="mh"><span class="mt">'+d+' · '+esc(first.league||'1v1')+' · '+esc(first.map||'—')+'</span>'+(winnerRow?'<span class="chip ok"><i class="fas fa-trophy"></i> '+esc(winnerRow.username)+'</span>':'<span class="chip warn">победитель не определён</span>')+'</div>'+pick+body+'</div>';
   }).join('');
@@ -2270,7 +2315,9 @@ async function loadMyTeam(){
   teamInvitesIn=(inv||[]).filter(i=>i.to_id===TG_ID);
   teamInvitesOut=(inv||[]).filter(i=>i.from_id===TG_ID);
   const tb=document.getElementById('teamBadge');tb.textContent=teamInvitesIn.length;tb.classList.toggle('show',teamInvitesIn.length>0);
+  await loadTeamIndex();
   renderTeamSection();
+  if(document.getElementById('ladderSection').classList.contains('active'))applyLadderSearch(document.getElementById('ladderSearch').value);
 }
 function renderTeamSection(){
   const tags=document.getElementById('teamHeroTags');
@@ -2292,9 +2339,9 @@ function renderTeamSection(){
   }
   const isCap=myTeam.captain_id===TG_ID;
   tags.innerHTML='<span class="chip team"><i class="fas fa-shield-halved"></i> '+esc(myTeam.name)+'</span><span class="chip"><i class="fas fa-users"></i> '+myTeamMembers.length+' / 5</span>'+(isCap?'<span class="chip star"><i class="fas fa-crown"></i> капитан</span>':'');
-  let h='<div class="card" style="border-color:rgba(34,211,238,.3)"><div class="team-head">'+avatarHTML({custom_avatar:myTeam.logo,username:myTeam.name},72,'border-radius:22px;border:2px solid rgba(34,211,238,.4);')+'<div style="flex:1;min-width:0"><div class="tname">'+esc(myTeam.name)+'</div><div class="ttag">['+esc(myTeam.tag||'—')+']</div><div style="font-size:10px;color:var(--text3);margin-top:4px">'+(isCap?'Ты капитан — управляй составом':'Ты в составе команды')+'</div></div></div>';
+  let h='<div class="card" style="border-color:rgba(34,211,238,.3)"><div class="team-head"><span class="logo-wrap">'+avatarHTML({custom_avatar:myTeam.logo,username:myTeam.name},72,'border-radius:22px;border:2px solid rgba(34,211,238,.4);')+(isCap?'<button class="logo-cam" title="Сменить аватар команды" onclick="openTeamAvatar()"><i class="fas fa-camera"></i></button>':'')+'</span><div style="flex:1;min-width:0"><div class="tname">'+esc(myTeam.name)+'</div><div class="ttag">['+esc(myTeam.tag||'—')+']</div><div style="font-size:10px;color:var(--text3);margin-top:4px">'+(isCap?'Ты капитан — управляй составом и лого':'Ты в составе команды')+'</div></div></div>';
   if(isCap){
-    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><input type="text" id="tmEditName" value="'+esc(myTeam.name)+'" maxlength="24"><input type="text" id="tmEditTag" value="'+esc(myTeam.tag||'')+'" maxlength="5"></div><div class="av-presets" id="tmLogos" style="margin-top:10px"></div><button class="btn btn-ghost btn-block" onclick="saveTeamEdit()"><i class="fas fa-check"></i> Сохранить название / тег / лого</button>';
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><input type="text" id="tmEditName" value="'+esc(myTeam.name)+'" maxlength="24"><input type="text" id="tmEditTag" value="'+esc(myTeam.tag||'')+'" maxlength="5"></div><div class="av-presets" id="tmLogos" style="margin-top:10px"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn btn-ghost" onclick="saveTeamEdit()"><i class="fas fa-check"></i> Сохранить</button><button class="btn btn-team" onclick="openTeamAvatar()"><i class="fas fa-camera"></i> Сменить лого</button></div>';
   }
   h+='</div>';
   h+='<div class="card"><div class="section-label">Состав · '+myTeamMembers.length+'</div>'+myTeamMembers.map(m=>'<div class="member-row'+(m.role==='captain'?' cap':'')+'">'+avatarHTML(m,34)+'<span class="mn" onclick="openPlayerProfile(\''+esc(m.user_id)+'\')">'+esc(m.username)+(String(m.user_id)===TG_ID?' <span style="color:var(--text3);font-size:10px">(вы)</span>':'')+'</span>'+(m.role==='captain'?'<span class="chip star"><i class="fas fa-crown"></i></span>':'')+(isCap&&m.role!=='captain'?'<button class="btn btn-ghost" style="padding:6px 10px;font-size:11px;color:var(--danger)" onclick="kickMember(\''+esc(m.user_id)+'\')"><i class="fas fa-user-minus"></i></button>':'')+'</div>').join('');
@@ -2333,6 +2380,50 @@ async function saveTeamEdit(){
   if(!name)return toast('Название не может быть пустым',true);
   await sb.from('teams').update({name,tag,logo:myTeam.logo,updated_at:new Date().toISOString()}).eq('id',myTeam.id);
   toast('Команда обновлена');await loadMyTeam();
+}
+/* ---- аватар команды ---- */
+function openTeamAvatar(){
+  if(!myTeam||myTeam.captain_id!==TG_ID)return toast('Менять лого может только капитан',true);
+  taChoice=myTeam.logo||'emoji:🛡️';taFile=null;
+  if(taFileUrl){URL.revokeObjectURL(taFileUrl);taFileUrl=null;}
+  document.getElementById('taFile').value='';
+  renderTaPresets();renderTaPreview();
+  openModal('teamAvatarModal');
+}
+function renderTaPresets(){
+  document.getElementById('taEmojis').innerHTML=TEAM_EMOJI.map(e=>{const v='emoji:'+e;return '<button class="'+(taChoice===v?'on':'')+'" style="background:linear-gradient(180deg,#2c2c2e,#1c1c1e)" onclick="pickTa(\''+v+'\')">'+e+'</button>';}).join('');
+  document.getElementById('taGrads').innerHTML=AV_GRADS.map(g=>{const v='grad:'+g.join(',');return '<button class="'+(taChoice===v?'on':'')+'" style="background:linear-gradient(135deg,'+g[0]+','+g[1]+')" onclick="pickTa(\''+v+'\')"><i class="fas fa-shield-halved" style="color:#fff"></i></button>';}).join('');
+}
+function pickTa(v){taChoice=v;taFile=null;if(taFileUrl){URL.revokeObjectURL(taFileUrl);taFileUrl=null;}document.getElementById('taFile').value='';renderTaPresets();renderTaPreview();}
+function onTaFile(inp){taFile=inp.files&&inp.files[0]?inp.files[0]:null;if(taFileUrl){URL.revokeObjectURL(taFileUrl);taFileUrl=null;}if(taFile){taFileUrl=URL.createObjectURL(taFile);taChoice=null;}renderTaPresets();renderTaPreview();}
+function renderTaPreview(){
+  const box=document.getElementById('taPreview');if(!box||!myTeam)return;
+  const spec=(taFile&&taFileUrl)?{kind:'photo',url:taFileUrl}:avatarSpec({custom_avatar:taChoice,username:myTeam.name});
+  const initial=(myTeam.name||'?').charAt(0).toUpperCase();
+  box.innerHTML='<span class="av av-preview'+(spec.kind==='photo'?'':' has-photo')+'" style="'+avatarBgStyle(spec)+'border:2px solid rgba(34,211,238,.4);">'+avatarInner(spec,initial)+'</span><div style="text-align:center;font-size:12px;color:var(--text2);font-weight:700">'+esc(myTeam.name)+' <span class="ttag-inline">['+esc(myTeam.tag||'—')+']</span></div>';
+}
+async function saveTeamAvatar(){
+  if(!myTeam||myTeam.captain_id!==TG_ID)return toast('Нет прав',true);
+  let value=taChoice;
+  if(taFile){
+    const path='teams/'+myTeam.id+'/'+Date.now()+'_'+taFile.name.replace(/[^\w.\-]/g,'_');
+    const {error}=await sb.storage.from('avatars').upload(path,taFile,{upsert:true,contentType:taFile.type||'image/png'});
+    if(error){toast('Ошибка загрузки: '+error.message,true);return;}
+    value=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+  }
+  if(!value)value='emoji:🛡️';
+  const {error}=await sb.from('teams').update({logo:value,updated_at:new Date().toISOString()}).eq('id',myTeam.id);
+  if(error){toast('Ошибка: '+error.message,true);return;}
+  myTeam.logo=value;
+  closeModal('teamAvatarModal');teamSound();toast('Аватар команды обновлён 🛡️',false,null,null,true);
+  await loadMyTeam();
+}
+async function resetTeamAvatar(){
+  if(!myTeam||myTeam.captain_id!==TG_ID)return toast('Нет прав',true);
+  await sb.from('teams').update({logo:'emoji:🛡️',updated_at:new Date().toISOString()}).eq('id',myTeam.id);
+  myTeam.logo='emoji:🛡️';taChoice='emoji:🛡️';taFile=null;
+  renderTaPresets();renderTaPreview();toast('Лого сброшено');
+  await loadMyTeam();
 }
 async function inviteToTeam(uid,uname){
   if(!myTeam||myTeam.captain_id!==TG_ID)return toast('Только капитан приглашает',true);
@@ -2457,7 +2548,7 @@ function closeTour(){curTour=null;curTourEntries=[];renderTourList();}
 function teamSlotInner(p){
   const logo=avatarHTML({custom_avatar:p.logo,username:p.username},22,'border-radius:8px;');
   const stack=(p.members||[]).slice(0,5).map(m=>avatarHTML(m,14,'border-radius:5px;')).join('');
-  return logo+'<span class="bn">'+(p.tag?'['+esc(p.tag)+'] ':'')+esc(p.username)+'</span>'+(stack?'<span class="tstack">'+stack+'</span>':'');
+  return logo+'<span class="bn">'+(p.tag?'<span class="ttag-inline">['+esc(p.tag)+']</span>':'')+esc(p.username)+'</span>'+(stack?'<span class="tstack">'+stack+'</span>':'');
 }
 function renderTourDetail(){
   const t=curTour;if(!t)return;
@@ -2525,7 +2616,7 @@ function renderTourDetail(){
     }).join('')+'</div></div></div>';
     if(t.bracket.places&&t.bracket.places.length){
       h+='<div class="card" style="border-color:rgba(255,200,0,.3)"><div class="section-label" style="color:var(--star)">Призы · ⭐ Telegram Stars</div>'+t.bracket.places.map((p,i)=>{
-        const medal=p.place===1?'🥇':p.place===2?'🥈':'';
+        const medal=p.place===1?'🥇':p.place===2?'🥈':'🥉';
         const bg=p.place===1?'rgba(255,200,0,.18)':p.place===2?'rgba(199,199,204,.15)':'rgba(255,99,9,.15)';
         return '<div class="prize-row"><span class="pl" style="background:'+bg+'">'+medal+'</span><span class="pn">'+esc(p.username)+(p.isTeam?' <span style="color:var(--text3);font-size:10px">команда</span>':'')+'</span><span class="ps"><i class="fas fa-star"></i>'+p.stars+'</span>'+(isAdmin?'<button class="btn '+(p.paid?'btn-success':'btn-ghost')+'" style="padding:6px 10px;font-size:10px" onclick="markPaid(\''+t.id+'\','+i+')">'+(p.paid?'✓ выплачено':'Выплатить')+'</button>':(p.paid?'<span class="chip ok">выплачено</span>':'<span class="chip warn">ожидает</span>'))+'</div>';
       }).join('')+'</div>';
