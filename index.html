@@ -13,7 +13,7 @@
 :root{--bg:#000;--bg2:#0a0a0b;--surface:#141416;--surface2:#1c1c1e;--surface3:#232326;
 --line:rgba(255,255,255,.08);--line-hi:rgba(255,255,255,.16);
 --text:#f5f5f7;--text2:#a1a1a6;--text3:#6e6e73;
---success:#86d3a2;--danger:#e89a9a;--warn:#e8d48a;--info:#9ac7e8;--star:#ffc800;--team:#22d3ee;
+--success:#86d3a2;--danger:#e89a9a;--warn:#e8d48a;--info:#9ac7e8;--star:#ffc800;--team:#22d3ee;--love:#ff3d81;
 --r-common:#8e8e93;--r-uncommon:#1ce400;--r-rare:#22d3ee;--r-epic:#ff3d81;--r-legend:#ffc800;--r-mythic:#e80000;
 --glow:rgba(255,255,255,.14);--scrim:rgba(0,0,0,.62)}
 html{scrollbar-color:rgba(255,200,0,.35) transparent;scrollbar-width:thin}
@@ -168,6 +168,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
 .chip.info{color:var(--info);border-color:rgba(154,199,232,.3);background:rgba(154,199,232,.08)}
 .chip.star{color:var(--star);border-color:rgba(255,200,0,.4);background:rgba(255,200,0,.1);text-shadow:0 0 10px rgba(255,200,0,.4)}
 .chip.team{color:var(--team);border-color:rgba(34,211,238,.4);background:rgba(34,211,238,.1)}
+.chip.love{color:var(--love);border-color:rgba(255,61,129,.4);background:rgba(255,61,129,.1)}
 .adm-row{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
 .adm-row.sel{border-color:var(--line-hi);background:rgba(255,255,255,.08)}
 .adm-match{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
@@ -356,6 +357,37 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
 .roster-need{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .roster-need .rn{width:34px;height:34px;border-radius:11px;border:1.5px dashed var(--line-hi);display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:12px}
 .roster-need .rn.filled{border-style:solid;border-color:rgba(34,211,238,.5);color:var(--team);background:rgba(34,211,238,.08)}
+/* ---------- КОММЕНТАРИИ ---------- */
+.cm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cm-title{font-size:13px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.cm-title i{color:var(--love);text-shadow:0 0 14px rgba(255,61,129,.45)}
+.cm-composer{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px;transition:.25s}
+.cm-composer:focus-within{border-color:rgba(255,61,129,.4);box-shadow:0 0 22px rgba(255,61,129,.08)}
+.cm-composer textarea{background:transparent;border:none;padding:0;resize:none;font-size:13px;line-height:1.5;min-height:44px}
+.cm-composer textarea:focus{box-shadow:none;border:none}
+.cm-bar{display:flex;align-items:center;gap:8px;margin-top:10px}
+.cm-count{font-size:10px;color:var(--text3);font-weight:700;font-variant-numeric:tabular-nums}
+.cm-count.warn{color:var(--warn)}
+.cm-send{padding:8px 16px;border-radius:11px;font-size:12px;font-weight:800;border:none;cursor:pointer;font-family:inherit;background:linear-gradient(135deg,#ff3d81,#ff6309);color:#2a0413;box-shadow:0 0 18px rgba(255,61,129,.3);transition:.2s}
+.cm-send:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.cm-send:active{transform:scale(.96)}
+.cm-item{display:flex;gap:10px;padding:11px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.03);margin-bottom:8px;animation:fadeUp .35s cubic-bezier(.22,1,.36,1) both}
+.cm-item.mine{border-color:rgba(255,61,129,.28);background:rgba(255,61,129,.045)}
+.cm-item.pending{opacity:.55}
+.cm-main{flex:1;min-width:0}
+.cm-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.cm-name{font-weight:700;font-size:12px;cursor:pointer}
+.cm-name:hover{text-shadow:0 0 12px var(--glow)}
+.cm-time{font-size:9.5px;color:var(--text3);font-weight:600}
+.cm-body{font-size:12.5px;color:var(--text2);line-height:1.5;word-break:break-word;white-space:pre-wrap}
+.cm-actions{display:flex;align-items:center;gap:6px;margin-top:8px}
+.cm-like{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text3);font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;transition:.2s}
+.cm-like:hover{border-color:rgba(255,61,129,.4);color:var(--love)}
+.cm-like.on{color:var(--love);border-color:rgba(255,61,129,.5);background:rgba(255,61,129,.12);box-shadow:0 0 14px rgba(255,61,129,.15)}
+.cm-del{margin-left:auto;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;transition:.2s}
+.cm-del:hover{color:var(--danger);border-color:rgba(232,154,154,.4);background:rgba(232,154,154,.1)}
+.cm-empty{text-align:center;padding:18px 10px;color:var(--text3);font-size:12px;border:1px dashed var(--line-hi);border-radius:15px}
+.cm-empty i{display:block;font-size:22px;opacity:.4;margin-bottom:8px;color:var(--love)}
 </style>
 </head>
 <body>
@@ -593,7 +625,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
         <h2 style="font-weight:700;font-size:19px;letter-spacing:-.02em"><i class="fas fa-trophy" style="color:var(--warn);text-shadow:0 0 20px rgba(232,212,138,.4)"></i> Рейтинг сезона</h2>
         <span class="online-chip"><span class="live-dot"></span><span id="onlineCountLadder">0</span> онлайн</span>
       </div>
-      <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Все игроки лиги · тег команды виден рядом с ником · нажми на игрока — откроется карточка</p>
+      <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Все игроки лиги · тег команды виден рядом с ником · нажми на игрока — откроется карточка с комментариями</p>
       <div class="lvl-now" id="lvlNow"></div>
       <div class="lvl-legend" id="lvlLegend"></div>
       <div class="section-label" style="margin-bottom:8px">Таблица уровней</div>
@@ -750,6 +782,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
         <button class="btn btn-ghost" onclick="openPlayerProfile(TG_ID)"><i class="fas fa-id-card" style="margin-right:6px;color:var(--text2)"></i>Моя карточка</button>
         <button class="btn btn-ghost" onclick="openReportModal()"><i class="fas fa-flag" style="margin-right:6px;color:var(--danger)"></i>Пожаловаться</button>
       </div>
+      <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="openPlayerProfile(TG_ID)"><i class="fas fa-comments" style="color:var(--love);margin-right:6px"></i>Комментарии профиля · <span id="myCommentsCount">0</span></button>
     </div>
 
     <div class="card">
@@ -914,6 +947,22 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
       <div class="stat-box"><div class="stat-box-val" id="ppStreak" style="color:var(--warn)">0</div><div class="stat-box-lbl">Серия</div></div>
     </div>
     <div id="ppActions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px"></div>
+
+    <div class="cm-head">
+      <div class="cm-title"><i class="fas fa-comments"></i> Комментарии <span class="chip love" id="pcCount">0</span></div>
+      <button class="edit-btn" style="width:30px;height:30px" title="Обновить" onclick="loadComments(true)"><i class="fas fa-rotate" style="font-size:11px"></i></button>
+    </div>
+    <div class="cm-composer">
+      <textarea id="pcInput" rows="2" maxlength="300" placeholder="Оставить комментарий игроку…" oninput="onCommentInput()" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();submitComment();}"></textarea>
+      <div class="cm-bar">
+        <span class="cm-count" id="pcCounter">0 / 300</span>
+        <span style="font-size:9.5px;color:var(--text3);flex:1">Ctrl + Enter — отправить</span>
+        <button class="cm-send" id="pcSend" disabled onclick="submitComment()"><i class="fas fa-paper-plane"></i> Отправить</button>
+      </div>
+    </div>
+    <div id="pcList"></div>
+    <button class="btn btn-ghost btn-block" id="pcMore" style="display:none;margin-bottom:16px;padding:9px;font-size:12px" onclick="loadComments(false)">Показать ещё</button>
+
     <div class="section-label">Динамика Elo</div>
     <div id="ppGraph" style="margin-bottom:16px"></div>
     <div class="section-label">Последние матчи</div>
@@ -937,7 +986,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,10,11,.
       <div class="how-step"><div class="num">3</div><div class="tx"><b>Код комнаты.</b> Капитан A создаёт закрытую комнату в Placeholder Shooter и вводит её код в лобби.</div></div>
       <div class="how-step"><div class="num">4</div><div class="tx"><b>Подключение.</b> Остальные копируют код кнопкой и вставляют его в игре, чтобы зайти в комнату.</div></div>
       <div class="how-step"><div class="num">5</div><div class="tx"><b>Результат.</b> После матча каждый отмечает «Победа» или «Поражение». Зачёт — когда ответы совпали.</div></div>
-      <div class="how-step"><div class="num">6</div><div class="tx"><b>Команды.</b> Для турниров 2v2/5v5 создай команду во вкладке «Команда», добавь игроков и зарегистрируй состав.</div></div>
+      <div class="how-step"><div class="num">6</div><div class="tx"><b>Команды и комментарии.</b> Для 2v2/5v5 собери команду во вкладке «Команда». В карточке игрока можно оставить комментарий и поставить лайк.</div></div>
     </div>
     <button class="btn btn-primary btn-block" style="margin-top:14px" onclick="closeModal('howModal');showSection('play')">Понятно, играть</button>
   </div>
@@ -1040,6 +1089,7 @@ function blip(freq,dur,type,vol){if(!soundOn)return;const c=ac();if(!c)return;co
 function tickSound(){blip(1500+Math.random()*300,.03,'square',.028);}
 function starSound(){if(!soundOn)return;[880,1174,1568].forEach((f,i)=>setTimeout(()=>blip(f,.14,'triangle',.06),i*80));}
 function teamSound(){if(!soundOn)return;[523,784].forEach((f,i)=>setTimeout(()=>blip(f,.12,'sine',.06),i*90));}
+function popSound(){if(!soundOn)return;blip(1046,.07,'sine',.05);setTimeout(()=>blip(1568,.09,'triangle',.04),60);}
 function winSound(r){if(!soundOn)return;const seq={common:[440],uncommon:[523,659],rare:[523,659,784],epic:[523,659,784,1046],legendary:[523,659,784,1046,1318],mythic:[392,523,659,784,1046,1568]}[r]||[440];seq.forEach((f,i)=>setTimeout(()=>blip(f,.16,'triangle',.06),i*90));}
 function toggleSound(){soundOn=!soundOn;const b=document.getElementById('sndBtn');b.classList.toggle('on',soundOn);b.innerHTML='<i class="fas fa-volume-'+(soundOn?'high':'xmark')+'"></i>';if(soundOn)blip(880,.08,'sine',.05);}
 
@@ -1167,12 +1217,12 @@ const CASE_POOL=[
 ];
 const AV_GRADS=[['#ff6309','#ff3d81'],['#22d3ee','#1e3a8a'],['#1ce400','#065f46'],['#ffc800','#ff6309'],['#ff3d81','#7c3aed'],['#9ac7e8','#334155'],['#e89a9a','#7f1d1d'],['#f5f5f7','#6e6e73']];
 const AV_EMOJI=['😎','🐲','🐺','👑','🔥','💀','🎯','⚡'];
-const TEAM_EMOJI=['🛡️','','🐲','','👑','️','🔥','💀','🌪️','🎯','','🦅'];
+const TEAM_EMOJI=['🛡️','🐺','🐲','⚔️','👑','🦁','🔥','💀','🌪️','🎯','🧊','🦅'];
 
 let profile={tgId:TG_ID,username:TG_USERNAME,gameNick:'',photo:TG_PHOTO,customAvatar:null,elo:1000,balance:0,wins:0,losses:0,matches:0,kills:0,deaths:0,streak:0,platform:'pc',league:'1v1',partyCode:null,partySize:1,inventory:[],friends:[],caseProgress:0,cases:1,premium:false,is_banned:false,equippedFrame:null,equippedBanner:null,drops:[]};
 let lobby={active:false,id:null,banned:[],map:null,vetoTurn:'a',status:'none',mySide:null,isCaptainA:false,serverData:'',seconds:2100,timer:null,claimStatus:'none',opponentId:null,opponentName:''};
 let searching=false,searchTimer=null,searchSec=0,allLadderRows=[];
-let lobbyCh=null,msgsCh=null,queueCh=null,partyCh=null,inviteCh=null,shopCh=null,admMatchCh=null,friendCh=null,myMatchCh=null,tourCh=null,teamCh=null;
+let lobbyCh=null,msgsCh=null,queueCh=null,partyCh=null,inviteCh=null,shopCh=null,admMatchCh=null,friendCh=null,myMatchCh=null,tourCh=null,teamCh=null,cmCh=null;
 let customShop=[],inviteQueue=[],currentInvite=null,pendingStatsMatch=null,ppUser=null,lastRemovedFriend=null,lastRemovedItem=null;
 let csFile=null,csFileUrl=null,admSel=new Set(),currentCat=null;
 let frIn=[],frOut=[];
@@ -1182,6 +1232,8 @@ let tourList=[],tourCounts={},curTour=null,curTourEntries=[];
 let myTeam=null,myTeamMembers=[],teamInvitesIn=[],teamInvitesOut=[],curTeamInvite=null,teamInviteQueue=[],teamLogoChoice='emoji:🛡️',teamSearchRows=[];
 let teamByUser={},teamsById={};
 let taChoice=null,taFile=null,taFileUrl=null;
+let pcProfileId=null,pcRows=[],pcLikes={},pcTotal=0,pcBusy=false,pcSending=false;
+const PC_PAGE=8;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
@@ -1193,12 +1245,21 @@ function toast(msg,err,actLabel,actFn,gold){
   clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),actLabel?6000:2800);
 }
 function copyText(text,ok){if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast(ok));else{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(ok);}}
-function closeModal(id){document.getElementById(id).classList.remove('open');if(id==='caseModal')stopCaseRAF();if(id==='howModal'){document.getElementById('howVideo').src='';}}
+function closeModal(id){document.getElementById(id).classList.remove('open');if(id==='caseModal')stopCaseRAF();if(id==='howModal'){document.getElementById('howVideo').src='';}if(id==='playerModal')unsubscribeComments();}
 function openModal(id){document.getElementById(id).classList.add('open');}
 function openSupport(){if(tg)tg.openTelegramLink('https://t.me/placeholderhub_support');}
 function openHowTo(){const w=document.getElementById('howVideoWrap');if(HOWTO_VIDEO_URL){document.getElementById('howVideo').src=HOWTO_VIDEO_URL;w.style.display='block';}else{w.style.display='none';}openModal('howModal');}
 function kd(k,d){return d>0?(k/d).toFixed(2):(k>0?k.toFixed(2):'0.00');}
 function hueFor(str){let h=0;const s=String(str||'ph');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;const P=['#22d3ee','#ff3d81','#ffc800','#1ce400','#ff6309','#9ac7e8','#e89a9a','#86d3a2'];return P[h%P.length];}
+function plural(n,a,b,c){const m=n%100;if(m>=11&&m<=14)return c;const k=n%10;return k===1?a:(k>=2&&k<=4?b:c);}
+function timeAgo(ts){
+  const s=Math.max(1,Math.floor((Date.now()-new Date(ts).getTime())/1000));
+  if(s<60)return 'только что';
+  const m=Math.floor(s/60);if(m<60)return m+' '+plural(m,'минуту','минуты','минут')+' назад';
+  const h=Math.floor(m/60);if(h<24)return h+' '+plural(h,'час','часа','часов')+' назад';
+  const d=Math.floor(h/24);if(d<7)return d+' '+plural(d,'день','дня','дней')+' назад';
+  return new Date(ts).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit'});
+}
 
 function allShopItems(cat){const k=KIND_OF[cat]||cat;return (BASE_SHOP[cat]||[]).concat(customShop.filter(i=>i.kind===k&&i.active));}
 function findShopItem(id){if(!id)return null;for(const k of ['frames','banners','colors']){const f=(BASE_SHOP[k]||[]).find(i=>i.id===id);if(f)return f;}return customShop.find(i=>i.id===id)||null;}
@@ -1769,6 +1830,7 @@ async function openPlayerProfile(key){
   document.getElementById('ppBannerChip').style.display='none';
   document.getElementById('ppGraph').innerHTML='<div style="text-align:center;color:var(--text3);padding:10px"><i class="fas fa-circle-notch spinning"></i></div>';
   document.getElementById('ppHistory').innerHTML='';document.getElementById('ppActions').innerHTML='';document.getElementById('ppCosm').innerHTML='';
+  document.getElementById('pcInput').value='';onCommentInput();
   let q=sb.from('users').select('*');
   if(/^\d+$/.test(String(key))||String(key).startsWith('g'))q=q.eq('id',String(key));else q=q.eq('username',String(key));
   const {data:u}=await q.single();
@@ -1810,6 +1872,9 @@ async function openPlayerProfile(key){
   document.getElementById('ppRank').textContent='#'+((count||0)+1);
   renderPlayerActions(u);
   document.getElementById('ppMeta').textContent=isAdmin?('Telegram ID: '+u.id):'';
+  pcProfileId=String(u.id);
+  await loadComments(true);
+  subscribeComments(pcProfileId);
   const ms=await fetchMatches(u.id);
   drawEloGraph(ms,document.getElementById('ppGraph'),'egSheet');
   drawHistory(ms,document.getElementById('ppHistory'),true);
@@ -1837,6 +1902,151 @@ function renderPlayerActions(u){
 }
 function reportFromSheet(un){closeModal('playerModal');openModal('reportModal');document.getElementById('reportTarget').value=un;}
 async function adminEditFromSheet(id){closeModal('playerModal');openModal('adminEditorModal');document.getElementById('admTargetId').value=id;const {data}=await sb.from('users').select('elo,balance').eq('id',id).single();if(data){document.getElementById('admElo').value=data.elo;document.getElementById('admBalance').value=data.balance;}}
+
+/* ================= КОММЕНТАРИИ ПРОФИЛЯ ================= */
+function onCommentInput(){
+  const el=document.getElementById('pcInput');
+  const len=el.value.length;
+  const c=document.getElementById('pcCounter');
+  c.textContent=len+' / 300';
+  c.classList.toggle('warn',len>260);
+  document.getElementById('pcSend').disabled=!el.value.trim()||pcSending||profile.is_banned;
+}
+function unsubscribeComments(){if(cmCh&&sb){sb.removeChannel(cmCh);cmCh=null;}pcProfileId=null;}
+function subscribeComments(pid){
+  if(!sb)return;if(cmCh)sb.removeChannel(cmCh);
+  cmCh=sb.channel('cm:'+pid)
+    .on('postgres_changes',{event:'*',schema:'public',table:'profile_comments',filter:'profile_id=eq.'+pid},()=>{if(pcProfileId===pid)loadComments(true);})
+    .on('postgres_changes',{event:'*',schema:'public',table:'comment_likes'},()=>{if(pcProfileId===pid)refreshLikes();})
+    .subscribe();
+}
+async function refreshLikes(){
+  if(!sb||!pcRows.length)return;
+  const ids=pcRows.filter(r=>!String(r.id).startsWith('tmp')).map(r=>r.id);
+  if(!ids.length)return;
+  const {data}=await sb.from('comment_likes').select('comment_id,user_id').in('comment_id',ids);
+  const map={};
+  (data||[]).forEach(l=>{const k=l.comment_id;map[k]=map[k]||{n:0,mine:false};map[k].n++;if(String(l.user_id)===TG_ID)map[k].mine=true;});
+  pcRows.forEach(r=>{pcLikes[r.id]=map[r.id]||{n:0,mine:false};});
+  renderComments();
+}
+async function loadComments(reset){
+  if(!sb||!pcProfileId)return;
+  if(pcBusy)return;pcBusy=true;
+  const pid=pcProfileId;
+  if(reset){pcRows=[];document.getElementById('pcList').innerHTML='<div class="cm-empty"><i class="fas fa-circle-notch spinning"></i>Загружаем комментарии…</div>';}
+  try{
+    const from=reset?0:pcRows.filter(r=>!String(r.id).startsWith('tmp')).length;
+    const [{data,error},cnt]=await Promise.all([
+      sb.from('profile_comments').select('*').eq('profile_id',pid).eq('deleted',false).order('created_at',{ascending:false}).range(from,from+PC_PAGE-1),
+      sb.from('profile_comments').select('id',{count:'exact',head:true}).eq('profile_id',pid).eq('deleted',false)
+    ]);
+    if(pcProfileId!==pid){pcBusy=false;return;}
+    if(error)throw error;
+    const rows=data||[];
+    pcRows=reset?rows:pcRows.filter(r=>!String(r.id).startsWith('tmp')).concat(rows);
+    pcTotal=cnt.count||pcRows.length;
+    const ids=rows.map(r=>r.id);
+    if(ids.length){
+      const {data:lk}=await sb.from('comment_likes').select('comment_id,user_id').in('comment_id',ids);
+      (lk||[]).forEach(l=>{const k=l.comment_id;pcLikes[k]=pcLikes[k]||{n:0,mine:false};});
+      ids.forEach(i=>{pcLikes[i]={n:0,mine:false};});
+      (lk||[]).forEach(l=>{pcLikes[l.comment_id].n++;if(String(l.user_id)===TG_ID)pcLikes[l.comment_id].mine=true;});
+    }
+    renderComments();
+  }catch(e){
+    document.getElementById('pcList').innerHTML='<div class="cm-empty"><i class="fas fa-triangle-exclamation"></i>Не удалось загрузить комментарии.<br>Выполни SQL-миграцию и нажми «Обновить».</div>';
+  }
+  pcBusy=false;
+}
+function renderComments(){
+  const box=document.getElementById('pcList');
+  document.getElementById('pcCount').textContent=pcTotal;
+  const more=document.getElementById('pcMore');
+  const realCount=pcRows.filter(r=>!String(r.id).startsWith('tmp')).length;
+  more.style.display=(realCount<pcTotal)?'block':'none';
+  if(!pcRows.length){
+    box.innerHTML='<div class="cm-empty"><i class="fas fa-comment-dots"></i>Комментариев пока нет.<br>Будь первым — напиши что-нибудь игроку.</div>';
+    return;
+  }
+  box.innerHTML=pcRows.map(c=>{
+    const pending=String(c.id).startsWith('tmp');
+    const mine=String(c.author_id)===TG_ID;
+    const lk=pcLikes[c.id]||{n:0,mine:false};
+    const u={username:c.author_name,photo_url:c.author_photo,custom_avatar:c.author_custom,equipped_frame:c.author_frame};
+    const tm=teamByUser[String(c.author_id)];
+    const canDel=!pending&&(mine||isAdmin);
+    return '<div class="cm-item'+(mine?' mine':'')+(pending?' pending':'')+'">'+avatarHTML(u,34)+
+      '<div class="cm-main"><div class="cm-top">'+renderLevelBadge(c.author_elo||1000,18)+
+      '<span class="cm-name" onclick="openPlayerProfile(\''+esc(c.author_id)+'\')">'+(tm?'<span class="ttag-inline">['+esc(tm.tag||'—')+']</span>':'')+esc(c.author_name||'Игрок')+'</span>'+
+      (mine?'<span class="chip love" style="padding:1px 7px;font-size:8px">вы</span>':'')+
+      '<span class="cm-time">'+(pending?'отправка…':timeAgo(c.created_at))+'</span></div>'+
+      '<div class="cm-body">'+esc(c.body)+'</div>'+
+      (pending?'':'<div class="cm-actions"><button class="cm-like'+(lk.mine?' on':'')+'" onclick="toggleCommentLike('+c.id+')"><i class="fa'+(lk.mine?'s':'r')+' fa-heart"></i> '+lk.n+'</button>'+
+      (canDel?'<button class="cm-del" title="Удалить" onclick="deleteComment('+c.id+')"><i class="fas fa-trash"></i></button>':'')+'</div>')+
+      '</div></div>';
+  }).join('');
+}
+async function submitComment(){
+  if(!sb||!pcProfileId||pcSending)return;
+  if(profile.is_banned)return toast('Аккаунт заблокирован — комментарии недоступны',true);
+  const el=document.getElementById('pcInput');
+  const body=el.value.trim();
+  if(!body)return;
+  if(body.length>300)return toast('Максимум 300 символов',true);
+  pcSending=true;onCommentInput();
+  const tmp={id:'tmp_'+Date.now(),profile_id:pcProfileId,author_id:TG_ID,author_name:profile.username,author_photo:profile.photo,author_custom:profile.customAvatar,author_frame:profile.equippedFrame,author_elo:profile.elo,body,created_at:new Date().toISOString()};
+  pcRows.unshift(tmp);pcTotal++;renderComments();
+  el.value='';
+  const {error}=await sb.from('profile_comments').insert({profile_id:pcProfileId,author_id:TG_ID,author_name:profile.username,author_photo:profile.photo,author_custom:profile.customAvatar,author_frame:profile.equippedFrame,author_elo:profile.elo,body});
+  pcSending=false;
+  if(error){
+    pcRows=pcRows.filter(r=>r.id!==tmp.id);pcTotal=Math.max(0,pcTotal-1);renderComments();
+    el.value=body;onCommentInput();
+    toast('Ошибка: '+error.message,true);return;
+  }
+  popSound();toast('Комментарий опубликован 💬');
+  try{tg.HapticFeedback.impactOccurred('light');}catch(e){}
+  await loadComments(true);
+  loadMyCommentsCount();
+}
+async function toggleCommentLike(id){
+  if(!sb)return;
+  const cur=pcLikes[id]||{n:0,mine:false};
+  pcLikes[id]={n:cur.n+(cur.mine?-1:1),mine:!cur.mine};
+  renderComments();
+  if(cur.mine){
+    const {error}=await sb.from('comment_likes').delete().eq('comment_id',id).eq('user_id',TG_ID);
+    if(error){pcLikes[id]=cur;renderComments();toast('Ошибка: '+error.message,true);}
+  }else{
+    const {error}=await sb.from('comment_likes').insert({comment_id:id,user_id:TG_ID});
+    if(error){pcLikes[id]=cur;renderComments();toast('Ошибка: '+error.message,true);}
+    else{blip(1318,.06,'sine',.04);try{tg.HapticFeedback.impactOccurred('light');}catch(e){}}
+  }
+}
+async function deleteComment(id){
+  if(!sb)return;
+  const row=pcRows.find(r=>r.id===id);
+  if(!row)return;
+  if(String(row.author_id)!==TG_ID&&!isAdmin)return toast('Можно удалять только свои комментарии',true);
+  const {error}=await sb.from('profile_comments').update({deleted:true}).eq('id',id);
+  if(error){toast('Ошибка: '+error.message,true);return;}
+  pcRows=pcRows.filter(r=>r.id!==id);pcTotal=Math.max(0,pcTotal-1);renderComments();
+  loadMyCommentsCount();
+  toast('Комментарий удалён',false,'Вернуть',async()=>{
+    await sb.from('profile_comments').update({deleted:false}).eq('id',id);
+    toast('Комментарий восстановлен');
+    if(pcProfileId)await loadComments(true);
+    loadMyCommentsCount();
+  });
+}
+async function loadMyCommentsCount(){
+  if(!sb)return;
+  try{
+    const {count}=await sb.from('profile_comments').select('id',{count:'exact',head:true}).eq('profile_id',TG_ID).eq('deleted',false);
+    document.getElementById('myCommentsCount').textContent=count||0;
+  }catch(e){}
+}
 
 async function renderFriends(){
   document.getElementById('refLink').value='https://t.me/ph_faceit_bot?start=ref_'+TG_ID;
@@ -2295,7 +2505,7 @@ function renderProfile(){
   document.getElementById('adminMatchesCard').style.display=isAdmin?'block':'none';
   document.getElementById('adminShopCard').style.display=isAdmin?'block':'none';
   if(isAdmin){loadDisputes();loadAdminMatches();renderCsPreview();renderCsList();}
-  applyCosmetics();checkPendingStats();
+  applyCosmetics();checkPendingStats();loadMyCommentsCount();
   fetchMatches(TG_ID).then(ms=>{drawEloGraph(ms,document.getElementById('eloGraph'),'egMain');drawHistory(ms,document.getElementById('historyList'),false);});
 }
 async function saveGameNick(){const v=document.getElementById('gameNickInput').value.trim();profile.gameNick=v;saveLocal();await syncUser();renderHeader();renderProfile();toast(v?'Игровой ID: '+v:'Удалён');}
@@ -2381,7 +2591,6 @@ async function saveTeamEdit(){
   await sb.from('teams').update({name,tag,logo:myTeam.logo,updated_at:new Date().toISOString()}).eq('id',myTeam.id);
   toast('Команда обновлена');await loadMyTeam();
 }
-/* ---- аватар команды ---- */
 function openTeamAvatar(){
   if(!myTeam||myTeam.captain_id!==TG_ID)return toast('Менять лого может только капитан',true);
   taChoice=myTeam.logo||'emoji:🛡️';taFile=null;
@@ -2755,7 +2964,7 @@ function subscribeTours(){
   setLeague(profile.league);setPlatform(profile.platform);
   if(profile.is_banned)showBan();
   subscribeParty();subscribeInvites();subscribeShop();subscribeAdminMatches();subscribeFriends();subscribeMyMatches();subscribePresence();subscribeTours();subscribeTeam();
-  await heartbeat();await refreshOnline();await loadTournaments();await loadMyTeam();
+  await heartbeat();await refreshOnline();await loadTournaments();await loadMyTeam();await loadMyCommentsCount();
   setInterval(()=>{heartbeat();},25000);
   setInterval(()=>{refreshOnline();},12000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){heartbeat();pushPresence();}});
