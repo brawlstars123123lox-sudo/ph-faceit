@@ -1917,6 +1917,8 @@ if(frIn.length){h+='<div class="section-label" style="color:var(--warn)">Вхо�
 if(frOut.length){h+='<div class="section-label" style="margin-top:'+(frIn.length?'12px':'0')+'">Исходящие запросы</div>'+frOut.map(function(r){return '<span class="chip" style="margin:0 6px 6px 0">'+esc(r.to_name)+' · ожидает <button style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:10px" onclick="cancelFriendRequest('+r.id+')">✕</button></span>';}).join('');}
 box.innerHTML=h;
 }
+let searchPoll=null;
+
 async function toggleMatchmaking(){
 if(!sb)return toast('Supabase не подключён',true);
 if(profile.is_banned)return toast('Аккаунт заблокирован — поиск недоступен',true);
@@ -1929,19 +1931,49 @@ btn.style.background='linear-gradient(180deg,#3a3a3c,#2c2c2e)';btn.style.color='
 searchTimer=setInterval(function(){searchSec++;document.getElementById('queueTime').textContent=searchSec+'s';},1000);
 pushPresence();
 subscribeQueue();
+clearInterval(searchPoll);
+searchPoll=setInterval(checkMatchWhileSearching,4000);
 var res=await sb.rpc('find_match',{p_user_id:TG_ID,p_username:profile.username,p_league:profile.league,p_platform:profile.platform,p_elo:profile.elo,p_party_code:profile.partyCode});
 if(res.error){toast('Ошибка: '+res.error.message,true);cancelSearch();return;}
-if(res.data){await openLobby(res.data);}else{toast('Ищем соперника '+(profile.elo-ELO_WINDOW)+'–'+(profile.elo+ELO_WINDOW)+' ELO...');refreshOnline();}
+if(res.data){await cancelSearch();await openLobby(res.data);}
+else{toast('Ищем соперника '+(profile.elo-ELO_WINDOW)+'–'+(profile.elo+ELO_WINDOW)+' ELO...');refreshOnline();checkMatchWhileSearching();}
 }else{cancelSearch();toast('Поиск отменён');}
 }
-async function cancelSearch(){searching=false;clearInterval(searchTimer);resetFindBtn();try{if(sb)await sb.rpc('cancel_match',{p_user_id:TG_ID});}catch(e){}if(queueCh&&sb){try{sb.removeChannel(queueCh);}catch(e){}}queueCh=null;pushPresence();}
+
+async function cancelSearch(){
+searching=false;clearInterval(searchTimer);clearInterval(searchPoll);searchPoll=null;resetFindBtn();
+try{if(sb)await sb.rpc('cancel_match',{p_user_id:TG_ID});}catch(e){}
+if(queueCh&&sb){try{sb.removeChannel(queueCh);}catch(e){}}queueCh=null;pushPresence();
+}
+
 function resetFindBtn(){var btn=document.getElementById('findBtn');btn.innerHTML='<i class="fas fa-play"></i> Найти матч';btn.style.background='';btn.style.color='';btn.classList.remove('pulse');document.getElementById('queueTime').textContent='—';}
+
 function subscribeQueue(){
 if(!sb)return;
 if(queueCh){try{sb.removeChannel(queueCh);}catch(e){}}
-queueCh=sb.channel('queue:'+TG_ID).on('postgres_changes',{event:'INSERT',schema:'public',table:'lobbies'},function(p){var l=p.new;var inA=(l.team_a||[]).some(function(m){return String(m.id)===TG_ID;});var inB=(l.team_b||[]).some(function(m){return String(m.id)===TG_ID;});if(inA||inB){cancelSearch();openLobby(l.id);}}).subscribe();
+queueCh=sb.channel('queue:'+TG_ID).on('postgres_changes',{event:'INSERT',schema:'public',table:'lobbies'},function(p){
+var l=p.new;
+var inA=(l.team_a||[]).some(function(m){return String(m.id)===TG_ID;});
+var inB=(l.team_b||[]).some(function(m){return String(m.id)===TG_ID;});
+if(inA||inB){cancelSearch();openLobby(l.id);}
+}).subscribe(function(st){if(st==='SUBSCRIBED')checkMatchWhileSearching();});
+}
+
+async function findMyActiveLobby(){
+if(!sb)return null;
+try{
+var res=await sb.from('lobbies').select('id,team_a,team_b,status,claim_status').in('status',['veto','playing','timeout']).order('created_at',{ascending:false}).limit(20);
+return (res.data||[]).find(function(l){return l.claim_status!=='disputed'&&((l.team_a||[]).some(function(m){return String(m.id)===TG_ID;})||(l.team_b||[]).some(function(m){return String(m.id)===TG_ID;}));})||null;
+}catch(e){return null;}
+}
+
+async function checkMatchWhileSearching(){
+if(!searching)return;
+var mine=await findMyActiveLobby();
+if(mine&&searching){await cancelSearch();openLobby(mine.id);}
 }
 async function openLobby(lobbyId){
+if(lobby.active&&String(lobby.id)===String(lobbyId))return;
 if(!sb)return;
 var res=await sb.from('lobbies').select('*').eq('id',lobbyId).single();
 var l=res.data;
@@ -2117,6 +2149,20 @@ if(lobby.status==='timeout'||lobby.resolving)return toast('Время вышло
 if(lobby.status!=='playing')return toast('Сначала завершите выбор карты',true);
 try{var r=await sb.rpc('submit_report',{p_lobby_id:lobby.id,p_user_id:TG_ID,p_result:res});if(r.error){toast('Ошибка: '+r.error.message,true);return;}toast(res==='win'?'Ты отметил победу. Ждём ответ соперника.':'Ты отметил поражение. Ждём ответ соперника.');}catch(e){toast('Ошибка: '+e.message,true);}
 }
+let autoDisputeSent=null;
+async function maybeAutoDispute(l){
+if(!sb||!l||!l.id)return;
+if(l.claim_status==='disputed'||l.status==='completed'||l.status==='cancelled')return;
+if(autoDisputeSent===l.id)return;
+autoDisputeSent=l.id;
+var reason='Авто-спор: оба отметили «'+(l.report_a==='win'?'победа':'поражение')+'»';
+try{
+var r=await sb.rpc('open_dispute',{p_lobby_id:l.id,p_user_id:TG_ID,p_reason:reason});
+if(r.error){await sb.from('lobbies').update({claim_status:'disputed',dispute_reason:reason,updated_at:new Date().toISOString()}).eq('id',l.id).neq('claim_status','disputed');}
+}catch(e){
+try{await sb.from('lobbies').update({claim_status:'disputed',dispute_reason:reason,updated_at:new Date().toISOString()}).eq('id',l.id).neq('claim_status','disputed');}catch(e2){}
+}
+}
 function updateClaimUI(l){
 var banner=document.getElementById('claimBanner'),text=document.getElementById('claimText'),actions=document.getElementById('claimActions'),cancel=document.getElementById('claimCancel');
 var my=lobby.mySide==='a'?l.report_a:l.report_b;var opp=lobby.mySide==='a'?l.report_b:l.report_a;
@@ -2127,6 +2173,7 @@ if(!my&&!opp){banner.style.display='none';return;}
 banner.style.display='block';
 if(my&&!opp){text.innerHTML='⏳ Ты отметил '+label(my)+'. Ждём ответа соперника...';cancel.style.display='block';actions.style.display='none';}
 else if(!my&&opp){text.innerHTML='📣 Соперник отметил '+label(opp)+'. Нажми «Победа» или «Поражение» ниже, чтобы подтвердить.';cancel.style.display='none';actions.style.display='grid';}
+else if(my===opp){text.innerHTML='⚠ Вы оба отметили «'+label(my)+'» — это спор. Передаём админу…';cancel.style.display='none';actions.style.display='grid';maybeAutoDispute(l);}
 else{text.innerHTML='✅ Ответы совпали — засчитываем результат...';cancel.style.display='none';actions.style.display='none';}
 }
 async function cancelReport(){if(!lobby.id||!sb)return;try{var r=await sb.rpc('cancel_report',{p_lobby_id:lobby.id,p_user_id:TG_ID});if(r.error){toast('Ошибка: '+r.error.message,true);return;}toast('Ответ отменён');}catch(e){toast('Ошибка: '+e.message,true);}}
@@ -2136,6 +2183,7 @@ var reason=prompt('Причина спора (чит, скриншот, нече
 try{var r=await sb.rpc('open_dispute',{p_lobby_id:lobby.id,p_user_id:TG_ID,p_reason:reason});if(r.error){toast('Ошибка: '+r.error.message,true);return;}closeLobby();toast('Спор открыт — лобби закрыто. Админ рассмотрит матч.',true);renderProfile();}catch(e){toast('Ошибка: '+e.message,true);}
 }
 function closeLobby(){
+autoDisputeSent=null;
 lobby.active=false;clearInterval(lobby.timer);lobby.timer=null;
 if(lobby.retryT){clearTimeout(lobby.retryT);lobby.retryT=null;}
 lobby.resolving=false;lobby.startedAt=null;
@@ -2910,6 +2958,7 @@ if(admMatchCh){try{sb.removeChannel(admMatchCh);}catch(e){}}
 admMatchCh=sb.channel('admMatches')
 .on('postgres_changes',{event:'INSERT',schema:'public',table:'matches'},function(p){toast('Новый матч: '+p.new.username+' vs '+p.new.opponent);loadAdminMatches();})
 .on('postgres_changes',{event:'UPDATE',schema:'public',table:'matches'},function(){loadAdminMatches();})
+.on('postgres_changes',{event:'UPDATE',schema:'public',table:'lobbies'},function(){loadDisputes();})
 .subscribe();
 }
 async function adminSetWinner(lobbyId,userId){
