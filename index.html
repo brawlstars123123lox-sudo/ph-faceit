@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>PLACEHOLDER HUB</title>
+<!-- Supabase (выполни один раз): alter table public.users add column if not exists banned_until timestamptz; -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -466,6 +467,7 @@ nav>div{max-width:var(--shell);margin:0 auto}
 .dsp-elo{font-size:10px;color:var(--text3);display:flex;align-items:center;gap:4px;margin-top:2px}
 .dsp-reason{font-size:11px;color:var(--text2);line-height:1.5;margin-top:10px;padding:9px 11px;border-radius:12px;background:rgba(232,154,154,.07);border:1px solid rgba(232,154,154,.22)}
 .dsp-actions{display:flex;gap:8px;margin-top:10px}
+/* ---------- ЦЕНТР СПОРОВ: детальный разбор ---------- */
 .ds-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .ds-side{border:1px solid var(--line);border-radius:16px;padding:12px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:8px}
 .ds-side .sh{font-size:9.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3)}
@@ -477,7 +479,6 @@ nav>div{max-width:var(--shell);margin:0 auto}
 .ev-thumb:hover{transform:scale(1.05);border-color:var(--warn);box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .ds-chat{max-height:150px}
 .ds-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
-.tour-live-banner{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.08)}
 @media(max-width:520px){.dsp-grid{grid-template-columns:1fr}.dsp-vs{padding:2px}.ds-sides{grid-template-columns:1fr}.ds-actions{grid-template-columns:1fr}}
 @media (min-width:760px){
 .map-pool{grid-template-columns:repeat(3,1fr)}
@@ -1476,7 +1477,7 @@ let csFile=null,csFileUrl=null,admSel=new Set(),currentCat=null;
 let frIn=[],frOut=[];
 let caseSpinning=false,caseRAF=null;
 let avChoice=null,avFile=null,avFileUrl=null;
-let tourList=[],tourCounts={},curTour=null,curTourEntries=[],tourPrevStatus={};
+let tourList=[],tourCounts={},curTour=null,curTourEntries=[];
 let myTeam=null,myTeamMembers=[],teamInvitesIn=[],teamInvitesOut=[],curTeamInvite=null,teamInviteQueue=[],teamLogoChoice='emoji:🛡️',teamSearchRows=[];
 let teamByUser={},teamsById={};
 let taChoice=null,taFile=null,taFileUrl=null;
@@ -1567,10 +1568,10 @@ var name=(u&&(u.username||u.first_name))||'?';
 var initial=(String(name).replace('@','')||'?').charAt(0).toUpperCase();
 var fr=u&&u.equipped_frame?findShopItem(u.equipped_frame):null;
 el.classList.remove('has-photo');
-var baseStyle='width:'+size+'px;height:'+size+'px;';
+var baseStyle='';
 if(fr)baseStyle+='box-shadow:'+(frameRing(fr)||'')+';';
 baseStyle+=avatarBgStyle(spec);
-baseStyle+='font-size:'+Math.max(10,Math.round(size*(spec.kind==='emoji'?.5:.38)))+'px;';
+baseStyle+='font-size:'+Math.max(10,Math.round((size||56)*(spec.kind==='emoji'?.5:.38)))+'px;';
 el.setAttribute('style',baseStyle);
 el.innerHTML=avatarInner(spec,initial)+((fr&&fr.image_url)?'<img class="av-frame" src="'+esc(fr.image_url)+'" alt="" onerror="this.remove()">':'');
 }
@@ -1958,7 +1959,7 @@ async function cancelFriendRequest(id){if(!sb)return;await sb.from('friend_reque
 function renderFriendRequests(){
 var box=document.getElementById('friendRequestsBox');var h='';
 if(frIn.length){h+='<div class="section-label" style="color:var(--warn)">Входящие запросы · '+frIn.length+'</div>'+frIn.map(function(r){return '<div class="friend-row req">'+avatarHTML({username:r.from_name},34)+'<span class="fn" onclick="openPlayerProfile(\''+esc(r.from_id)+'\')">'+esc(r.from_name)+'</span><button class="btn btn-success" style="padding:6px 12px;font-size:11px" onclick="acceptFriendRequest('+r.id+')">Принять</button><button class="btn btn-ghost" style="padding:6px 10px;font-size:11px;color:var(--danger)" onclick="declineFriendRequest('+r.id+')">✕</button></div>';}).join('');}
-if(frOut.length){h+='<div class="section-label" style="margin-top:'+(frIn.length?'12px':'0')+'">Исходящие запросы</div>'+frOut.map(function(r){return '<span class="chip" style="margin:0 6px 6px 0">'+esc(r.to_name)+' · ожидает <button style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:10px" onclick="cancelFriendRequest('+r.id+')">✕</button></span>';}).join('');}
+if(frOut.length){h+='<div class="section-label" style="margin-top:'+(frIn.length?'12px':'0')+'">Исходящие запросы</div>'+frOut.map(function(r){return '<span class="chip" style="margin:0 6px 6px 0">'+esc(r.to_name)+' · ожидание <button style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:10px" onclick="cancelFriendRequest('+r.id+')">✕</button></span>';}).join('');}
 box.innerHTML=h;
 }
 let searchPoll=null;
@@ -2167,6 +2168,7 @@ msgsCh=sb.channel('msgs:'+id).on('postgres_changes',{event:'INSERT',schema:'publ
 }
 function addChatMsg(author,text,color){var c=document.getElementById('lobbyChat');if(c.querySelector('i'))c.innerHTML='';var d=document.createElement('div');d.innerHTML='<span style="color:'+(color||'#f5f5f7')+';font-weight:600">'+esc(author)+':</span> <span style="color:var(--text2)">'+esc(text)+'</span>';c.appendChild(d);c.scrollTop=c.scrollHeight;}
 async function sendChat(){var i=document.getElementById('chatInput');var t=i.value.trim();if(!t)return;i.value='';addChatMsg(profile.username,t);try{if(sb)await sb.from('lobby_messages').insert({user_id:TG_ID,username:profile.username,message:t,lobby_id:lobby.id});}catch(e){}}
+/* ---------- ДОКАЗАТЕЛЬСТВА (СКРИНШОТЫ) ---------- */
 function openEvidenceUpload(lobbyId){
 evLobbyId=lobbyId;
 var inp=document.getElementById('evFile');
@@ -3147,6 +3149,7 @@ if(ur.error&&!nb)await sb.from('users').update({is_banned:false}).eq('id',id);
 if(String(id)===TG_ID){profile.is_banned=nb;profile.bannedUntil=null;saveLocal();if(nb)showBan();else hideBan();}
 toast(nb?'Игрок забанен':'Бан снят');
 }
+/* ================= ЦЕНТР СПОРОВ ================= */
 function openDisputesView(){
 if(!isAdmin)return toast('Нет прав',true);
 showSection('profile');
@@ -3181,7 +3184,7 @@ var lids=disputeRows.map(function(l){return l.id;});
 var evr=await sb.from('match_evidence').select('lobby_id').in('lobby_id',lids);
 (evr.data||[]).forEach(function(e){evc[e.lobby_id]=(evc[e.lobby_id]||0)+1;});
 }catch(e){}
-dsCache.lobbies=disputeRows;
+dsCache.lobs=disputeRows;
 list.innerHTML=disputeRows.map(function(l){return disputeCardHtml(l,um,evc[l.id]||0);}).join('');
 }catch(e){console.warn('loadDisputes:',e);}
 dspBusy=false;
@@ -3228,6 +3231,7 @@ if(res.error){toast('Ошибка: '+res.error.message,true);return;}
 banSound();toast('Матч отменён без зачёта',true);
 await loadDisputes();loadMyDisputes();
 }
+/* ---------- Детальный разбор спора ---------- */
 async function openDisputeModal(id){
 if(!isAdmin||!sb)return toast('Нет прав',true);
 var l=disputeRows.find(function(x){return x.id===id;});
@@ -3247,4 +3251,40 @@ var rep=side==='a'?l.report_a:l.report_b;
 var repChip=rep==='win'?'<span class="chip bad">заявил победу</span>':rep==='loss'?'<span class="chip ok">заявил поражение</span>':'<span class="chip warn">не ответил</span>';
 var rows=members.map(function(m,i){
 var mm=ms.find(function(x){return String(x.user_id)===String(m.id);});
-return '<div class="ds-mrow">'+avatarHTML({username:m.username},24)+'<span
+return '<div class="ds-mrow">'+avatarHTML({username:m.username},24)+'<span class="nm">'+esc(m.username)+(i===0?' 👑':'')+'</span>'+
+(mm?'<span class="chip info">K/D '+mm.kills+'/'+mm.deaths+'</span><span class="chip '+({pending:'warn',submitted:'info',flagged:'bad',verified:'ok',rejected:'bad'}[mm.stats_status]||'')+'">'+({pending:'⏳ отчёт',submitted:'на проверке',flagged:'🚩 флаг',verified:'✅',rejected:'⛔'}[mm.stats_status]||mm.stats_status)+'</span>':'<span class="chip warn">нет отчёта</span>')+'</div>';
+}).join('');
+return '<div class="ds-side"><div class="sh">Команда '+side.toUpperCase()+' · капитан '+esc((members[0]||{}).username||'—')+'</div>'+repChip+(rows||'<div style="font-size:11px;color:var(--text3)">состав пуст</div>')+'</div>';
+}
+function dsAnalysis(l,ms){
+var w=[];
+if(l.report_a==='win'&&l.report_b==='win')w.push(['bad','Оба заявили победу']);
+if(l.report_a==='loss'&&l.report_b==='loss')w.push(['bad','Оба заявили поражение']);
+if(!l.report_a||!l.report_b)w.push(['warn','Есть незаполненный ответ']);
+var ma=ms.filter(function(m){return (l.team_a||[]).some(function(t){return String(t.id)===String(m.user_id);});});
+var mb=ms.filter(function(m){return (l.team_b||[]).some(function(t){return String(t.id)===String(m.user_id);});});
+if(ma.length&&mb.length){
+var ka=ma.reduce(function(s,x){return s+(x.kills||0);},0),da=ma.reduce(function(s,x){return s+(x.deaths||0);},0);
+var kb=mb.reduce(function(s,x){return s+(x.kills||0);},0),db=mb.reduce(function(s,x){return s+(x.deaths||0);},0);
+if(ka!==db||kb!==da)w.push(['bad','K/D сторон не сходится ('+ka+'/'+da+' против '+kb+'/'+db+')']);
+if(ka>=40||kb>=40||(ka>=20&&da<=1)||(kb>=20&&db<=1))w.push(['bad','Аномальный K/D — сверь со скриншотами']);
+}else w.push(['warn','Отчёт K/D есть не у обеих сторон']);
+var nA=Math.max(1,(l.team_a||[]).length),nB=Math.max(1,(l.team_b||[]).length);
+var eloA=(l.team_a||[]).reduce(function(s,m){return s+(m.elo||1000);},0)/nA;
+var eloB=(l.team_b||[]).reduce(function(s,m){return s+(m.elo||1000);},0)/nB;
+if(Math.abs(eloA-eloB)>250)w.push(['info','Большая разница ELO ('+Math.round(eloA)+' vs '+Math.round(eloB)+')']);
+return w;
+}
+function renderDisputeModal(l,ms,msgs,ev){
+var warns=dsAnalysis(l,ms);
+var b=document.getElementById('dsBody');
+b.innerHTML=
+'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"><span class="chip info">'+esc(l.league||'1v1')+'</span><span class="chip">'+esc(l.selected_map||'карта не выбрана')+'</span><span class="chip">'+({pc:'ПК',mobile:'Телефон',cross:'Кроссплей'}[l.platform||'pc']||'ПК')+'</span><span class="cm-time">создано '+timeAgo(l.created_at)+'</span>'+(l.resolved_by?'<span class="chip ok">вердикт вынесен</span>':'')+'</div>'+
+(l.dispute_reason?'<div class="dsp-reason">Причина спора: '+esc(l.dispute_reason)+'</div>':'')+
+'<div class="ds-sides">'+dsSide(l,ms,'a')+dsSide(l,ms,'b')+'</div>'+
+'<div class="ds-warns">'+(warns.length?warns.map(function(x){return '<span class="chip '+x[0]+'">'+esc(x[1])+'</span>';}).join(''):'<span class="chip ok">Явных противоречий не найдено</span>')+'</div>'+
+'<div class="section-label">Доказательства · '+ev.length+'</div><div class="ev-grid" id="dsEvGrid">'+(ev.length?ev.map(function(e){return '<a href="'+esc(e.url)+'" target="_blank" rel="noopener"><img class="ev-thumb" src="'+esc(e.url)+'" title="'+esc(e.username||'')+'"></a>';}).join(''):'<div style="font-size:11px;color:var(--text3)">Скриншотов пока нет — игроки могут приложить их из профиля или лобби.</div>')+'</div>'+
+'<details style="margin-bottom:12px"><summary style="cursor:pointer;font-size:11px;color:var(--text2);font-weight:700">Чат лобби ('+msgs.length+')</summary><div class="chat-box ds-chat" style="margin-top:8px">'+(msgs.length?msgs.map(function(m){return '<div><span style="font-weight:700;color:var(--text)">'+esc(m.username||'?')+':</span> <span style="color:var(--text2)">'+esc(m.message)+'</span></div>';}).join(''):'<div style="color:var(--text3);font-size:11px">Сообщений нет</div>')+'</div></details>'+
+(l.claim_status==='disputed'?
+'<div class="section-label">Комментарий к вердикту</div><textarea id="dsNote" rows="2" maxlength="200" placeholder="Например: проверил скриншоты, счёт сходится, победа A..." style="resize:none"></textarea>'+
+'<div class="ds-actions"><button class="btn btn-success" onclick="dsResolve(\'a\')"><i class="fas fa-trophy"></i> Победа A</button><button class="btn btn-success" onclick="dsResolve(\'b\')"><i class="fas fa-trophy"></i> Победа B</button><button class="btn btn-danger"
