@@ -123,7 +123,7 @@ input[type=checkbox]{width:auto;accent-color:#22d3ee}
 .modal{position:fixed;inset:0;z-index:100;background:var(--scrim);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:none;align-items:center;justify-content:center;padding:20px}
 .modal.open{display:flex}
 .modal-card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line-hi);border-radius:24px;padding:24px;width:100%;max-width:340px;box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 60px rgba(255,255,255,.05);animation:fadeUp .35s cubic-bezier(.22,1,.36,1);max-height:88vh;overflow-y:auto}
-.modal-card.wide{max-width:440px}
+.modal-card.wide{max-width:480px}
 .modal.sheet{align-items:flex-end;padding:0}
 .sheet-card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line-hi);border-bottom:none;border-radius:26px 26px 0 0;padding:14px 18px 30px;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;box-shadow:0 -20px 70px rgba(0,0,0,.7),0 0 60px rgba(255,255,255,.05);animation:sheetUp .42s cubic-bezier(.22,1,.36,1)}
 @keyframes sheetUp{from{transform:translateY(46px);opacity:0}to{transform:none;opacity:1}}
@@ -454,6 +454,32 @@ nav>div{max-width:var(--shell);margin:0 auto}
 .elo-window{display:flex;align-items:center;gap:8px;background:rgba(255,200,0,.06);border:1px solid rgba(255,200,0,.26);border-radius:13px;padding:9px 12px;margin-bottom:12px}
 .elo-window .ew-t{font-size:11px;color:var(--text2);line-height:1.45}
 .elo-window .ew-t b{color:var(--star)}
+.dsp-card{border:1px solid rgba(232,212,138,.32);border-radius:18px;padding:14px;margin-bottom:10px;background:radial-gradient(110% 120% at 0% 0%,rgba(232,212,138,.09),transparent 55%),linear-gradient(180deg,var(--surface2),var(--surface));position:relative;overflow:hidden}
+.dsp-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--warn),var(--danger))}
+.dsp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.dsp-meta{font-size:10px;color:var(--text3);font-weight:600}
+.dsp-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.dsp-vs{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:var(--text3)}
+.dsp-side{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.dsp-player{display:flex;align-items:center;gap:9px;cursor:pointer;min-width:0}
+.dsp-player:hover .dsp-name{text-shadow:0 0 12px var(--glow)}
+.dsp-name{font-weight:700;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsp-elo{font-size:10px;color:var(--text3);display:flex;align-items:center;gap:4px;margin-top:2px}
+.dsp-reason{font-size:11px;color:var(--text2);line-height:1.5;margin-top:10px;padding:9px 11px;border-radius:12px;background:rgba(232,154,154,.07);border:1px solid rgba(232,154,154,.22)}
+.dsp-actions{display:flex;gap:8px;margin-top:10px}
+/* ---------- ЦЕНТР СПОРОВ: детальный разбор ---------- */
+.ds-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.ds-side{border:1px solid var(--line);border-radius:16px;padding:12px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:8px}
+.ds-side .sh{font-size:9.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3)}
+.ds-mrow{display:flex;align-items:center;gap:7px;font-size:11px;flex-wrap:wrap}
+.ds-mrow .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-warns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ev-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.ev-thumb{width:92px;height:58px;border-radius:10px;object-fit:cover;border:1px solid var(--line-hi);cursor:pointer;transition:.2s;display:block}
+.ev-thumb:hover{transform:scale(1.05);border-color:var(--warn);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.ds-chat{max-height:150px}
+.ds-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+@media(max-width:520px){.dsp-grid{grid-template-columns:1fr}.dsp-vs{padding:2px}.ds-sides{grid-template-columns:1fr}.ds-actions{grid-template-columns:1fr}}
 @media (min-width:760px){
 .map-pool{grid-template-columns:repeat(3,1fr)}
 .item-grid{grid-template-columns:repeat(3,1fr)}
@@ -480,20 +506,7 @@ main{padding:20px}
 .teams-grid{grid-template-columns:repeat(4,1fr)}
 .map-pool{grid-template-columns:repeat(5,1fr)}
 }
-body.fs .card,body.fs .player-card{box-shadow:0 18px 60px rgba(0,0,0,.6)} .dsp-card{border:1px solid rgba(232,212,138,.32);border-radius:18px;padding:14px;margin-bottom:10px;background:radial-gradient(110% 120% at 0% 0%,rgba(232,212,138,.09),transparent 55%),linear-gradient(180deg,var(--surface2),var(--surface));position:relative;overflow:hidden}
-.dsp-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--warn),var(--danger))}
-.dsp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.dsp-meta{font-size:10px;color:var(--text3);font-weight:600}
-.dsp-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
-.dsp-vs{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:var(--text3)}
-.dsp-side{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.dsp-player{display:flex;align-items:center;gap:9px;cursor:pointer;min-width:0}
-.dsp-player:hover .dsp-name{text-shadow:0 0 12px var(--glow)}
-.dsp-name{font-weight:700;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dsp-elo{font-size:10px;color:var(--text3);display:flex;align-items:center;gap:4px;margin-top:2px}
-.dsp-reason{font-size:11px;color:var(--text2);line-height:1.5;margin-top:10px;padding:9px 11px;border-radius:12px;background:rgba(232,154,154,.07);border:1px solid rgba(232,154,154,.22)}
-.dsp-actions{display:flex;gap:8px;margin-top:10px}
-@media (max-width:520px){.dsp-grid{grid-template-columns:1fr}.dsp-vs{padding:2px}}
+body.fs .card,body.fs .player-card{box-shadow:0 18px 60px rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
@@ -898,6 +911,7 @@ body.fs .card,body.fs .player-card{box-shadow:0 18px 60px rgba(0,0,0,.6)} .dsp-c
 </div>
 <button class="edit-btn" title="Сменить аватар" onclick="openAvatarModal()"><i class="fas fa-camera"></i></button>
 </div>
+<div id="myDisputeBox" style="display:none;background:rgba(232,212,138,.06);border:1px solid rgba(232,212,138,.26);border-radius:14px;padding:12px;margin-bottom:14px"></div>
 <div id="pendingStatsBox" style="display:none;background:rgba(232,212,138,.07);border:1px solid rgba(232,212,138,.26);border-radius:14px;padding:12px;margin-bottom:14px">
 <div style="font-size:12px;font-weight:600;color:var(--warn);margin-bottom:8px"><i class="fas fa-pen-to-square"></i> Есть матч без отчёта K/D</div>
 <button class="btn btn-primary btn-block" style="padding:9px;font-size:12px" onclick="openPendingStats()">Заполнить отчёт</button>
@@ -931,13 +945,14 @@ body.fs .card,body.fs .player-card{box-shadow:0 18px 60px rgba(0,0,0,.6)} .dsp-c
 <button class="btn btn-ghost" onclick="openReports()">Открытые жалобы</button>
 </div>
 <button id="admDisputesBtn" class="btn btn-ghost btn-block" style="margin-top:10px" onclick="openDisputesView()"><i class="fas fa-gavel" style="color:var(--warn);margin-right:6px"></i>Открытые споры <span class="chip warn" id="admDisputeCount" style="display:none;margin-left:6px">0</span></button>
-</div> <div id="disputePanel" class="card" style="display:none;border-color:rgba(232,212,138,.4);background:radial-gradient(120% 130% at 0% 0%,rgba(232,212,138,.08),transparent 55%),linear-gradient(180deg,var(--surface2),var(--surface))">
+</div>
+<div id="disputePanel" class="card" style="display:none;border-color:rgba(232,212,138,.4);background:radial-gradient(120% 130% at 0% 0%,rgba(232,212,138,.08),transparent 55%),linear-gradient(180deg,var(--surface2),var(--surface))">
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
 <h3 style="font-size:14px;font-weight:800;color:var(--warn);letter-spacing:-.01em"><i class="fas fa-gavel"></i> Открытые споры</h3>
 <span class="chip warn" id="disputeCountChip">0</span>
 <button class="edit-btn" style="width:30px;height:30px;margin-left:auto" title="Обновить" onclick="loadDisputes()"><i class="fas fa-rotate" style="font-size:11px"></i></button>
 </div>
-<p style="font-size:11px;color:var(--text3);margin-bottom:12px">Оба игрока отметили один и тот же результат. Назначь победителя — ELO, победы и баланс пересчитаются у обоих. Или отмени матч без зачёта.</p>
+<p style="font-size:11px;color:var(--text3);margin-bottom:12px">Нажми «Разобрать» — откроется карточка матча: ответы сторон, K/D, скриншоты игроков и чат лобби. Вердикт: победа A / победа B / аннулировать.</p>
 <div id="disputeList"></div>
 </div>
 <div id="adminMatchesCard" class="card" style="display:none;border-color:rgba(154,199,232,.3)">
@@ -1073,6 +1088,15 @@ body.fs .card,body.fs .player-card{box-shadow:0 18px 60px rgba(0,0,0,.6)} .dsp-c
 </div>
 </div>
 </div>
+<div id="disputeModal" class="modal">
+<div class="modal-card wide">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+<h3 style="font-weight:800;font-size:17px;letter-spacing:-.02em"><i class="fas fa-gavel" style="color:var(--warn);margin-right:6px"></i>Разбор спора</h3>
+<button class="edit-btn" onclick="closeModal('disputeModal')"><i class="fas fa-xmark"></i></button>
+</div>
+<div id="dsBody"></div>
+</div>
+</div>
 <div id="avatarModal" class="modal">
 <div class="modal-card">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
@@ -1176,7 +1200,7 @@ body.fs .card,body.fs .player-card{box-shadow:0 18px 60px rgba(0,0,0,.6)} .dsp-c
 <div class="how-step"><div class="num">4</div><div class="tx"><b>Код комнаты.</b> Капитан A создаёт закрытую комнату и вводит её код, остальные копируют и заходят в игре.</div></div>
 <div class="how-step"><div class="num">5</div><div class="tx"><b>Результат.</b> После матча каждый отмечает «Победа» или «Поражение». Зачёт — когда ответы совпали.</div></div>
 <div class="how-step"><div class="num">6</div><div class="tx"><b>Таймер лобби · 35 минут.</b> Выйти и отменить матч можно только в <b>первые 5 минут</b>. Когда таймер истекает: отметивший <b>победу</b> получает её автоматически, а тот, кто <b>ничего не нажал</b>, получает <b style="color:var(--danger)">бан 5 минут и −25 ELO</b>.</div></div>
-<div class="how-step"><div class="num">7</div><div class="tx"><b>Команды.</b> Во вкладке «Команды» создай свою или подай заявку в чужую. В карточке игрока нажми на тег команды — откроется её страница.</div></div>
+<div class="how-step"><div class="num">7</div><div class="tx"><b>Споры.</b> При несогласии открой спор и приложи скриншоты (кнопка в лобби и в профиле) — админ разберёт матч в «Центре споров» и вынесет вердикт.</div></div>
 </div>
 <button class="btn btn-primary btn-block" style="margin-top:14px" onclick="closeModal('howModal');showSection('play')">Понятно, играть</button>
 </div>
@@ -1247,6 +1271,7 @@ body.fs .card,body.fs .player-card{box-shadow:0 18px 60px rgba(0,0,0,.6)} .dsp-c
 </div>
 <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="closeModal('adminEditorModal')">Закрыть</button>
 </div></div>
+<input type="file" id="evFile" accept="image/*" multiple style="display:none" onchange="onEvidenceUpload(this)">
 <div id="toast" class="toast"></div>
 <script>
 const SUPABASE_URL='https://vvcuavhctpuptglhhgiw.supabase.co';
@@ -1445,7 +1470,7 @@ const TEAM_EMOJI=['🛡️','🐺','🐲','⚔️','👑','🦁','🔥','💀','
 let profile={tgId:TG_ID,username:TG_USERNAME,gameNick:'',photo:TG_PHOTO,customAvatar:null,elo:1000,balance:0,wins:0,losses:0,matches:0,kills:0,deaths:0,streak:0,platform:'pc',league:'1v1',partyCode:null,partySize:1,inventory:[],friends:[],caseProgress:0,cases:1,premium:false,is_banned:false,bannedUntil:null,equippedFrame:null,equippedBanner:null,drops:[]};
 let lobby={active:false,id:null,league:'1v1',banned:[],map:null,vetoTurn:'a',status:'none',mySide:null,isCaptainA:false,isCaptainB:false,serverData:'',seconds:LOBBY_DURATION,startedAt:null,timer:null,claimStatus:'none',opponentId:null,opponentName:'',resolving:false,retryT:null};
 let searching=false,searchTimer=null,searchSec=0,allLadderRows=[];
-let lobbyCh=null,msgsCh=null,queueCh=null,partyCh=null,inviteCh=null,shopCh=null,admMatchCh=null,friendCh=null,myMatchCh=null,tourCh=null,teamCh=null,cmCh=null,banCh=null;
+let lobbyCh=null,msgsCh=null,queueCh=null,partyCh=null,inviteCh=null,shopCh=null,admMatchCh=null,friendCh=null,myMatchCh=null,tourCh=null,teamCh=null,cmCh=null,banCh=null,evCh=null;
 let banTick=null,banUntilTs=null;
 let customShop=[],inviteQueue=[],currentInvite=null,pendingStatsMatch=null,ppUser=null,lastRemovedFriend=null,lastRemovedItem=null;
 let csFile=null,csFileUrl=null,admSel=new Set(),currentCat=null;
@@ -1460,6 +1485,8 @@ let pcProfileId=null,pcRows=[],pcLikes={},pcTotal=0,pcBusy=false,pcSending=false
 const PC_PAGE=8;
 let allTeams=[],teamRoster={},teamUsersIdx={},teamReqIn=[],teamReqOut=[],teamTab='mine',curTeamView=null,jrTeamId=null,teamsLoaded=false;
 let pickTab='friends',pickQuery='',pickFriends=[],pickOutgoing=[],pickAll=[],pickTimer=null;
+let disputeRows=[],dspBusy=false;
+let curDisputeLobby=null,dsCache={lobbies:[],matches:[],evidence:[]},evLobbyId=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
 function fmtMS(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
@@ -1496,7 +1523,7 @@ function frameRing(fr){if(!fr)return '';if(fr.css)return frameShadow(fr.css);ret
 function bannerBase(item){
 if(item&&item.css)return 'linear-gradient('+item.css.angle+'deg,'+item.css.c1+' 0%,'+item.css.c2+' 100%)';
 var c=hueFor(item?(item.name||item.id):'ph');
-return 'linear-gradient(135deg,'+c+' 0%,#141416 100%)';
+return 'linear-gradient(135deg,'+c+' 0%,'+#141416'.slice(0,0)+'#141416 100%)';
 }
 function bannerLayers(item,heavy){
 var base=bannerBase(item);
@@ -1692,8 +1719,8 @@ if(profile.is_banned){
 var until=profile.bannedUntil?new Date(profile.bannedUntil).getTime():null;
 if(!until){try{var ls=localStorage.getItem('ph_ban_until_'+TG_ID);if(ls)until=new Date(ls).getTime();}catch(e){}}
 if(until&&until<=Date.now()){await liftTimeoutBan();}
-else if(until){if(!isModalOpen('banOverlay')||banUntilTs!==until)showBan(until,'Тайм-аут: результат матча не был отмечен за 35 минут');}
-else if(!isModalOpen('banOverlay'))showBan();
+else if(until){showBan(until,'Тайм-аут: результат матча не был отмечен за 35 минут');}
+else{showBan();}
 }else{
 try{localStorage.removeItem('ph_ban_until_'+TG_ID);}catch(e){}
 if(isModalOpen('banOverlay'))hideBan();
@@ -1936,7 +1963,6 @@ if(frOut.length){h+='<div class="section-label" style="margin-top:'+(frIn.length
 box.innerHTML=h;
 }
 let searchPoll=null;
-
 async function toggleMatchmaking(){
 if(!sb)return toast('Supabase не подключён',true);
 if(profile.is_banned)return toast('Аккаунт заблокирован — поиск недоступен',true);
@@ -1957,15 +1983,12 @@ if(res.data){await cancelSearch();await openLobby(res.data);}
 else{toast('Ищем соперника '+(profile.elo-ELO_WINDOW)+'–'+(profile.elo+ELO_WINDOW)+' ELO...');refreshOnline();checkMatchWhileSearching();}
 }else{cancelSearch();toast('Поиск отменён');}
 }
-
 async function cancelSearch(){
 searching=false;clearInterval(searchTimer);clearInterval(searchPoll);searchPoll=null;resetFindBtn();
 try{if(sb)await sb.rpc('cancel_match',{p_user_id:TG_ID});}catch(e){}
 if(queueCh&&sb){try{sb.removeChannel(queueCh);}catch(e){}}queueCh=null;pushPresence();
 }
-
 function resetFindBtn(){var btn=document.getElementById('findBtn');btn.innerHTML='<i class="fas fa-play"></i> Найти матч';btn.style.background='';btn.style.color='';btn.classList.remove('pulse');document.getElementById('queueTime').textContent='—';}
-
 function subscribeQueue(){
 if(!sb)return;
 if(queueCh){try{sb.removeChannel(queueCh);}catch(e){}}
@@ -1976,7 +1999,6 @@ var inB=(l.team_b||[]).some(function(m){return String(m.id)===TG_ID;});
 if(inA||inB){cancelSearch();openLobby(l.id);}
 }).subscribe(function(st){if(st==='SUBSCRIBED')checkMatchWhileSearching();});
 }
-
 async function findMyActiveLobby(){
 if(!sb)return null;
 try{
@@ -1984,7 +2006,6 @@ var res=await sb.from('lobbies').select('id,team_a,team_b,status,claim_status').
 return (res.data||[]).find(function(l){return l.claim_status!=='disputed'&&((l.team_a||[]).some(function(m){return String(m.id)===TG_ID;})||(l.team_b||[]).some(function(m){return String(m.id)===TG_ID;}));})||null;
 }catch(e){return null;}
 }
-
 async function checkMatchWhileSearching(){
 if(!searching)return;
 var mine=await findMyActiveLobby();
@@ -1997,7 +2018,7 @@ var res=await sb.from('lobbies').select('*').eq('id',lobbyId).single();
 var l=res.data;
 if(res.error||!l)return toast('Лобби не найдено',true);
 if(l.status==='cancelled'){toast('Это лобби отменено',true);return;}
-if(l.claim_status==='disputed'){toast('Этот матч в споре — лобби закрыто',true);return;}
+if(l.claim_status==='disputed'){toast('Этот матч в споре — лобби закрыто. Приложи скриншоты в профиле.',true);return;}
 lobby.active=true;lobby.id=l.id;lobby.league=l.league||'1v1';lobby.banned=l.banned_maps||[];lobby.map=l.selected_map;
 lobby.vetoTurn=l.veto_turn||'a';lobby.serverData=l.server_data||'';lobby.status=l.status;
 lobby.startedAt=l.created_at?new Date(l.created_at).getTime():Date.now();
@@ -2125,7 +2146,7 @@ lobbyCh=sb.channel('lobby:'+id)
 .on('postgres_changes',{event:'UPDATE',schema:'public',table:'lobbies',filter:'id=eq.'+id},async function(p){
 var l=p.new;
 if(l.status==='cancelled'){closeLobby();toast('Матч отменён — лобби закрыто у обоих',true);renderProfile();return;}
-if(l.claim_status==='disputed'){closeLobby();toast('Спор открыт — лобби закрыто. Админ рассмотрит матч.',true);renderProfile();return;}
+if(l.claim_status==='disputed'){closeLobby();toast('Спор открыт — лобби закрыто. Приложи скриншоты в профиле, админ разберёт.',true);renderProfile();loadMyDisputes();return;}
 if(l.created_at)lobby.startedAt=new Date(l.created_at).getTime();
 if(l.status==='timeout'&&lobby.status!=='timeout'){toast('⏱ Время вышло — фиксируем результат…');updateLeaveLock();}
 var hadMap=lobby.map;
@@ -2147,7 +2168,64 @@ msgsCh=sb.channel('msgs:'+id).on('postgres_changes',{event:'INSERT',schema:'publ
 }
 function addChatMsg(author,text,color){var c=document.getElementById('lobbyChat');if(c.querySelector('i'))c.innerHTML='';var d=document.createElement('div');d.innerHTML='<span style="color:'+(color||'#f5f5f7')+';font-weight:600">'+esc(author)+':</span> <span style="color:var(--text2)">'+esc(text)+'</span>';c.appendChild(d);c.scrollTop=c.scrollHeight;}
 async function sendChat(){var i=document.getElementById('chatInput');var t=i.value.trim();if(!t)return;i.value='';addChatMsg(profile.username,t);try{if(sb)await sb.from('lobby_messages').insert({user_id:TG_ID,username:profile.username,message:t,lobby_id:lobby.id});}catch(e){}}
-function attachScreenshot(){try{if(tg&&tg.sendData)tg.sendData(JSON.stringify({action:'screenshot',lobby:lobby.id,ts:Date.now()}));}catch(e){}toast('Скриншот прикреплён');}
+/* ---------- ДОКАЗАТЕЛЬСТВА (СКРИНШОТЫ) ---------- */
+function openEvidenceUpload(lobbyId){
+evLobbyId=lobbyId;
+var inp=document.getElementById('evFile');
+if(!inp)return;
+inp.value='';
+inp.click();
+}
+async function onEvidenceUpload(inp){
+var lobbyId=evLobbyId;
+if(!lobbyId||!sb)return;
+var files=Array.from(inp.files||[]).slice(0,3);
+if(!files.length)return;
+var ok=0;
+for(var i=0;i<files.length;i++){
+var f=files[i];
+var path=lobbyId+'/'+TG_ID+'/'+Date.now()+'_'+f.name.replace(/[^\w.\-]/g,'_');
+var res=await sb.storage.from('evidence').upload(path,f,{upsert:true,contentType:f.type||'image/png'});
+if(res.error){toast('Ошибка загрузки: '+res.error.message,true);continue;}
+var url=sb.storage.from('evidence').getPublicUrl(path).data.publicUrl;
+var res2=await sb.from('match_evidence').insert({lobby_id:lobbyId,user_id:TG_ID,username:profile.username,url:url});
+if(!res2.error)ok++;
+}
+inp.value='';
+if(ok){
+toast('📎 Приложено скриншотов: '+ok);
+if(curDisputeLobby&&curDisputeLobby.id===lobbyId)refreshDisputeEvidence();
+loadMyDisputes();
+if(isAdmin)loadDisputes();
+}
+}
+function attachScreenshot(){
+if(!lobby.active||!lobby.id)return toast('Нет активного лобби',true);
+openEvidenceUpload(lobby.id);
+}
+async function loadMyDisputes(){
+var box=document.getElementById('myDisputeBox');if(!box)return;
+if(!sb){box.style.display='none';return;}
+try{
+var res=await sb.from('lobbies').select('*').eq('claim_status','disputed').order('updated_at',{ascending:false}).limit(15);
+var mine=(res.data||[]).filter(function(l){return ((l.team_a||[]).some(function(m){return String(m.id)===TG_ID;}))||((l.team_b||[]).some(function(m){return String(m.id)===TG_ID;}));});
+if(!mine.length){box.style.display='none';return;}
+box.style.display='block';
+box.innerHTML='<div class="section-label" style="color:var(--warn);margin-bottom:8px"><i class="fas fa-gavel"></i> Спорные матчи · приложи доказательства</div>'+mine.map(function(l){
+var inA=(l.team_a||[]).some(function(m){return String(m.id)===TG_ID;});
+var oppArr=inA?(l.team_b||[]):(l.team_a||[]);
+var opp=(oppArr[0]||{}).username||'—';
+return '<div class="friend-row req"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:12px">'+esc(l.league||'1v1')+' · '+esc(l.selected_map||'—')+' vs '+esc(opp)+'</div><div style="font-size:10px;color:var(--text3);margin-top:3px">'+esc(l.dispute_reason||'спор открыт')+' · '+timeAgo(l.updated_at)+'</div></div><button class="btn btn-ghost" style="padding:6px 12px;font-size:11px" onclick="openEvidenceUpload(\''+l.id+'\')"><i class="fas fa-camera"></i> Скриншот</button></div>';
+}).join('');
+}catch(e){box.style.display='none';}
+}
+function subscribeEvidence(){
+if(!sb)return;
+if(evCh){try{sb.removeChannel(evCh);}catch(e){}}
+evCh=sb.channel('evidence:all').on('postgres_changes',{event:'INSERT',schema:'public',table:'match_evidence'},function(){
+refreshDisputeEvidence();loadMyDisputes();if(isAdmin)loadDisputes();
+}).subscribe();
+}
 async function leaveLobby(){
 if(!lobby.active||!lobby.id)return;
 if(lobby.status==='timeout'||lobby.resolving)return toast('Время вышло — результат фиксируется автоматически',true);
@@ -2198,7 +2276,7 @@ async function cancelReport(){if(!lobby.id||!sb)return;try{var r=await sb.rpc('c
 async function openDispute(){
 if(!lobby.id||!sb)return;
 var reason=prompt('Причина спора (чит, скриншот, нечестная игра...):');if(!reason)return;
-try{var r=await sb.rpc('open_dispute',{p_lobby_id:lobby.id,p_user_id:TG_ID,p_reason:reason});if(r.error){toast('Ошибка: '+r.error.message,true);return;}closeLobby();toast('Спор открыт — лобби закрыто. Админ рассмотрит матч.',true);renderProfile();}catch(e){toast('Ошибка: '+e.message,true);}
+try{var r=await sb.rpc('open_dispute',{p_lobby_id:lobby.id,p_user_id:TG_ID,p_reason:reason});if(r.error){toast('Ошибка: '+r.error.message,true);return;}closeLobby();toast('Спор открыт — лобби закрыто. Приложи скриншоты в профиле, админ разберёт матч.',true);renderProfile();loadMyDisputes();}catch(e){toast('Ошибка: '+e.message,true);}
 }
 function closeLobby(){
 autoDisputeSent=null;
@@ -2262,7 +2340,7 @@ var ra=l.report_a,rb=l.report_b;
 if(ra&&rb&&ra===rb){
 await sb.from('lobbies').update({claim_status:'disputed',dispute_reason:'Таймер 35 мин: оба отметили «'+(ra==='win'?'победа':'поражение')+'» — нужен админ',updated_at:new Date().toISOString()}).eq('id',id);
 toast('Оба отметили одно и то же — спор передан админу',true);
-closeLobby();await loadProfile();renderHeader();renderProfile();
+closeLobby();await loadProfile();renderHeader();renderProfile();loadMyDisputes();
 return;
 }
 var sideOutcome=function(rep){return rep==='win'?'win':rep==='loss'?'loss':'afk';};
@@ -2323,7 +2401,6 @@ try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('error');}ca
 await sb.from('lobbies').update({status:'completed',claim_status:'agreed',updated_at:new Date().toISOString()}).eq('id',id);
 if(myOc==='win'&&oppOc==='afk'){pickSound();toast('Соперник не отметил результат: бан 5 минут · −25 ELO. Победа твоя!',false,null,null,true);}
 if(myOc==='loss'&&oppOc==='afk')toast('Соперник не отметил результат: бан 5 минут · −25 ELO',true);
-if(!myOc){}
 if(lobby.active&&lobby.id===id){
 await loadProfile();renderHeader();closeLobby();renderProfile();
 }else{await loadProfile();renderHeader();renderProfile();}
@@ -3072,7 +3149,7 @@ if(ur.error&&!nb)await sb.from('users').update({is_banned:false}).eq('id',id);
 if(String(id)===TG_ID){profile.is_banned=nb;profile.bannedUntil=null;saveLocal();if(nb)showBan();else hideBan();}
 toast(nb?'Игрок забанен':'Бан снят');
 }
-let disputeRows=[],dspBusy=false;
+/* ================= ЦЕНТР СПОРОВ ================= */
 function openDisputesView(){
 if(!isAdmin)return toast('Нет прав',true);
 showSection('profile');
@@ -3101,11 +3178,18 @@ var ids=[];
 disputeRows.forEach(function(l){[].concat(l.team_a||[],l.team_b||[]).forEach(function(m){var id=String(m.id);if(ids.indexOf(id)<0)ids.push(id);});});
 var um={};
 if(ids.length){var us=await sb.from('users').select('id,username,elo,photo_url,custom_avatar,equipped_frame').in('id',ids);(us.data||[]).forEach(function(u){um[String(u.id)]=u;});}
-list.innerHTML=disputeRows.map(function(l){return disputeCardHtml(l,um);}).join('');
+var evc={};
+try{
+var lids=disputeRows.map(function(l){return l.id;});
+var evr=await sb.from('match_evidence').select('lobby_id').in('lobby_id',lids);
+(evr.data||[]).forEach(function(e){evc[e.lobby_id]=(evc[e.lobby_id]||0)+1;});
+}catch(e){}
+dsCache.lobs=disputeRows;
+list.innerHTML=disputeRows.map(function(l){return disputeCardHtml(l,um,evc[l.id]||0);}).join('');
 }catch(e){console.warn('loadDisputes:',e);}
 dspBusy=false;
 }
-function disputeCardHtml(l,um){
+function disputeCardHtml(l,um,evc){
 var d=new Date(l.created_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 var side=function(arr,rep){
 if(!arr||!arr.length)return '<div class="dsp-side"><div style="font-size:11px;color:var(--text3)">Состав пуст</div></div>';
@@ -3122,10 +3206,10 @@ repChip+
 '</div>';
 };
 return '<div class="dsp-card">'+
-'<div class="dsp-head"><span class="dsp-meta">'+d+' · '+esc(l.league||'1v1')+' · '+esc(l.selected_map||'карта не выбрана')+'</span><span class="chip bad"><i class="fas fa-scale-unbalanced"></i> конфликт</span></div>'+
+'<div class="dsp-head"><span class="dsp-meta">'+d+' · '+esc(l.league||'1v1')+' · '+esc(l.selected_map||'карта не выбрана')+'</span><span style="display:flex;gap:6px;align-items:center"><span class="chip'+(evc?' warn':'')+'"><i class="fas fa-camera"></i> '+evc+'</span><span class="chip bad"><i class="fas fa-scale-unbalanced"></i> конфликт</span></span></div>'+
 '<div class="dsp-grid">'+side(l.team_a,l.report_a)+'<div class="dsp-vs">VS</div>'+side(l.team_b,l.report_b)+'</div>'+
 (l.dispute_reason?'<div class="dsp-reason"><i class="fas fa-circle-info" style="color:var(--danger);margin-right:5px"></i>'+esc(l.dispute_reason)+'</div>':'')+
-'<div class="dsp-actions"><button class="btn btn-ghost" style="flex:1;padding:9px;font-size:11px;color:var(--danger)" onclick="cancelDispute(\''+l.id+'\')"><i class="fas fa-ban"></i> Отменить матч без зачёта</button></div>'+
+'<div class="dsp-actions"><button class="btn btn-star" style="flex:1;padding:9px;font-size:11px" onclick="openDisputeModal(\''+l.id+'\')"><i class="fas fa-magnifying-glass-chart"></i> Разобрать</button><button class="btn btn-ghost" style="flex:1;padding:9px;font-size:11px;color:var(--danger)" onclick="cancelDispute(\''+l.id+'\')"><i class="fas fa-ban"></i> Отменить без зачёта</button></div>'+
 '</div>';
 }
 async function resolveDispute(lobbyId,winnerId){
@@ -3137,7 +3221,7 @@ if(!confirm('Засчитать победу '+wn+'? Победитель: +25 E
 var res=await sb.rpc('finish_match',{p_lobby_id:lobbyId,p_winner_id:String(winnerId)});
 if(res.error){toast('Ошибка: '+res.error.message,true);return;}
 pickSound();toast('Спор разрешён — победа '+wn+' засчитана',false,null,null,true);
-await loadDisputes();await loadAdminMatches();
+await loadDisputes();await loadAdminMatches();loadMyDisputes();
 }
 async function cancelDispute(lobbyId){
 if(!isAdmin||!sb)return toast('Нет прав',true);
@@ -3145,7 +3229,95 @@ if(!confirm('Отменить матч без зачёта? ELO и статис�
 var res=await sb.from('lobbies').update({status:'cancelled',claim_status:'none',report_a:null,report_b:null,dispute_reason:null,updated_at:new Date().toISOString()}).eq('id',lobbyId);
 if(res.error){toast('Ошибка: '+res.error.message,true);return;}
 banSound();toast('Матч отменён без зачёта',true);
-await loadDisputes();
+await loadDisputes();loadMyDisputes();
+}
+/* ---------- Детальный разбор спора ---------- */
+async function openDisputeModal(id){
+if(!isAdmin||!sb)return toast('Нет прав',true);
+var l=disputeRows.find(function(x){return x.id===id;});
+if(!l){var res=await sb.from('lobbies').select('*').eq('id',id).single();l=res.data;}
+if(!l)return toast('Лобби не найдено',true);
+curDisputeLobby=l;
+var ms=[];try{var r1=await sb.from('matches').select('*').eq('lobby_id',id);ms=r1.data||[];}catch(e){}
+var msgs=[];try{var r2=await sb.from('lobby_messages').select('*').eq('lobby_id',id).order('created_at',{ascending:true}).limit(60);msgs=r2.data||[];}catch(e){}
+var ev=[];try{var r3=await sb.from('match_evidence').select('*').eq('lobby_id',id).order('created_at',{ascending:true});ev=r3.data||[];}catch(e){}
+dsCache.matches=ms;dsCache.evidence=ev;
+renderDisputeModal(l,ms,msgs,ev);
+openModal('disputeModal');
+}
+function dsSide(l,ms,side){
+var members=(side==='a'?l.team_a:l.team_b)||[];
+var rep=side==='a'?l.report_a:l.report_b;
+var repChip=rep==='win'?'<span class="chip bad">заявил победу</span>':rep==='loss'?'<span class="chip ok">заявил поражение</span>':'<span class="chip warn">не ответил</span>';
+var rows=members.map(function(m,i){
+var mm=ms.find(function(x){return String(x.user_id)===String(m.id);});
+return '<div class="ds-mrow">'+avatarHTML({username:m.username},24)+'<span class="nm">'+esc(m.username)+(i===0?' 👑':'')+'</span>'+
+(mm?'<span class="chip info">K/D '+mm.kills+'/'+mm.deaths+'</span><span class="chip '+({pending:'warn',submitted:'info',flagged:'bad',verified:'ok',rejected:'bad'}[mm.stats_status]||'')+'">'+({pending:'⏳ отчёт',submitted:'на проверке',flagged:'🚩 флаг',verified:'✅',rejected:'⛔'}[mm.stats_status]||mm.stats_status)+'</span>':'<span class="chip warn">нет отчёта</span>')+'</div>';
+}).join('');
+return '<div class="ds-side"><div class="sh">Команда '+side.toUpperCase()+' · капитан '+esc((members[0]||{}).username||'—')+'</div>'+repChip+(rows||'<div style="font-size:11px;color:var(--text3)">состав пуст</div>')+'</div>';
+}
+function dsAnalysis(l,ms){
+var w=[];
+if(l.report_a==='win'&&l.report_b==='win')w.push(['bad','Оба заявили победу']);
+if(l.report_a==='loss'&&l.report_b==='loss')w.push(['bad','Оба заявили поражение']);
+if(!l.report_a||!l.report_b)w.push(['warn','Есть незаполненный ответ']);
+var ma=ms.filter(function(m){return (l.team_a||[]).some(function(t){return String(t.id)===String(m.user_id);});});
+var mb=ms.filter(function(m){return (l.team_b||[]).some(function(t){return String(t.id)===String(m.user_id);});});
+if(ma.length&&mb.length){
+var ka=ma.reduce(function(s,x){return s+(x.kills||0);},0),da=ma.reduce(function(s,x){return s+(x.deaths||0);},0);
+var kb=mb.reduce(function(s,x){return s+(x.kills||0);},0),db=mb.reduce(function(s,x){return s+(x.deaths||0);},0);
+if(ka!==db||kb!==da)w.push(['bad','K/D сторон не сходится ('+ka+'/'+da+' против '+kb+'/'+db+')']);
+if(ka>=40||kb>=40||(ka>=20&&da<=1)||(kb>=20&&db<=1))w.push(['bad','Аномальный K/D — сверь со скриншотами']);
+}else w.push(['warn','Отчёт K/D есть не у обеих сторон']);
+var nA=Math.max(1,(l.team_a||[]).length),nB=Math.max(1,(l.team_b||[]).length);
+var eloA=(l.team_a||[]).reduce(function(s,m){return s+(m.elo||1000);},0)/nA;
+var eloB=(l.team_b||[]).reduce(function(s,m){return s+(m.elo||1000);},0)/nB;
+if(Math.abs(eloA-eloB)>250)w.push(['info','Большая разница ELO ('+Math.round(eloA)+' vs '+Math.round(eloB)+')']);
+return w;
+}
+function renderDisputeModal(l,ms,msgs,ev){
+var warns=dsAnalysis(l,ms);
+var b=document.getElementById('dsBody');
+b.innerHTML=
+'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"><span class="chip info">'+esc(l.league||'1v1')+'</span><span class="chip">'+esc(l.selected_map||'карта не выбрана')+'</span><span class="chip">'+({pc:'ПК',mobile:'Телефон',cross:'Кроссплей'}[l.platform||'pc']||'ПК')+'</span><span class="cm-time">создано '+timeAgo(l.created_at)+'</span>'+(l.resolved_by?'<span class="chip ok">вердикт вынесен</span>':'')+'</div>'+
+(l.dispute_reason?'<div class="dsp-reason">Причина спора: '+esc(l.dispute_reason)+'</div>':'')+
+'<div class="ds-sides">'+dsSide(l,ms,'a')+dsSide(l,ms,'b')+'</div>'+
+'<div class="ds-warns">'+(warns.length?warns.map(function(x){return '<span class="chip '+x[0]+'">'+esc(x[1])+'</span>';}).join(''):'<span class="chip ok">Явных противоречий не найдено</span>')+'</div>'+
+'<div class="section-label">Доказательства · '+ev.length+'</div><div class="ev-grid" id="dsEvGrid">'+(ev.length?ev.map(function(e){return '<a href="'+esc(e.url)+'" target="_blank" rel="noopener"><img class="ev-thumb" src="'+esc(e.url)+'" title="'+esc(e.username||'')+'"></a>';}).join(''):'<div style="font-size:11px;color:var(--text3)">Скриншотов пока нет — игроки могут приложить их из профиля или лобби.</div>')+'</div>'+
+'<details style="margin-bottom:12px"><summary style="cursor:pointer;font-size:11px;color:var(--text2);font-weight:700">Чат лобби ('+msgs.length+')</summary><div class="chat-box ds-chat" style="margin-top:8px">'+(msgs.length?msgs.map(function(m){return '<div><span style="font-weight:700;color:var(--text)">'+esc(m.username||'?')+':</span> <span style="color:var(--text2)">'+esc(m.message)+'</span></div>';}).join(''):'<div style="color:var(--text3);font-size:11px">Сообщений нет</div>')+'</div></details>'+
+(l.claim_status==='disputed'?
+'<div class="section-label">Комментарий к вердикту</div><textarea id="dsNote" rows="2" maxlength="200" placeholder="Например: проверил скриншоты, счёт сходится, победа A..." style="resize:none"></textarea>'+
+'<div class="ds-actions"><button class="btn btn-success" onclick="dsResolve(\'a\')"><i class="fas fa-trophy"></i> Победа A</button><button class="btn btn-success" onclick="dsResolve(\'b\')"><i class="fas fa-trophy"></i> Победа B</button><button class="btn btn-danger" onclick="dsResolve(null)"><i class="fas fa-ban"></i> Аннулировать</button></div>'
+:'<div style="font-size:11px;color:var(--text3)">Спор закрыт: '+esc(l.claim_status)+(l.verdict_note?' · '+esc(l.verdict_note):'')+'</div>');
+}
+async function refreshDisputeEvidence(){
+if(!curDisputeLobby||!sb)return;
+try{
+var res=await sb.from('match_evidence').select('*').eq('lobby_id',curDisputeLobby.id).order('created_at',{ascending:true});
+var ev=res.data||[];
+dsCache.evidence=ev;
+var grid=document.getElementById('dsEvGrid');
+if(grid)grid.innerHTML=ev.length?ev.map(function(e){return '<a href="'+esc(e.url)+'" target="_blank" rel="noopener"><img class="ev-thumb" src="'+esc(e.url)+'" title="'+esc(e.username||'')+'"></a>';}).join(''):'<div style="font-size:11px;color:var(--text3)">Скриншотов пока нет.</div>';
+}catch(e){}
+}
+async function dsResolve(side){
+var l=curDisputeLobby;
+if(!l||!isAdmin||!sb)return toast('Нет прав',true);
+var noteEl=document.getElementById('dsNote');
+var note=noteEl?noteEl.value.trim():'';
+var winnerId=null;
+if(side==='a')winnerId=String(((l.team_a||[])[0]||{}).id||'');
+if(side==='b')winnerId=String(((l.team_b||[])[0]||{}).id||'');
+if(side&&!winnerId)return toast('В команде нет капитана',true);
+var label=side?('Победа команде '+side.toUpperCase()):'Аннулировать матч без изменения ELO';
+if(!confirm(label+'?\nКомментарий: '+(note||'—')))return;
+var res=await sb.rpc('admin_resolve_dispute',{p_lobby_id:l.id,p_winner_id:winnerId,p_admin:TG_ID,p_note:note});
+if(res.error){toast('Ошибка: '+res.error.message,true);return;}
+if(res.data==='forbidden')return toast('Нет прав',true);
+if(res.data==='no_lobby')return toast('Лобби не найдено',true);
+toast(res.data==='voided'?'Матч аннулирован — ELO не изменён':'Вердикт вынесен: '+label,false,null,null,true);
+closeModal('disputeModal');curDisputeLobby=null;
+await loadDisputes();await loadAdminMatches();loadMyDisputes();
 }
 async function fetchMatches(uid){try{if(!sb)return[];var res=await sb.from('matches').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(10);return res.data||[];}catch(e){return[];}}
 function drawEloGraph(ms,box,gid){
@@ -3182,10 +3354,11 @@ document.getElementById('adminPanel').style.display=isAdmin?'block':'none';
 document.getElementById('adminMatchesCard').style.display=isAdmin?'block':'none';
 document.getElementById('adminShopCard').style.display=isAdmin?'block':'none';
 if(isAdmin){loadDisputes();loadAdminMatches();renderCsPreview();renderCsList();}
-applyCosmetics();checkPendingStats();loadMyCommentsCount();renderEloWindow();
+applyCosmetics();checkPendingStats();loadMyCommentsCount();loadMyDisputes();renderEloWindow();
 fetchMatches(TG_ID).then(function(ms){drawEloGraph(ms,document.getElementById('eloGraph'),'egMain');drawHistory(ms,document.getElementById('historyList'),false);});
 }
 async function saveGameNick(){var v=document.getElementById('gameNickInput').value.trim();profile.gameNick=v;saveLocal();await syncUser();renderHeader();renderProfile();toast(v?'Игровой ID: '+v:'Удалён');}
+/* ================= КОМАНДЫ ================= */
 function teamNeedFmt(fmt){return fmt==='5v5'?5:fmt==='2v2'?2:1;}
 function teamMembersOf(id){return teamRoster[id]||[];}
 function teamAvgElo(id){
@@ -3314,697 +3487,4 @@ return '<div class="req-row">'+avatarHTML({custom_avatar:t?t.logo:null,username:
 '<div class="rm"><div class="rn" onclick="openTeamView(\''+r.team_id+'\')">'+esc(t?t.name:'Команда')+' <span class="chip warn">ожидает</span></div>'+
 (r.message?'<div class="rt">«'+esc(r.message)+'»</div>':'')+
 '<div class="ra"><button class="btn btn-ghost" style="padding:6px 12px;font-size:11px" onclick="openTeamView(\''+r.team_id+'\')"><i class="fas fa-eye"></i> Команда</button><button class="btn btn-ghost" style="padding:6px 12px;font-size:11px;color:var(--danger)" onclick="cancelJoinRequest('+r.id+')"><i class="fas fa-xmark"></i> Отменить</button></div></div></div>';
-}).join('');
-}
-async function openTeamView(id){
-if(!sb)return;
-if(!teamsLoaded)await loadTeamsDirectory();
-var t=allTeams.find(function(x){return x.id===id;});
-if(!t){var res=await sb.from('teams').select('*').eq('id',id).single();t=res.data;}
-if(!t)return toast('Команда не найдена',true);
-if(!teamRoster[id]){
-var res2=await sb.from('team_members').select('*').eq('team_id',id).order('created_at',{ascending:true});
-teamRoster[id]=res2.data||[];
-var ids=(res2.data||[]).map(function(m){return String(m.user_id);}).filter(function(x){return !teamUsersIdx[x];});
-if(ids.length){var res3=await sb.from('users').select('id,username,elo,photo_url,custom_avatar,equipped_frame').in('id',ids);(res3.data||[]).forEach(function(u){teamUsersIdx[String(u.id)]=u;});}
-}
-curTeamView=t;
-applyTeamTab();
-renderTeamDetail();
-document.getElementById('teamSection').scrollIntoView({behavior:'smooth',block:'start'});
-}
-function closeTeamView(){curTeamView=null;applyTeamTab();if(teamTab==='all')renderTeamsDirectory();}
-function renderTeamDetail(){
-var t=curTeamView;if(!t)return;
-var v=document.getElementById('teamDetailView');
-var ms=teamMembersOf(t.id);
-var isCap=myTeam&&myTeam.id===t.id&&myTeam.captain_id===TG_ID;
-var isMember=ms.some(function(m){return String(m.user_id)===TG_ID;});
-var avg=teamAvgElo(t.id);
-var open=t.open!==false;
-var req=teamReqOut.find(function(r){return r.team_id===t.id;});
-var cap=ms.find(function(m){return m.role==='captain';})||ms[0];
-var capU=cap?teamUsersIdx[String(cap.user_id)]:null;
-var h='<div class="shop-toolbar"><button class="btn btn-ghost" style="padding:8px 14px;font-size:12px" onclick="closeTeamView()"><i class="fas fa-arrow-left"></i> К командам</button><span style="flex:1;font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(t.name)+'</span><span class="chip '+(open?'ok':'bad')+'">'+(open?'приём открыт':'приём закрыт')+'</span></div>';
-h+='<div class="team-detail-hero"><div class="team-head"><span class="logo-wrap">'+avatarHTML({custom_avatar:t.logo,username:t.name},76,'border-radius:24px;border:2px solid rgba(34,211,238,.45);')+(isCap?'<button class="logo-cam" onclick="openTeamAvatar()" title="Сменить лого"><i class="fas fa-camera"></i></button>':'')+'</span>'+
-'<div style="flex:1;min-width:0"><div class="tname">'+esc(t.name)+'</div><div class="ttag">['+esc(t.tag||'—')+']</div><div style="font-size:10.5px;color:var(--text3);margin-top:5px">капитан '+esc(capU?(capU.username||'Игрок'):(cap?cap.username:'—'))+' · создана '+new Date(t.created_at).toLocaleDateString('ru-RU')+'</div></div></div>'+
-(t.about?'<p style="font-size:12.5px;color:var(--text2);line-height:1.55;margin-top:14px">'+esc(t.about)+'</p>':'')+
-'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px"><span class="chip team"><i class="fas fa-users"></i> '+ms.length+' / 5</span><span class="chip warn"><i class="fas fa-chart-simple"></i> средний '+avg+' ELO</span>'+(isMember?'<span class="chip star"><i class="fas fa-check"></i> ты в составе</span>':'')+'</div>';
-if(!isMember){
-if(req)h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><button class="btn btn-ghost" disabled><i class="fas fa-hourglass-half"></i> Заявка отправлена</button><button class="btn btn-ghost" style="color:var(--danger)" onclick="cancelJoinRequest('+req.id+')"><i class="fas fa-xmark"></i> Отменить</button></div>';
-else if(myTeam)h+='<button class="btn btn-ghost btn-block" style="margin-top:14px" disabled><i class="fas fa-lock"></i> Ты уже в другой команде</button>';
-else if(!open)h+='<button class="btn btn-ghost btn-block" style="margin-top:14px" disabled><i class="fas fa-lock"></i> Приём заявок закрыт</button>';
-else if(ms.length>=5)h+='<button class="btn btn-ghost btn-block" style="margin-top:14px" disabled><i class="fas fa-users"></i> Состав полон</button>';
-else h+='<button class="btn btn-team btn-block" style="margin-top:14px" onclick="openJoinRequest(\''+t.id+'\')"><i class="fas fa-paper-plane"></i> Подать заявку в команду</button>';
-}else if(!isCap){
-h+='<button class="btn btn-danger btn-block" style="margin-top:14px" onclick="leaveTeam()"><i class="fas fa-door-open"></i> Покинуть команду</button>';
-}
-h+='</div>';
-h+='<div class="card"><div class="section-label">Состав · '+ms.length+'</div>'+ms.map(function(m){
-var u=teamUsersIdx[String(m.user_id)]||m;
-return '<div class="member-row'+(m.role==='captain'?' cap':'')+'">'+avatarHTML(u,34)+renderLevelBadge(u.elo||1000,22)+
-'<span class="mn" onclick="openPlayerProfile(\''+esc(m.user_id)+'\')">'+esc(u.username||m.username)+(String(m.user_id)===TG_ID?' <span style="color:var(--text3);font-size:10px">(вы)</span>':'')+'</span>'+
-'<span style="font-size:11px;color:var(--text3);font-weight:700">'+(u.elo||1000)+'</span>'+
-(m.role==='captain'?'<span class="chip star"><i class="fas fa-crown"></i></span>':'')+
-(isCap&&m.role!=='captain'?'<button class="btn btn-ghost" style="padding:6px 10px;font-size:11px;color:var(--danger)" onclick="kickMember(\''+esc(m.user_id)+'\')"><i class="fas fa-user-minus"></i></button>':'')+'</div>';
-}).join('')+'<div class="roster-need">'+[0,1,2,3,4].map(function(i){var m=ms[i];return m?'<span class="rn filled">'+avatarHTML(teamUsersIdx[String(m.user_id)]||m,24,'border-radius:8px;')+'</span>':'<span class="rn"><i class="fas fa-plus"></i></span>';}).join('')+'</div></div>';
-if(isCap){
-h+='<div class="card" style="border-color:rgba(34,211,238,.3)"><div class="section-label" style="color:var(--team)">Заявки в команду · '+teamReqIn.length+'</div>'+
-(teamReqIn.length?teamReqIn.map(function(r){return '<div class="req-row">'+avatarHTML(r,34)+
-'<div class="rm"><div class="rn" onclick="openPlayerProfile(\''+esc(r.user_id)+'\')">'+esc(r.username||'Игрок')+renderLevelBadge(r.elo||1000,18)+'<span class="cm-time">'+timeAgo(r.created_at)+'</span></div>'+
-(r.message?'<div class="rt">«'+esc(r.message)+'»</div>':'<div class="rt" style="color:var(--text3)">Без сообщения</div>')+
-'<div class="ra"><button class="btn btn-team" style="padding:6px 14px;font-size:11px" onclick="acceptJoinRequest('+r.id+')"><i class="fas fa-check"></i> Принять</button><button class="btn btn-ghost" style="padding:6px 12px;font-size:11px;color:var(--danger)" onclick="declineJoinRequest('+r.id+')"><i class="fas fa-xmark"></i> Отклонить</button></div></div></div>';}).join('')
-:'<div style="font-size:12px;color:var(--text3)">Пока никто не подал заявку. Открой приём и расскажи о команде в описании.</div>')+'</div>';
-h+='<div class="card"><div class="section-label">Настройки команды</div>'+
-'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"><input type="text" id="tdName" value="'+esc(t.name)+'" maxlength="24"><input type="text" id="tdTag" value="'+esc(t.tag||'')+'" maxlength="5"></div>'+
-'<textarea id="tdAbout" rows="3" maxlength="240" placeholder="Описание: цели, роли, расписание…" style="resize:none;margin-bottom:10px">'+esc(t.about||'')+'</textarea>'+
-'<label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);margin-bottom:12px;cursor:pointer"><input type="checkbox" id="tdOpen" '+(open?'checked':'')+'> Принимать заявки от игроков</label>'+
-'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn btn-team" onclick="saveTeamSettings()"><i class="fas fa-check"></i> Сохранить</button><button class="btn btn-ghost" onclick="openTeamAvatar()"><i class="fas fa-camera"></i> Лого</button></div>'+
-'<button class="btn btn-danger btn-block" style="margin-top:10px" onclick="disbandTeam()"><i class="fas fa-trash"></i> Распустить команду</button></div>';
-}
-v.innerHTML=h;
-}
-async function saveTeamSettings(){
-if(!myTeam||myTeam.captain_id!==TG_ID||!curTeamView||!sb)return;
-var name=(document.getElementById('tdName').value||'').trim();
-var tag=(document.getElementById('tdTag').value||'').trim().toUpperCase();
-var about=(document.getElementById('tdAbout').value||'').trim();
-var open=document.getElementById('tdOpen').checked;
-if(!name)return toast('Название не может быть пустым',true);
-var res=await sb.from('teams').update({name:name,tag:tag,about:about,open:open,updated_at:new Date().toISOString()}).eq('id',myTeam.id);
-if(res.error){toast('Ошибка: '+res.error.message,true);return;}
-teamSound();toast('Команда обновлена');
-teamsLoaded=false;
-await loadMyTeam();await loadTeamsDirectory(true);
-curTeamView=allTeams.find(function(x){return x.id===myTeam.id;})||curTeamView;
-renderTeamDetail();
-}
-function openJoinRequest(teamId){
-if(myTeam)return toast('Ты уже в команде — сначала выйди из неё',true);
-var t=allTeams.find(function(x){return x.id===teamId;})||curTeamView;
-if(!t)return;
-jrTeamId=teamId;
-document.getElementById('jrTeam').innerHTML=avatarHTML({custom_avatar:t.logo,username:t.name},48,'border-radius:16px;')+'<div style="min-width:0"><div style="font-weight:800;font-size:15px">'+esc(t.name)+'</div><div class="tc-tag">['+esc(t.tag||'—')+']</div></div>';
-document.getElementById('jrMsg').value='';
-onJrInput();
-openModal('joinReqModal');
-}
-function onJrInput(){
-var v=document.getElementById('jrMsg').value;
-var c=document.getElementById('jrCount');
-c.textContent=v.length+' / 200';
-c.classList.toggle('warn',v.length>170);
-}
-async function submitJoinRequest(){
-if(!sb||!jrTeamId)return;
-var msg=document.getElementById('jrMsg').value.trim();
-var btn=document.getElementById('jrSend');btn.disabled=true;
-var res=await sb.rpc('team_request_join',{p_team_id:jrTeamId,p_user_id:TG_ID,p_username:profile.username,p_photo:profile.photo,p_custom:profile.customAvatar,p_frame:profile.equippedFrame,p_elo:profile.elo,p_message:msg});
-btn.disabled=false;
-if(res.error){toast('Ошибка: '+res.error.message,true);return;}
-if(res.data==='in_team')return toast('Ты уже в команде',true);
-if(res.data==='already'){closeModal('joinReqModal');return toast('Заявка уже отправлена',true);}
-if(res.data==='full')return toast('Состав команды уже полон',true);
-if(res.data==='closed')return toast('Команда закрыла приём заявок',true);
-if(res.data!=='ok')return toast('Команда не найдена',true);
-closeModal('joinReqModal');teamSound();toast('Заявка отправлена капитану 🛡️',false,null,null,true);
-await loadTeamRequests();teamsLoaded=false;await loadTeamsDirectory(true);
-if(curTeamView)renderTeamDetail();
-}
-async function cancelJoinRequest(id){
-if(!sb)return;
-await sb.from('team_join_requests').update({status:'cancelled'}).eq('id',id).eq('user_id',TG_ID);
-toast('Заявка отменена');
-await loadTeamRequests();teamsLoaded=false;await loadTeamsDirectory(true);
-if(curTeamView)renderTeamDetail();
-}
-async function acceptJoinRequest(id){
-if(!myTeam||myTeam.captain_id!==TG_ID||!sb)return toast('Принимает только капитан',true);
-var res=await sb.rpc('team_request_accept',{p_id:id,p_captain_id:TG_ID});
-if(res.error){toast('Ошибка: '+res.error.message,true);return;}
-if(res.data==='full')return toast('В команде уже 5 игроков',true);
-if(res.data==='forbidden')return toast('Ты не капитан этой команды',true);
-if(res.data==='already'){toast('Игрок уже состоит в другой команде',true);}
-else if(res.data==='ok'){teamSound();toast('Игрок принят в команду 🛡️',false,null,null,true);}
-else return toast('Заявка недействительна',true);
-teamsLoaded=false;
-await loadMyTeam();await loadTeamsDirectory(true);
-if(curTeamView)renderTeamDetail();
-}
-async function declineJoinRequest(id){
-if(!myTeam||myTeam.captain_id!==TG_ID||!sb)return;
-await sb.from('team_join_requests').update({status:'declined'}).eq('id',id).eq('team_id',myTeam.id);
-toast('Заявка отклонена');
-await loadTeamRequests();
-if(curTeamView)renderTeamDetail();
-}
-function renderTeamSection(){
-var tags=document.getElementById('teamHeroTags');
-var body=document.getElementById('teamBody');
-if(!myTeam){
-tags.innerHTML='<span class="chip team"><i class="fas fa-shield-halved"></i> команды нет</span>'+(teamInvitesIn.length?'<span class="chip warn"><i class="fas fa-envelope"></i> '+teamInvitesIn.length+' приглашений</span>':'')+(teamReqOut.length?'<span class="chip info"><i class="fas fa-paper-plane"></i> '+teamReqOut.length+' заявок</span>':'');
-var h='';
-if(teamInvitesIn.length){
-h+='<div class="card" style="border-color:rgba(34,211,238,.35)"><div class="section-label" style="color:var(--team)">Приглашения в команду</div>'+teamInvitesIn.map(function(i){return '<div class="friend-row req" style="border-color:rgba(34,211,238,.3)"><span style="flex:1;min-width:0;font-weight:600;font-size:13px">'+esc(i.from_name)+' зовёт в команду</span><button class="btn btn-team" style="padding:6px 12px;font-size:11px" onclick="acceptTeamInviteById('+i.id+')">Вступить</button><button class="btn btn-ghost" style="padding:6px 10px;font-size:11px;color:var(--danger)" onclick="declineTeamInviteById('+i.id+')">✕</button></div>';}).join('')+'</div>';
-}
-if(teamReqOut.length){
-h+='<div class="card" style="border-color:rgba(34,211,238,.3)"><div class="section-label" style="color:var(--team)">Мои заявки · '+teamReqOut.length+'</div>'+teamReqOut.map(function(r){
-var t=allTeams.find(function(x){return x.id===r.team_id;})||teamsById[r.team_id];
-return '<div class="req-row">'+avatarHTML({custom_avatar:t?t.logo:null,username:t?t.name:'?'},34,'border-radius:11px;')+'<div class="rm"><div class="rn" onclick="openTeamView(\''+r.team_id+'\')">'+esc(t?t.name:'Команда')+' <span class="chip warn">ожидает</span></div>'+(r.message?'<div class="rt">«'+esc(r.message)+'»</div>':'')+'<div class="ra"><button class="btn btn-ghost" style="padding:6px 12px;font-size:11px;color:var(--danger)" onclick="cancelJoinRequest('+r.id+')"><i class="fas fa-xmark"></i> Отменить</button></div></div></div>';
-}).join('')+'</div>';
-}
-h+='<div class="card" style="border-color:rgba(34,211,238,.3)"><h3 style="font-size:14px;font-weight:800;color:var(--team);margin-bottom:4px"><i class="fas fa-shield-halved"></i> Создать команду</h3><p style="font-size:11px;color:var(--text3);margin-bottom:12px">Капитан собирает состав и регистрирует команду в турниры 2v2 / 5v5</p>'
-+'<input type="text" id="tmName" placeholder="Название команды" style="margin-bottom:10px" maxlength="24">'
-+'<input type="text" id="tmTag" placeholder="Тег (2–5 символов, напр. NAVI)" style="margin-bottom:10px" maxlength="5">'
-+'<textarea id="tmAbout" rows="2" maxlength="240" placeholder="Описание: кого ищете, расписание…" style="resize:none;margin-bottom:12px"></textarea>'
-+'<div class="section-label" style="margin-bottom:6px">Логотип</div><div class="av-presets" id="tmLogos"></div>'
-+'<button class="btn btn-team btn-block" onclick="createTeam()"><i class="fas fa-plus"></i> Создать команду</button>'
-+'<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="setTeamTab(\'all\')"><i class="fas fa-search"></i> Найти команду и подать заявку</button></div>';
-body.innerHTML=h;
-renderTeamLogoPicker();
-return;
-}
-var isCap=myTeam.captain_id===TG_ID;
-tags.innerHTML='<span class="chip team"><i class="fas fa-shield-halved"></i> '+esc(myTeam.name)+'</span><span class="chip"><i class="fas fa-users"></i> '+myTeamMembers.length+' / 5</span>'+(isCap?'<span class="chip star"><i class="fas fa-crown"></i> капитан</span>':'')+(isCap&&teamReqIn.length?'<span class="chip warn"><i class="fas fa-inbox"></i> '+teamReqIn.length+' заявок</span>':'');
-var h2='<div class="card" style="border-color:rgba(34,211,238,.3)"><div class="team-head"><span class="logo-wrap">'+avatarHTML({custom_avatar:myTeam.logo,username:myTeam.name},72,'border-radius:22px;border:2px solid rgba(34,211,238,.4);')+(isCap?'<button class="logo-cam" title="Сменить аватар команды" onclick="openTeamAvatar()"><i class="fas fa-camera"></i></button>':'')+'</span><div style="flex:1;min-width:0"><div class="tname">'+esc(myTeam.name)+'</div><div class="ttag">['+esc(myTeam.tag||'—')+']</div><div style="font-size:10px;color:var(--text3);margin-top:4px">'+(isCap?'Ты капитан — управляй составом и лого':'Ты в составе команды')+'</div></div></div>';
-h2+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><button class="btn btn-ghost" onclick="openTeamView(\''+myTeam.id+'\')"><i class="fas fa-eye"></i> Страница команды</button>'+(isCap?'<button class="btn btn-team" onclick="openTeamAvatar()"><i class="fas fa-camera"></i> Сменить лого</button>':'<button class="btn btn-ghost" onclick="setTeamTab(\'all\')"><i class="fas fa-search"></i> Все команды</button>')+'</div></div>';
-if(isCap&&teamReqIn.length){
-h2+='<div class="card" style="border-color:rgba(34,211,238,.35)"><div class="section-label" style="color:var(--team)">Заявки в команду · '+teamReqIn.length+'</div>'+teamReqIn.map(function(r){return '<div class="req-row">'+avatarHTML(r,34)+
-'<div class="rm"><div class="rn" onclick="openPlayerProfile(\''+esc(r.user_id)+'\')">'+esc(r.username||'Игрок')+renderLevelBadge(r.elo||1000,18)+'<span class="cm-time">'+timeAgo(r.created_at)+'</span></div>'+
-(r.message?'<div class="rt">«'+esc(r.message)+'»</div>':'<div class="rt" style="color:var(--text3)">Без сообщения</div>')+
-'<div class="ra"><button class="btn btn-team" style="padding:6px 14px;font-size:11px" onclick="acceptJoinRequest('+r.id+')"><i class="fas fa-check"></i> Принять</button><button class="btn btn-ghost" style="padding:6px 12px;font-size:11px;color:var(--danger)" onclick="declineJoinRequest('+r.id+')"><i class="fas fa-xmark"></i> Отклонить</button></div></div></div>';}).join('')+'</div>';
-}
-h2+='<div class="card"><div class="section-label">Состав · '+myTeamMembers.length+'</div>'+myTeamMembers.map(function(m){return '<div class="member-row'+(m.role==='captain'?' cap':'')+'">'+avatarHTML(m,34)+'<span class="mn" onclick="openPlayerProfile(\''+esc(m.user_id)+'\')">'+esc(m.username)+(String(m.user_id)===TG_ID?' <span style="color:var(--text3);font-size:10px">(вы)</span>':'')+'</span>'+(m.role==='captain'?'<span class="chip star"><i class="fas fa-crown"></i></span>':'')+(isCap&&m.role!=='captain'?'<button class="btn btn-ghost" style="padding:6px 10px;font-size:11px;color:var(--danger)" onclick="kickMember(\''+esc(m.user_id)+'\')"><i class="fas fa-user-minus"></i></button>':'')+'</div>';}).join('');
-h2+='<div class="roster-need">'+[0,1,2,3,4].map(function(i){var m=myTeamMembers[i];return m?'<span class="rn filled">'+avatarHTML(m,24,'border-radius:8px;')+'</span>':'<span class="rn"><i class="fas fa-plus"></i></span>';}).join('')+'</div></div>';
-if(isCap){
-h2+='<div class="card" style="border-color:rgba(34,211,238,.3)"><div class="section-label" style="color:var(--team)">Добавить игрока</div><div class="search-wrap"><i class="fas fa-magnifying-glass search-ico"></i><input type="text" id="tmSearch" placeholder="Поиск @username..." oninput="teamSearch(this.value)"></div><div id="tmSearchRes"></div><div class="section-label" style="margin:12px 0 6px">Друзья</div><div id="tmFriends"></div></div>';
-h2+='<div class="card"><div class="section-label">Исходящие приглашения</div>'+(teamInvitesOut.length?teamInvitesOut.map(function(i){return '<div class="friend-row"><span style="flex:1;min-width:0;font-weight:600;font-size:13px">'+esc(i.to_name)+'</span><span class="chip warn">ожидает</span><button class="btn btn-ghost" style="padding:6px 10px;font-size:11px;color:var(--danger)" onclick="cancelTeamInvite('+i.id+')">✕</button></div>';}).join(''):'<div style="font-size:12px;color:var(--text3)">Пока никого не пригласил</div>')+'</div>';
-h2+='<div class="card"><button class="btn btn-danger btn-block" onclick="disbandTeam()"><i class="fas fa-trash"></i> Распустить команду</button></div>';
-}else{
-h2+='<div class="card"><button class="btn btn-danger btn-block" onclick="leaveTeam()"><i class="fas fa-door-open"></i> Покинуть команду</button></div>';
-}
-body.innerHTML=h2;
-renderTeamLogoPicker();
-if(isCap){renderTeamFriends();teamSearch('');}
-}
-function renderTeamLogoPicker(){
-var box=document.getElementById('tmLogos');if(!box)return;
-var cur=myTeam?myTeam.logo:teamLogoChoice;
-box.innerHTML=TEAM_EMOJI.map(function(e){var v='emoji:'+e;return '<button class="'+(cur===v?'on':'')+'" style="background:linear-gradient(180deg,#2c2c2e,#1c1c1e)" onclick="pickTeamLogo(\''+v+'\')">'+e+'</button>';}).join('')+AV_GRADS.map(function(g){var v='grad:'+g.join(',');return '<button class="'+(cur===v?'on':'')+'" style="background:linear-gradient(135deg,'+g[0]+','+g[1]+')" onclick="pickTeamLogo(\''+v+'\')"><i class="fas fa-shield-halved" style="color:#fff"></i></button>';}).join('');
-}
-function pickTeamLogo(v){if(myTeam){myTeam.logo=v;}else teamLogoChoice=v;renderTeamLogoPicker();}
-async function createTeam(){
-if(!sb)return;
-var name=(document.getElementById('tmName').value||'').trim();
-var tag=(document.getElementById('tmTag').value||'').trim().toUpperCase();
-var aboutEl=document.getElementById('tmAbout');
-var about=aboutEl?(aboutEl.value||'').trim():'';
-if(!name)return toast('Введите название команды',true);
-var res=await sb.rpc('team_create',{p_name:name,p_tag:tag,p_logo:teamLogoChoice,p_user_id:TG_ID,p_username:profile.username,p_photo:profile.photo,p_custom:profile.customAvatar,p_frame:profile.equippedFrame});
-if(res.error){toast('Ошибка: '+res.error.message,true);return;}
-if(res.data==='already')return toast('Ты уже в команде',true);
-if(about&&res.data&&String(res.data).length>10){await sb.from('teams').update({about:about}).eq('id',res.data);}
-teamSound();toast('Команда создана 🛡️',false,null,null,true);
-teamsLoaded=false;
-await loadMyTeam();await loadTeamsDirectory(true);
-}
-function openTeamAvatar(){
-if(!myTeam||myTeam.captain_id!==TG_ID)return toast('Менять лого может только капитан',true);
-taChoice=myTeam.logo||'emoji:🛡️';taFile=null;
-if(taFileUrl){URL.revokeObjectURL(taFileUrl);taFileUrl=null;}
-document.getElementById('taFile').value='';
-renderTaPresets();renderTaPreview();
-openModal('teamAvatarModal');
-}
-function renderTaPresets(){
-document.getElementById('taEmojis').innerHTML=TEAM_EMOJI.map(function(e){var v='emoji:'+e;return '<button class="'+(taChoice===v?'on':'')+'" style="background:linear-gradient(180deg,#2c2c2e,#1c1c1e)" onclick="pickTa(\''+v+'\')">'+e+'</button>';}).join('');
-document.getElementById('taGrads').innerHTML=AV_GRADS.map(function(g){var v='grad:'+g.join(',');return '<button class="'+(taChoice===v?'on':'')+'" style="background:linear-gradient(135deg,'+g[0]+','+g[1]+')" onclick="pickTa(\''+v+'\')"><i class="fas fa-shield-halved" style="color:#fff"></i></button>';}).join('');
-}
-function pickTa(v){taChoice=v;taFile=null;if(taFileUrl){URL.revokeObjectURL(taFileUrl);taFileUrl=null;}document.getElementById('taFile').value='';renderTaPresets();renderTaPreview();}
-function onTaFile(inp){taFile=inp.files&&inp.files[0]?inp.files[0]:null;if(taFileUrl){URL.revokeObjectURL(taFileUrl);taFileUrl=null;}if(taFile){taFileUrl=URL.createObjectURL(taFile);taChoice=null;}renderTaPresets();renderTaPreview();}
-function renderTaPreview(){
-var box=document.getElementById('taPreview');if(!box||!myTeam)return;
-var spec=(taFile&&taFileUrl)?{kind:'photo',url:taFileUrl}:avatarSpec({custom_avatar:taChoice,username:myTeam.name});
-var initial=(myTeam.name||'?').charAt(0).toUpperCase();
-box.innerHTML='<span class="av av-preview" style="'+avatarBgStyle(spec)+'border:2px solid rgba(34,211,238,.4);">'+avatarInner(spec,initial)+'</span><div style="text-align:center;font-size:12px;color:var(--text2);font-weight:700">'+esc(myTeam.name)+' <span class="ttag-inline">['+esc(myTeam.tag||'—')+']</span></div>';
-}
-async function saveTeamAvatar(){
-if(!myTeam||myTeam.captain_id!==TG_ID||!sb)return toast('Нет прав',true);
-var value=taChoice;
-if(taFile){
-var path='teams/'+myTeam.id+'/'+Date.now()+'_'+taFile.name.replace(/[^\w.\-]/g,'_');
-var res=await sb.storage.from('avatars').upload(path,taFile,{upsert:true,contentType:taFile.type||'image/png'});
-if(res.error){toast('Ошибка загрузки: '+res.error.message,true);return;}
-value=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
-}
-if(!value)value='emoji:🛡️';
-var res2=await sb.from('teams').update({logo:value,updated_at:new Date().toISOString()}).eq('id',myTeam.id);
-if(res2.error){toast('Ошибка: '+res2.error.message,true);return;}
-myTeam.logo=value;
-closeModal('teamAvatarModal');teamSound();toast('Аватар команды обновлён 🛡️',false,null,null,true);
-teamsLoaded=false;
-await loadMyTeam();await loadTeamsDirectory(true);
-if(curTeamView)renderTeamDetail();
-}
-async function resetTeamAvatar(){
-if(!myTeam||myTeam.captain_id!==TG_ID||!sb)return toast('Нет прав',true);
-await sb.from('teams').update({logo:'emoji:🛡️',updated_at:new Date().toISOString()}).eq('id',myTeam.id);
-myTeam.logo='emoji:🛡️';taChoice='emoji:🛡️';taFile=null;
-renderTaPresets();renderTaPreview();toast('Лого сброшено');
-teamsLoaded=false;
-await loadMyTeam();await loadTeamsDirectory(true);
-}
-async function inviteToTeam(uid,uname){
-if(!myTeam||myTeam.captain_id!==TG_ID||!sb)return toast('Только капитан приглашает',true);
-if(myTeamMembers.some(function(m){return String(m.user_id)===String(uid);}))return toast('Уже в команде',true);
-if(teamInvitesOut.some(function(i){return String(i.to_id)===String(uid);}))return toast('Приглашение уже отправлено',true);
-if(myTeamMembers.length>=5)return toast('В команде уже 5 игроков',true);
-var res=await sb.from('team_invites').insert({team_id:myTeam.id,from_id:TG_ID,from_name:profile.username,to_id:String(uid),to_name:uname,status:'pending'});
-if(res.error){toast('Ошибка: '+res.error.message,true);return;}
-teamSound();toast('Приглашение отправлено '+uname);
-await loadMyTeam();
-}
-async function cancelTeamInvite(id){if(!sb)return;await sb.from('team_invites').update({status:'cancelled'}).eq('id',id);await loadMyTeam();toast('Приглашение отменено');}
-async function acceptTeamInviteById(id){
-if(!sb)return;
-var res=await sb.rpc('team_accept',{p_invite_id:id,p_user_id:TG_ID,p_username:profile.username,p_photo:profile.photo,p_custom:profile.customAvatar,p_frame:profile.equippedFrame});
-if(res.error){toast('Ошибка: '+res.error.message,true);return;}
-if(res.data==='already')return toast('Ты уже в другой команде',true);
-if(res.data!=='ok')return toast('Приглашение недействительно',true);
-teamSound();toast('Ты в команде 🛡️',false,null,null,true);
-document.getElementById('teamInviteBanner').classList.remove('show');curTeamInvite=null;
-teamsLoaded=false;
-await loadMyTeam();await loadTeamsDirectory(true);showSection('team');
-}
-async function declineTeamInviteById(id){if(!sb)return;await sb.from('team_invites').update({status:'declined'}).eq('id',id);document.getElementById('teamInviteBanner').classList.remove('show');curTeamInvite=null;await loadMyTeam();toast('Приглашение отклонено');}
-function acceptTeamInvite(){if(curTeamInvite)acceptTeamInviteById(curTeamInvite.id);}
-function declineTeamInvite(){if(curTeamInvite)declineTeamInviteById(curTeamInvite.id);}
-async function kickMember(uid){
-if(!myTeam||myTeam.captain_id!==TG_ID||!sb)return;
-if(!confirm('Исключить игрока из команды?'))return;
-await sb.from('team_members').delete().eq('team_id',myTeam.id).eq('user_id',String(uid));
-toast('Игрок исключён',true);
-teamsLoaded=false;await loadMyTeam();await loadTeamsDirectory(true);
-if(curTeamView)renderTeamDetail();
-}
-async function leaveTeam(){
-if(!myTeam||!sb)return;
-if(myTeam.captain_id===TG_ID)return toast('Капитан не может выйти — распустите команду',true);
-if(!confirm('Покинуть команду?'))return;
-await sb.from('team_members').delete().eq('team_id',myTeam.id).eq('user_id',TG_ID);
-toast('Ты покинул команду',true);
-curTeamView=null;teamsLoaded=false;
-await loadMyTeam();await loadTeamsDirectory(true);applyTeamTab();
-}
-async function disbandTeam(){
-if(!myTeam||myTeam.captain_id!==TG_ID||!sb)return;
-if(!confirm('Распустить команду? Все приглашения, заявки и состав будут удалены.'))return;
-await sb.from('teams').delete().eq('id',myTeam.id);
-toast('Команда распущена',true);
-curTeamView=null;teamsLoaded=false;
-await loadMyTeam();await loadTeamsDirectory(true);applyTeamTab();
-}
-async function teamSearch(q){
-var box=document.getElementById('tmSearchRes');if(!box||!sb)return;
-q=(q||'').trim().toLowerCase();
-if(!q){box.innerHTML='';return;}
-var res=await sb.from('users').select('id,username,elo,photo_url,custom_avatar,equipped_frame').eq('is_banned',false).ilike('username','%'+q+'%').limit(6);
-teamSearchRows=res.data||[];
-box.innerHTML=teamSearchRows.length?teamSearchRows.map(function(u){return '<div class="friend-row">'+avatarHTML(u,30)+'<span class="fn" onclick="openPlayerProfile(\''+esc(u.id)+'\')">'+esc(u.username)+'</span><button class="btn btn-team" style="padding:6px 12px;font-size:11px" onclick="inviteToTeam(\''+esc(u.id)+'\',\''+esc(u.username)+'\')"><i class="fas fa-plus"></i></button></div>';}).join(''):'<div style="font-size:12px;color:var(--text3);padding:6px">Никого не найдено</div>';
-}
-async function renderTeamFriends(){
-var box=document.getElementById('tmFriends');if(!box||!sb)return;
-var ids=profile.friends.map(function(f){return f.id;}).filter(Boolean);
-if(!ids.length){box.innerHTML='<div style="font-size:12px;color:var(--text3)">Друзей пока нет — добавь из ладдера</div>';return;}
-var res=await sb.from('users').select('id,username,photo_url,custom_avatar,equipped_frame').in('id',ids);
-box.innerHTML=(res.data||[]).filter(function(u){return !myTeamMembers.some(function(m){return String(m.user_id)===String(u.id);});}).map(function(u){return '<div class="friend-row">'+avatarHTML(u,30)+'<span class="fn" onclick="openPlayerProfile(\''+esc(u.id)+'\')">'+esc(u.username)+'</span><button class="btn btn-team" style="padding:6px 12px;font-size:11px" onclick="inviteToTeam(\''+esc(u.id)+'\',\''+esc(u.username)+'\')"><i class="fas fa-plus"></i></button></div>';}).join('')||'<div style="font-size:12px;color:var(--text3)">Все друзья уже в команде</div>';
-}
-function subscribeTeam(){
-if(!sb)return;if(teamCh){try{sb.removeChannel(teamCh);}catch(e){}}
-teamCh=sb.channel('team:'+TG_ID)
-.on('postgres_changes',{event:'INSERT',schema:'public',table:'team_invites',filter:'to_id=eq.'+TG_ID},function(p){if(p.new.status==='pending'){teamInviteQueue.push(p.new);showNextTeamInvite();loadMyTeam();}})
-.on('postgres_changes',{event:'*',schema:'public',table:'team_members'},async function(){teamsLoaded=false;await loadMyTeam();if(document.getElementById('teamSection').classList.contains('active'))await loadTeamsDirectory(true);})
-.on('postgres_changes',{event:'*',schema:'public',table:'teams'},async function(){teamsLoaded=false;await loadMyTeam();if(document.getElementById('teamSection').classList.contains('active'))await loadTeamsDirectory(true);})
-.on('postgres_changes',{event:'*',schema:'public',table:'team_join_requests'},async function(){await loadTeamRequests();renderTeamSection();if(curTeamView)renderTeamDetail();if(document.getElementById('teamSection').classList.contains('active')){teamsLoaded=false;await loadTeamsDirectory(true);}})
-.on('postgres_changes',{event:'UPDATE',schema:'public',table:'team_invites',filter:'from_id=eq.'+TG_ID},function(){loadMyTeam();})
-.subscribe();
-sb.from('team_invites').select('*').eq('to_id',TG_ID).eq('status','pending').then(function(res){if(res.data&&res.data.length){teamInviteQueue=res.data;showNextTeamInvite();}});
-}
-function showNextTeamInvite(){
-if(curTeamInvite||!teamInviteQueue.length)return;
-curTeamInvite=teamInviteQueue.shift();
-document.getElementById('tinvText').textContent=curTeamInvite.from_name+' зовёт тебя в команду';
-document.getElementById('tinvTeam').textContent='Приглашение в команду';
-document.getElementById('teamInviteBanner').classList.add('show');
-try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');}catch(e){}
-}
-const TOUR_STATUS={registration:['Регистрация','warn'],live:['Идёт','ok'],finished:['Завершён','info'],cancelled:['Отменён','bad']};
-function tourPlayerObj(e){
-if(e.team_id)return{id:String(e.team_id),username:e.team_name||e.username,isTeam:true,tag:e.team_tag||'',logo:e.custom_avatar,members:e.roster||[]};
-return{id:String(e.user_id),username:e.username,photo_url:e.photo_url,custom_avatar:e.custom_avatar,equipped_frame:e.equipped_frame};
-}
-function shuffle(a){var r=a.slice();for(var i=r.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=r[i];r[i]=r[j];r[j]=t;}return r;}
-function placeInto(rounds,r,m,player){if(!rounds[r])return;var nm=rounds[r][Math.floor(m/2)];if(!nm)return;if(m%2===0)nm.a=player;else nm.b=player;}
-async function loadTournaments(){
-if(!sb)return;
-var res=await sb.from('tournaments').select('*').order('created_at',{ascending:false}).limit(60);
-tourList=res.data||[];
-var res2=await sb.from('tournament_entries').select('tournament_id,user_id,team_id');
-tourCounts={};(res2.data||[]).forEach(function(e){tourCounts[e.tournament_id]=(tourCounts[e.tournament_id]||0)+1;});
-document.getElementById('tourCreateCard').style.display=isAdmin?'block':'none';
-var totalStars=tourList.filter(function(t){return t.status!=='cancelled';}).reduce(function(s,t){return s+(t.prize_stars||0);},0);
-document.getElementById('tourTotalStars').textContent=totalStars;
-document.getElementById('tourLiveCount').textContent=tourList.filter(function(t){return t.status==='live'||t.status==='registration';}).length;
-document.getElementById('tourTeamCount').textContent=(res2.data||[]).filter(function(e){return e.team_id;}).length;
-if(!curTour)renderTourList();
-}
-function renderTourList(){
-document.getElementById('tourListView').style.display='block';
-document.getElementById('tourDetailView').style.display='none';
-var box=document.getElementById('tourList');
-if(!tourList.length){box.innerHTML='<div class="card" style="text-align:center;color:var(--text3);font-size:12px;padding:22px"><i class="fas fa-star" style="font-size:26px;color:var(--star);opacity:.5;display:block;margin-bottom:10px"></i>Турниров пока нет.'+(isAdmin?' Создай первый выше ☝️':' Жди, когда админ откроет регистрацию.')+'</div>';return;}
-box.innerHTML=tourList.map(function(t){
-var st=TOUR_STATUS[t.status]||['?',''];
-var cnt=tourCounts[t.id]||0;
-var pct=Math.min(100,Math.round(cnt/(t.max_slots||8)*100));
-var d=new Date(t.starts_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-var isTeam=t.format!=='1v1';
-return '<div class="tour-card" onclick="openTour(\''+t.id+'\')"><div class="th"><div style="min-width:0"><div class="tt">'+esc(t.title)+'</div><div class="tm">'+d+' · '+esc(t.format)+' · '+({pc:'ПК',mobile:'Телефон',cross:'Кроссплей'}[t.platform||'pc']||'ПК')+'</div></div><div class="prize"><i class="fas fa-star"></i>'+t.prize_stars+'</div></div><div class="tf"><span class="chip '+st[1]+'">'+st[0]+'</span><span class="chip '+(isTeam?'team':'')+'"><i class="fas '+(isTeam?'fa-shield-halved':'fa-user')+'"></i> '+cnt+' / '+t.max_slots+(isTeam?' команд':'')+'</span><span class="chip info"><i class="fas fa-map"></i> '+mapsForLeague(t.format).length+' карт</span>'+(t.bracket&&t.bracket.champion?'<span class="chip star"><i class="fas fa-trophy"></i> '+esc((t.bracket.places&&t.bracket.places[0]&&t.bracket.places[0].username)||'—')+'</span>':'')+'</div><div class="slots"><i style="width:'+pct+'%"></i></div></div>';
-}).join('');
-}
-async function openTour(id){
-if(!sb)return;
-var t=tourList.find(function(x){return x.id===id;});
-if(!t){var res=await sb.from('tournaments').select('*').eq('id',id).single();t=res.data;}
-if(!t)return toast('Турнир не найден',true);
-curTour=t;
-var res2=await sb.from('tournament_entries').select('*').eq('tournament_id',id).order('created_at',{ascending:true});
-curTourEntries=res2.data||[];
-renderTourDetail();
-}
-function closeTour(){curTour=null;curTourEntries=[];renderTourList();}
-function teamSlotInner(p){
-var logo=avatarHTML({custom_avatar:p.logo,username:p.username},22,'border-radius:8px;');
-var stack=(p.members||[]).slice(0,5).map(function(m){return avatarHTML(m,14,'border-radius:5px;');}).join('');
-return logo+'<span class="bn">'+(p.tag?'<span class="ttag-inline">['+esc(p.tag)+']</span>':'')+esc(p.username)+'</span>'+(stack?'<span class="tstack">'+stack+'</span>':'');
-}
-function renderTourDetail(){
-var t=curTour;if(!t)return;
-document.getElementById('tourListView').style.display='none';
-var v=document.getElementById('tourDetailView');v.style.display='flex';
-var st=TOUR_STATUS[t.status]||['?',''];
-var isTeamFmt=t.format!=='1v1';
-var need=teamNeedFmt(t.format);
-var myEntry=curTourEntries.find(function(e){return String(e.user_id)===TG_ID||(isTeamFmt&&myTeam&&String(e.team_id)===String(myTeam.id));});
-var cnt=curTourEntries.length;
-var d=new Date(t.starts_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-var h='<div class="shop-toolbar"><button class="btn btn-ghost" style="padding:8px 14px;font-size:12px" onclick="closeTour()"><i class="fas fa-arrow-left"></i></button><span style="flex:1;font-weight:800;font-size:16px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(t.title)+'</span><span class="chip '+st[1]+'">'+st[0]+'</span></div>';
-h+='<div class="card" style="border-color:rgba(255,200,0,.3)"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:24px;color:var(--star);text-shadow:0 0 20px rgba(255,200,0,.5)"><i class="fas fa-star"></i>'+t.prize_stars+' <span style="font-size:11px;font-weight:700;color:var(--text2)">Telegram Stars</span></div><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip '+(isTeamFmt?'team':'')+'">'+esc(t.format)+'</span><span class="chip">'+({pc:'ПК',mobile:'Телефон',cross:'Кроссплей'}[t.platform||'pc']||'ПК')+'</span><span class="chip"><i class="fas '+(isTeamFmt?'fa-shield-halved':'fa-user')+'"></i> '+cnt+' / '+t.max_slots+'</span><span class="chip info"><i class="fas fa-clock"></i> '+d+'</span></div></div>'+(t.description?'<p style="font-size:12px;color:var(--text2);margin-top:10px">'+esc(t.description)+'</p>':'')+'</div>';
-h+='<div class="card"><div class="section-label">Пул карт турнира · '+esc(t.format)+'</div><div class="map-pool">'+mapsForLeague(t.format).map(function(m){return '<button class="map-tile" onclick="openMapInfo(\''+m.id+'\')"><img src="'+mapThumb(m)+'" alt=""><span class="mt-src">'+esc(m.source)+'</span><div class="mt-body"><div class="mt-name">'+esc(m.name)+'</div><div class="mt-meta">'+esc(m.mode)+'</div></div></button>';}).join('')+'</div></div>';
-if(isAdmin){
-h+='<div class="card" style="border-color:rgba(255,200,0,.3)"><div class="section-label" style="color:var(--star)">Управление · админ</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
-if(t.status==='registration')h+='<button class="btn btn-star" style="flex:1" onclick="startTour(\''+t.id+'\')" '+(cnt<2?'disabled':'')+'><i class="fas fa-play"></i> Старт сетки ('+cnt+')</button><button class="btn btn-danger" onclick="cancelTour(\''+t.id+'\')"><i class="fas fa-ban"></i> Отменить</button>';
-if(t.status==='live')h+='<div style="font-size:11px;color:var(--text2);width:100%">Нажимай на победителя в каждом матче сетки ниже — он пройдёт дальше. Финал определит чемпиона и распределит ⭐.</div><button class="btn btn-danger" onclick="cancelTour(\''+t.id+'\')"><i class="fas fa-ban"></i> Отменить</button>';
-if(t.status==='finished')h+='<div style="font-size:11px;color:var(--text2);width:100%">Турнир завершён. Отметь выплаты ⭐ ниже.</div>';
-h+='<button class="btn btn-ghost" onclick="deleteTour(\''+t.id+'\')"><i class="fas fa-trash"></i> Удалить</button></div></div>';
-}
-if(t.status==='registration'){
-if(isTeamFmt){
-h+='<div class="card" style="border-color:rgba(34,211,238,.3)"><div class="section-label" style="color:var(--team)">Командный формат · '+esc(t.format)+'</div>';
-if(!myTeam){
-h+='<p style="font-size:12px;color:var(--text2);margin-bottom:12px">Для участия нужна команда из '+need+' игроков. Создай её или подай заявку в существующую.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn btn-team" onclick="showSection(\'team\');setTeamTab(\'mine\')"><i class="fas fa-shield-halved"></i> Создать</button><button class="btn btn-ghost" onclick="showSection(\'team\');setTeamTab(\'all\')"><i class="fas fa-search"></i> Найти команду</button></div>';
-}else{
-var ready=myTeamMembers.length>=need;
-var isCap2=myTeam.captain_id===TG_ID;
-h+='<div class="team-head" style="margin-bottom:10px">'+avatarHTML({custom_avatar:myTeam.logo,username:myTeam.name},48,'border-radius:16px;')+'<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px">'+esc(myTeam.name)+'</div><div style="font-size:10px;color:var(--text3)">состав '+myTeamMembers.length+' / '+need+'</div></div></div>';
-h+='<div class="roster-need" style="margin-bottom:12px">'+Array.from({length:need},function(_,i){var m=myTeamMembers[i];return m?'<span class="rn filled">'+avatarHTML(m,24,'border-radius:8px;')+'</span>':'<span class="rn"><i class="fas fa-plus"></i></span>';}).join('')+'</div>';
-if(myEntry){
-h+='<button class="btn btn-danger btn-block" onclick="leaveTourTeam(\''+t.id+'\')"><i class="fas fa-door-open"></i> Снять команду с турнира</button>';
-}else if(isCap2){
-h+='<button class="btn btn-star btn-block" onclick="joinTourTeam(\''+t.id+'\')" '+(!ready||cnt>=t.max_slots?'disabled':'')+'><i class="fas fa-star"></i> '+(cnt>=t.max_slots?'Слотов нет':ready?'Зарегистрировать команду':'Нужно '+need+' игроков')+'</button>';
-}else{
-h+='<div style="font-size:12px;color:var(--text3)">Регистрирует команду только капитан.</div>';
-}
-if(!ready&&isCap2)h+='<button class="btn btn-team btn-block" style="margin-top:8px" onclick="showSection(\'team\')"><i class="fas fa-user-plus"></i> Добрать состав</button>';
-}
-h+='</div>';
-}else{
-h+='<div class="card"><div style="margin-top:2px">'+(myEntry?'<button class="btn btn-danger btn-block" onclick="leaveTour(\''+t.id+'\')"><i class="fas fa-door-open"></i> Покинуть турнир</button>':'<button class="btn btn-star btn-block" onclick="joinTour(\''+t.id+'\')" '+(cnt>=t.max_slots?'disabled':'')+'><i class="fas fa-star"></i> '+(cnt>=t.max_slots?'Слотов нет':'Участвовать · бесплатно')+'</button>')+'</div></div>';
-}
-// баннер о старте турнира для участников
-if(t.status==='live'&&myEntry){
-h+='<div class="card" style="border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.08)"><div style="display:flex;align-items:center;gap:10px"><i class="fas fa-circle-play" style="font-size:22px;color:#4ade80"></i><div style="flex:1"><div style="font-weight:900;font-size:13px;color:#4ade80">🏆 Турнир начался!</div><div style="font-size:11px;color:var(--text2)">Сетка запущена — проверь свой первый матч ниже. Не выходи, админ скоро вызовет на лобби.</div></div></div></div>';
-try{localStorage.setItem('tourStarted:'+t.id,'1');}catch(e){}
-}
-h+='<div class="card"><div class="section-label">'+(isTeamFmt?'Команды':'Участники')+' · '+cnt+' / '+t.max_slots+'</div><div class="tour-entries">'+(curTourEntries.length?curTourEntries.map(function(e){
-var p=tourPlayerObj(e);
-var mine=(String(e.user_id)===TG_ID)||(myTeam&&String(e.team_id)===String(myTeam.id));
-var click=p.isTeam?'openTeamFromProfile(\''+esc(p.id)+'\')':'openPlayerProfile(\''+esc(p.id)+'\')';
-return '<span class="te'+(mine?' me':'')+'" onclick="'+click+'">'+(p.isTeam?teamSlotInner(p):avatarHTML(p,24)+esc(p.username))+'</span>';
-}).join(''):'<span style="font-size:12px;color:var(--text3)">Пока никого — будь первым!</span>')+'</div></div>';
-}
-if(t.bracket&&(t.status==='live'||t.status==='finished')){
-h+='<div class="card"><div class="section-label">Сетка · single elimination</div>'+(isAdmin&&t.status==='live'?'<div style="font-size:10px;color:var(--star);margin-bottom:8px"><i class="fas fa-hand-pointer"></i> Админ: нажми на победителя матча</div>':'')+'<div class="bracket-wrap"><div class="bracket">'+t.bracket.rounds.map(function(r,ri){
-var rl=ri===t.bracket.rounds.length-1?'Финал':ri===t.bracket.rounds.length-2?'Полуфинал':'1/'+(t.bracket.rounds.length-ri);
-return '<div class="bround"><div class="rl">'+rl+'</div>'+r.map(function(m,mi){
-var mineM=(m.a&&((m.a.id===TG_ID)||(myTeam&&m.a.id===String(myTeam.id))))||(m.b&&((m.b.id===TG_ID)||(myTeam&&m.b.id===String(myTeam.id))));
-var canPick=isAdmin&&t.status==='live'&&m.a&&m.b&&!m.w;
-var slot=function(p){
-if(!p)return '<div class="bs bye"><span class="bn">'+(m.a||m.b?'—':'bye')+'</span></div>';
-var cls=m.w?(m.w===p.id?'win':'lose'):'';
-var click=canPick?' click':'';
-var oc=canPick?' onclick="tourSetWinner(\''+t.id+'\','+ri+','+mi+',\''+esc(p.id)+'\')"':'';
-return '<div class="bs '+cls+click+'"'+oc+'>'+(p.isTeam?teamSlotInner(p):avatarHTML(p,20)+'<span class="bn">'+esc(p.username)+'</span>')+(m.w===p.id?'<i class="fas fa-trophy tro"></i>':'')+'</div>';
-};
-return '<div class="bmatch'+(mineM?' mine':'')+'">'+slot(m.a)+slot(m.b)+'</div>';
-}).join('')+'</div>';
-}).join('')+'</div></div></div>';
-if(t.bracket.places&&t.bracket.places.length){
-h+='<div class="card" style="border-color:rgba(255,200,0,.3)"><div class="section-label" style="color:var(--star)">Призы · ⭐ Telegram Stars</div>'+t.bracket.places.map(function(p,i){
-var medal=p.place===1?'🥇':p.place===2?'🥈':'🥉';
-var bg=p.place===1?'rgba(255,200,0,.18)':p.place===2?'rgba(199,199,204,.15)':'rgba(255,99,9,.15)';
-return '<div class="prize-row"><span class="pl" style="background:'+bg+'">'+medal+'</span><span class="pn">'+esc(p.username)+(p.isTeam?' <span style="color:var(--text3);font-size:10px">команда</span>':'')+'</span><span class="ps"><i class="fas fa-star"></i>'+p.stars+'</span>'+(isAdmin?'<button class="btn '+(p.paid?'btn-success':'btn-ghost')+'" style="padding:6px 10px;font-size:10px" onclick="markPaid(\''+t.id+'\','+i+')">'+(p.paid?'✓ выплачено':'Выплатить')+'</button>':(p.paid?'<span class="chip ok">выплачено</span>':'<span class="chip warn">ожидает</span>'))+'</div>';
-}).join('')+'</div>';
-}
-}
-v.innerHTML=h;
-}
-async function createTour(){
-if(!isAdmin)return toast('Создавать турниры может только админ',true);
-if(!sb)return;
-var title=document.getElementById('tTitle').value.trim();
-var prize=parseInt(document.getElementById('tPrize').value);
-if(!title)return toast('Введите название',true);
-if(!prize||prize<1)return toast('Призовой фонд в ⭐ должен быть ≥ 1',true);
-var split=[parseInt(document.getElementById('tS1').value)||0,parseInt(document.getElementById('tS2').value)||0,parseInt(document.getElementById('tS3').value)||0,parseInt(document.getElementById('tS4').value)||0];
-var starts=document.getElementById('tStarts').value?new Date(document.getElementById('tStarts').value).toISOString():new Date().toISOString();
-var res=await sb.from('tournaments').insert({title:title,description:document.getElementById('tDesc').value.trim(),format:document.getElementById('tFormat').value,platform:document.getElementById('tPlatform').value,prize_stars:prize,split:split,max_slots:parseInt(document.getElementById('tSlots').value),starts_at:starts,status:'registration',created_by:TG_ID});
-if(res.error){toast('Ошибка: '+res.error.message,true);return;}
-document.getElementById('tTitle').value='';document.getElementById('tDesc').value='';
-starSound();toast('Турнир создан · банк '+prize+' ⭐',false,null,null,true);
-await loadTournaments();
-}
-async function joinTour(id){
-if(!sb)return;
-var res=await sb.rpc('tournament_join',{p_tid:id,p_user_id:TG_ID,p_username:profile.username,p_photo:profile.photo,p_custom:profile.customAvatar,p_frame:profile.equippedFrame});
-if(res.error){toast('Ошибка: '+res.error.message,true);return;}
-if(res.data==='full')return toast('Слотов больше нет',true);
-if(res.data==='already')return toast('Ты уже участвуешь',true);
-if(res.data==='closed')return toast('Регистрация закрыта',true);
-starSound();toast('Ты в турнире! ⭐',false,null,null,true);
-await loadTournaments();await openTour(id);
-}
-async function joinTourTeam(id){
-if(!myTeam)return toast('Сначала создай команду',true);
-if(!sb)return;
-var res=await sb.rpc('tournament_join_team',{p_tid:id,p_team_id:myTeam.id,p_user_id:TG_ID});
-if(res.error){toast('Ошибка: '+res.error.message,true);return;}
-if(res.data==='full')return toast('Слотов больше нет',true);
-if(res.data==='already')return toast('Команда уже зарегистрирована',true);
-if(res.data==='closed')return toast('Регистрация закрыта',true);
-if(res.data==='short')return toast('Не хватает игроков в составе',true);
-if(res.data==='forbidden')return toast('Регистрирует только капитан',true);
-starSound();toast('Команда зарегистрирована 🛡️⭐',false,null,null,true);
-await loadTournaments();await openTour(id);
-}
-async function leaveTour(id){
-if(!sb)return;
-var res=await sb.rpc('tournament_leave',{p_tid:id,p_user_id:TG_ID});
-if(res.error){toast('Ошибка: '+res.error.message,true);return;}
-if(res.data==='closed')return toast('Регистрация закрыта',true);
-toast('Ты покинул турнир');
-await loadTournaments();await openTour(id);
-}
-async function leaveTourTeam(id){
-if(!myTeam||myTeam.captain_id!==TG_ID||!sb)return toast('Снимает команду только капитан',true);
-var res=await sb.from('tournament_entries').delete().eq('tournament_id',id).eq('team_id',myTeam.id);
-if(res.error){toast('Ошибка: '+res.error.message,true);return;}
-toast('Команда снята с турнира',true);
-await loadTournaments();await openTour(id);
-}
-async function startTour(id){
-if(!isAdmin||!sb)return toast('Нет прав',true);
-// всегда берём свежие данные из БД — не зависим от кэша на странице
-var t=(await sb.from('tournaments').select('*').eq('id',id).single()).data;
-if(!t)return toast('Турнир не найден',true);
-if(t.status==='live'){await openTour(id);return toast('Сетка уже запущена');}
-if(t.status!=='registration')return toast('Запуск возможен только на этапе регистрации',true);
-var eRes=await sb.from('tournament_entries').select('*').eq('tournament_id',id).order('created_at',{ascending:true});
-if(eRes.error){return toast('Не удалось загрузить участников: '+eRes.error.message,true);}
-var raw=(eRes.data||[]);
-// если в записи нет данных команды (rpc вернул только id) — подтянем команды и составы из БД
-var teamIds={};raw.forEach(function(e){if(e.team_id&&!e.team_name)teamIds[String(e.team_id)]=1;});
-var tKeys=Object.keys(teamIds);
-var teamsMap={},rosterMap={};
-if(tKeys.length){
-var tr=await sb.from('teams').select('*').in('id',tKeys);
-(tr.data||[]).forEach(function(x){teamsMap[String(x.id)]=x;});
-var rr=await sb.from('team_members').select('*').in('team_id',tKeys);
-(rr.data||[]).forEach(function(m){(rosterMap[String(m.team_id)]=rosterMap[String(m.team_id)]||[]).push(m);});
-}
-raw.forEach(function(e){
-if(e.team_id&&!e.team_name){
-var tm=teamsMap[String(e.team_id)];
-if(tm){e.team_name=tm.name;e.team_tag=tm.tag||tm.short_tag||'';e.custom_avatar=tm.logo||e.custom_avatar;}
-}
-if(e.team_id&&(!e.roster||!e.roster.length)&&rosterMap[String(e.team_id)])e.roster=rosterMap[String(e.team_id)];
-});
-var ents=shuffle(raw.filter(function(e){return e.user_id||e.team_id;}));
-if(ents.length<2)return toast('Нужно минимум 2 участника · сейчас '+ents.length,true);
-var size=Math.pow(2,Math.ceil(Math.log2(ents.length)));
-var slots=Array(size).fill(null);
-ents.forEach(function(e,i){slots[i]=tourPlayerObj(e)||{id:String(e.team_id||e.user_id),username:e.team_name||e.username||'Участник',isTeam:!!e.team_id};});
-var rounds=[];var cur=[];
-for(var i=0;i<size;i+=2)cur.push({a:slots[i],b:slots[i+1],w:null});
-rounds.push(cur);
-while(cur.length>1){var nx=cur.map(function(){return{a:null,b:null,w:null};});rounds.push(nx);cur=nx;}
-rounds[0].forEach(function(m,i){
-if(m.a&&!m.b){m.w=m.a.id;placeInto(rounds,1,i,m.a);}
-else if(!m.a&&m.b){m.w=m.b.id;placeInto(rounds,1,i,m.b);}
-});
-var res=await sb.from('tournaments').update({status:'live',bracket:{rounds:rounds,champion:null,places:[]},updated_at:new Date().toISOString()}).eq('id',id).eq('status','registration').select('id');
-if(res.error){toast('Ошибка: '+res.error.message,true);return;}
-if(!res.data||!res.data.length){await loadTournaments();await openTour(id);return toast('Не удалось запустить — обнови страницу и повтори',true);}
-starSound();toast('Сетка запущена!',false,null,null,true);
-notifyParticipants(id,t.title,ents);
-await loadTournaments();await openTour(id);
-}
-// уведомление всем участникам о старте турнира (системное уведомление, если браузер его поддерживает)
-function notifyParticipants(tid,title,ents){
-try{
-var ids={};ents.forEach(function(e){var uid=e.user_id?String(e.user_id):'';if(uid)ids[uid]=1;});
-if(!Object.keys(ids).length)return;
-if('Notification' in window&&Notification.permission==='granted'){
-var body='⚔️ Турнир «'+title+'» стартует прямо сейчас! Открой приложение и смотри свою сетку.';
-var n=new Notification('🏆 '+title,{body:body,tag:'tour-'+tid});
-setTimeout(function(){try{n.close();}catch(e){}},15000);
-n.onclick=function(){try{showSection('tour');openTour(tid);}catch(e){}};
-}
-}catch(e){console.warn('notify:',e);}
-}
-async function tourSetWinner(tid,ri,mi,uid){
-if(!isAdmin||!sb)return toast('Нет прав',true);
-var res=await sb.from('tournaments').select('*').eq('id',tid).single();
-var t=res.data;
-if(!t||!t.bracket)return;
-var b=t.bracket;var m=b.rounds[ri][mi];
-if(!m||m.w||!m.a||!m.b)return;
-m.w=uid;
-var winnerObj=m.a.id===uid?m.a:m.b;
-var loserObj=m.a.id===uid?m.b:m.a;
-if(b.rounds[ri+1]){placeInto(b.rounds,ri+1,mi,winnerObj);}
-else{
-b.champion=uid;
-var places=[{place:1,user_id:winnerObj.id,username:winnerObj.username,isTeam:!!winnerObj.isTeam},{place:2,user_id:loserObj.id,username:loserObj.username,isTeam:!!loserObj.isTeam}];
-var semis=b.rounds[ri-1]||[];
-semis.forEach(function(x){if(x.w){var l=x.a&&x.a.id===x.w?x.b:x.a;if(l)places.push({place:3,user_id:l.id,username:l.username,isTeam:!!l.isTeam});}});
-var split=t.split||[50,30,10,10];
-b.places=places.map(function(p,i){return Object.assign({},p,{stars:Math.round(t.prize_stars*(split[i]||0)/100),paid:false});});
-t.status='finished';
-starSound();toast('🏆 Чемпион: '+winnerObj.username+' · +'+b.places[0].stars+' ⭐',false,null,null,true);
-}
-var res2=await sb.from('tournaments').update({bracket:b,status:t.status,updated_at:new Date().toISOString()}).eq('id',tid);
-if(res2.error){toast('Ошибка: '+res2.error.message,true);return;}
-if(t.status!=='finished')blip(980,.09,'triangle',.05);
-await loadTournaments();await openTour(tid);
-}
-async function markPaid(tid,idx){
-if(!isAdmin||!sb)return toast('Нет прав',true);
-var res=await sb.from('tournaments').select('*').eq('id',tid).single();
-var t=res.data;
-if(!t||!t.bracket||!t.bracket.places[idx])return;
-t.bracket.places[idx].paid=!t.bracket.places[idx].paid;
-await sb.from('tournaments').update({bracket:t.bracket,updated_at:new Date().toISOString()}).eq('id',tid);
-toast(t.bracket.places[idx].paid?'Выплата отмечена ⭐':'Отметка снята');
-await openTour(tid);
-}
-async function cancelTour(id){
-if(!isAdmin||!sb)return toast('Нет прав',true);
-if(!confirm('Отменить турнир? Регистрация и сетка будут остановлены.'))return;
-await sb.from('tournaments').update({status:'cancelled',updated_at:new Date().toISOString()}).eq('id',id);
-toast('Турнир отменён',true);await loadTournaments();await openTour(id);
-}
-async function deleteTour(id){
-if(!isAdmin||!sb)return toast('Нет прав',true);
-if(!confirm('Удалить турнир полностью?'))return;
-await sb.from('tournaments').delete().eq('id',id);
-curTour=null;toast('Турнир удалён',true);await loadTournaments();
-}
-function subscribeTours(){
-if(!sb)return;if(tourCh){try{sb.removeChannel(tourCh);}catch(e){}}
-var prevStatus={};
-tourList.forEach(function(t){prevStatus[t.id]=t.status;});
-tourCh=sb.channel('tours')
-.on('postgres_changes',{event:'*',schema:'public',table:'tournaments'},async function(p){
-var t=p.new||{};
-if(!t.id&&p.old)t=p.old;
-// ловим момент старта сетки и уведомляем участников прямо в приложении
-if(t.id&&t.status==='live'&&prevStatus[t.id]&&prevStatus[t.id]!=='live'){
-onTourStarted(t);
-}
-if(t.id)prevStatus[t.id]=t.status;
-await loadTournaments();
-tourList.forEach(function(x){prevStatus[x.id]=x.status;});
-if(curTour){var fresh=tourList.find(function(x){return x.id===curTour.id;});if(fresh)curTour=fresh;await openTour(curTour.id);}
-})
-.on('postgres_changes',{event:'*',schema:'public',table:'tournament_entries'},async function(){await loadTournaments();if(curTour)await openTour(curTour.id);})
-.subscribe();
-}
-// реакция всех устройств-участников на старт турнира
-async function onTourStarted(t){
-try{
-var er=await sb.from('tournament_entries').select('user_id').eq('tournament_id',t.id);
-var mine=(er.data||[]).some(function(e){return String(e.user_id)===TG_ID;});
-if(!mine)return;
-try{if(localStorage.getItem('tourStarted:'+t.id)==='1')return;localStorage.setItem('tourStarted:'+t.id,'1');}catch(e){}
-starSound();
-try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');}catch(e){}
-toast('🏆 Турнир «'+(t.title||'')+'» начался! Открывай сетку',false,'Открыть',function(){showSection('tour');openTour(t.id);},true);
-setTimeout(function(){try{openTour(t.id);}catch(e){}},600);
-}catch(e){console.warn('startNotify:',e);}
-}
-(async function init(){
-initFullscreen();
-await loadCustomShop();
-await loadProfile();
-await loadFriendRequests();
-renderHeader();renderParty();renderCaseCard();renderShopCounts();renderProfile();renderFriends();renderLvlLegend();renderDrops();renderShopHero();renderLeagueMaps();renderEloWindow();
-setLeague(profile.league);setPlatform(profile.platform);
-subscribeParty();subscribeInvites();subscribeShop();subscribeAdminMatches();subscribeFriends();subscribeMyMatches();subscribePresence();subscribeTours();subscribeTeam();subscribeBan();
-await heartbeat();await refreshOnline();await loadTournaments();await loadMyTeam();await loadTeamsDirectory();await loadMyCommentsCount();
-applyTeamTab();
-setInterval(function(){heartbeat();},25000);
-setInterval(function(){refreshOnline();},12000);
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){heartbeat();pushPresence();if(lobby.active&&lobby.startedAt&&lobby.seconds<=0&&!lobby.resolving)resolveLobbyTimeout();}});
-window.addEventListener('resize',updateFsUI);
-if(sb){
-try{
-var res=await sb.from('lobbies').select('id,team_a,team_b,status,claim_status').in('status',['veto','playing','timeout']).order('created_at',{ascending:false}).limit(20);
-var mine=(res.data||[]).find(function(l){return l.claim_status!=='disputed'&&((l.team_a||[]).some(function(m){return String(m.id)===TG_ID;})||(l.team_b||[]).some(function(m){return String(m.id)===TG_ID;}));});
-if(mine)openLobby(mine.id);
-}catch(e){}
-}
-})();
-</script>
-</body>
-</html>
+}).join('
