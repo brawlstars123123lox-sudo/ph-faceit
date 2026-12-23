@@ -3751,6 +3751,11 @@ h+='</div>';
 }else{
 h+='<div class="card"><div style="margin-top:2px">'+(myEntry?'<button class="btn btn-danger btn-block" onclick="leaveTour(\''+t.id+'\')"><i class="fas fa-door-open"></i> Покинуть турнир</button>':'<button class="btn btn-star btn-block" onclick="joinTour(\''+t.id+'\')" '+(cnt>=t.max_slots?'disabled':'')+'><i class="fas fa-star"></i> '+(cnt>=t.max_slots?'Слотов нет':'Участвовать · бесплатно')+'</button>')+'</div></div>';
 }
+// баннер о старте турнира для участников
+if(t.status==='live'&&myEntry){
+h+='<div class="card" style="border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.08)"><div style="display:flex;align-items:center;gap:10px"><i class="fas fa-circle-play" style="font-size:22px;color:#4ade80"></i><div style="flex:1"><div style="font-weight:900;font-size:13px;color:#4ade80">🏆 Турнир начался!</div><div style="font-size:11px;color:var(--text2)">Сетка запущена — проверь свой первый матч ниже. Не выходи, админ скоро вызовет на лобби.</div></div></div></div>';
+try{localStorage.setItem('tourStarted:'+t.id,'1');}catch(e){}
+}
 h+='<div class="card"><div class="section-label">'+(isTeamFmt?'Команды':'Участники')+' · '+cnt+' / '+t.max_slots+'</div><div class="tour-entries">'+(curTourEntries.length?curTourEntries.map(function(e){
 var p=tourPlayerObj(e);
 var mine=(String(e.user_id)===TG_ID)||(myTeam&&String(e.team_id)===String(myTeam.id));
@@ -3839,11 +3844,36 @@ await loadTournaments();await openTour(id);
 }
 async function startTour(id){
 if(!isAdmin||!sb)return toast('Нет прав',true);
-var ents=shuffle(curTourEntries);
-if(ents.length<2)return toast('Нужно минимум 2 участника',true);
+// всегда берём свежие данные из БД — не зависим от кэша на странице
+var t=(await sb.from('tournaments').select('*').eq('id',id).single()).data;
+if(!t)return toast('Турнир не найден',true);
+if(t.status==='live'){await openTour(id);return toast('Сетка уже запущена');}
+if(t.status!=='registration')return toast('Запуск возможен только на этапе регистрации',true);
+var eRes=await sb.from('tournament_entries').select('*').eq('tournament_id',id).order('created_at',{ascending:true});
+if(eRes.error){return toast('Не удалось загрузить участников: '+eRes.error.message,true);}
+var raw=(eRes.data||[]);
+// если в записи нет данных команды (rpc вернул только id) — подтянем команды и составы из БД
+var teamIds={};raw.forEach(function(e){if(e.team_id&&!e.team_name)teamIds[String(e.team_id)]=1;});
+var tKeys=Object.keys(teamIds);
+var teamsMap={},rosterMap={};
+if(tKeys.length){
+var tr=await sb.from('teams').select('*').in('id',tKeys);
+(tr.data||[]).forEach(function(x){teamsMap[String(x.id)]=x;});
+var rr=await sb.from('team_members').select('*').in('team_id',tKeys);
+(rr.data||[]).forEach(function(m){(rosterMap[String(m.team_id)]=rosterMap[String(m.team_id)]||[]).push(m);});
+}
+raw.forEach(function(e){
+if(e.team_id&&!e.team_name){
+var tm=teamsMap[String(e.team_id)];
+if(tm){e.team_name=tm.name;e.team_tag=tm.tag||tm.short_tag||'';e.custom_avatar=tm.logo||e.custom_avatar;}
+}
+if(e.team_id&&(!e.roster||!e.roster.length)&&rosterMap[String(e.team_id)])e.roster=rosterMap[String(e.team_id)];
+});
+var ents=shuffle(raw.filter(function(e){return e.user_id||e.team_id;}));
+if(ents.length<2)return toast('Нужно минимум 2 участника · сейчас '+ents.length,true);
 var size=Math.pow(2,Math.ceil(Math.log2(ents.length)));
 var slots=Array(size).fill(null);
-ents.forEach(function(e,i){slots[i]=tourPlayerObj(e);});
+ents.forEach(function(e,i){slots[i]=tourPlayerObj(e)||{id:String(e.team_id||e.user_id),username:e.team_name||e.username||'Участник',isTeam:!!e.team_id};});
 var rounds=[];var cur=[];
 for(var i=0;i<size;i+=2)cur.push({a:slots[i],b:slots[i+1],w:null});
 rounds.push(cur);
@@ -3852,10 +3882,25 @@ rounds[0].forEach(function(m,i){
 if(m.a&&!m.b){m.w=m.a.id;placeInto(rounds,1,i,m.a);}
 else if(!m.a&&m.b){m.w=m.b.id;placeInto(rounds,1,i,m.b);}
 });
-var res=await sb.from('tournaments').update({status:'live',bracket:{rounds:rounds,champion:null,places:[]},updated_at:new Date().toISOString()}).eq('id',id);
+var res=await sb.from('tournaments').update({status:'live',bracket:{rounds:rounds,champion:null,places:[]},updated_at:new Date().toISOString()}).eq('id',id).eq('status','registration').select('id');
 if(res.error){toast('Ошибка: '+res.error.message,true);return;}
+if(!res.data||!res.data.length){await loadTournaments();await openTour(id);return toast('Не удалось запустить — обнови страницу и повтори',true);}
 starSound();toast('Сетка запущена!',false,null,null,true);
+notifyParticipants(id,t.title,ents);
 await loadTournaments();await openTour(id);
+}
+// уведомление всем участникам о старте турнира (системное уведомление, если браузер его поддерживает)
+function notifyParticipants(tid,title,ents){
+try{
+var ids={};ents.forEach(function(e){var uid=e.user_id?String(e.user_id):'';if(uid)ids[uid]=1;});
+if(!Object.keys(ids).length)return;
+if('Notification' in window&&Notification.permission==='granted'){
+var body='⚔️ Турнир «'+title+'» стартует прямо сейчас! Открой приложение и смотри свою сетку.';
+var n=new Notification('🏆 '+title,{body:body,tag:'tour-'+tid});
+setTimeout(function(){try{n.close();}catch(e){}},15000);
+n.onclick=function(){try{showSection('tour');openTour(tid);}catch(e){}};
+}
+}catch(e){console.warn('notify:',e);}
 }
 async function tourSetWinner(tid,ri,mi,uid){
 if(!isAdmin||!sb)return toast('Нет прав',true);
@@ -3907,10 +3952,36 @@ curTour=null;toast('Турнир удалён',true);await loadTournaments();
 }
 function subscribeTours(){
 if(!sb)return;if(tourCh){try{sb.removeChannel(tourCh);}catch(e){}}
+var prevStatus={};
+tourList.forEach(function(t){prevStatus[t.id]=t.status;});
 tourCh=sb.channel('tours')
-.on('postgres_changes',{event:'*',schema:'public',table:'tournaments'},async function(){await loadTournaments();if(curTour)await openTour(curTour.id);})
+.on('postgres_changes',{event:'*',schema:'public',table:'tournaments'},async function(p){
+var t=p.new||{};
+if(!t.id&&p.old)t=p.old;
+// ловим момент старта сетки и уведомляем участников прямо в приложении
+if(t.id&&t.status==='live'&&prevStatus[t.id]&&prevStatus[t.id]!=='live'){
+onTourStarted(t);
+}
+if(t.id)prevStatus[t.id]=t.status;
+await loadTournaments();
+tourList.forEach(function(x){prevStatus[x.id]=x.status;});
+if(curTour){var fresh=tourList.find(function(x){return x.id===curTour.id;});if(fresh)curTour=fresh;await openTour(curTour.id);}
+})
 .on('postgres_changes',{event:'*',schema:'public',table:'tournament_entries'},async function(){await loadTournaments();if(curTour)await openTour(curTour.id);})
 .subscribe();
+}
+// реакция всех устройств-участников на старт турнира
+async function onTourStarted(t){
+try{
+var er=await sb.from('tournament_entries').select('user_id').eq('tournament_id',t.id);
+var mine=(er.data||[]).some(function(e){return String(e.user_id)===TG_ID;});
+if(!mine)return;
+try{if(localStorage.getItem('tourStarted:'+t.id)==='1')return;localStorage.setItem('tourStarted:'+t.id,'1');}catch(e){}
+starSound();
+try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');}catch(e){}
+toast('🏆 Турнир «'+(t.title||'')+'» начался! Открывай сетку',false,'Открыть',function(){showSection('tour');openTour(t.id);},true);
+setTimeout(function(){try{openTour(t.id);}catch(e){}},600);
+}catch(e){console.warn('startNotify:',e);}
 }
 (async function init(){
 initFullscreen();
