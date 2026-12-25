@@ -3935,5 +3935,188 @@ if(mine)openLobby(mine.id);
 }
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · ПАТЧ «ШИРОКИЙ ПОИСК»  (расширяет коридор матчмейкинга)
+     Было: ±150 ELO, +50 каждые 20 сек, потолок ±400.
+     Стало: ±400 ELO, +100 каждые 20 сек, потолок ±1200 — и реальный подбор
+     соперников в этом widened-коридоре, а не только текст в баннере.
+
+     КУДА ВСТАВИТЬ: GitHub → index.html → ✏️ → Ctrl+End →
+     вставь этот блок ЦЕЛИКОМ между </script> и </body> в самом конце файла.
+     Ничего выше не удаляй — файл остаётся твоим, на те же ~3940 строк.
+     Работает поверх существующего find_match: сначала вызывается штатный RPC,
+     и только если он никого не нашёл — включается расширенный подбор.
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<script>
+(function(){
+'use strict';
+var BASE=400,STEP=100,MAXW=1200,EVERY=20;
+var lastScan=0,scanning=false;
+
+function W(){
+  var s=(typeof searching!=='undefined'&&searching&&typeof searchSec!=='undefined')?searchSec:0;
+  return Math.min(MAXW,BASE+Math.floor(s/EVERY)*STEP);
+}
+function NEED(){
+  try{return teamNeed(profile.league);}catch(e){return profile.league==='5v5'?5:profile.league==='2v2'?2:1;}
+}
+function platOK(a,b){a=a||'pc';b=b||'pc';return a===b||a==='cross'||b==='cross';}
+function MEM(u){return{id:String(u.id),username:u.username||'Игрок',elo:u.elo||1000,photo_url:u.photo_url||null,custom_avatar:u.custom_avatar||null,equipped_frame:u.equipped_frame||null};}
+function ME(){return MEM({id:TG_ID,username:profile.username,elo:profile.elo,photo_url:profile.photo,custom_avatar:profile.customAvatar,equipped_frame:profile.equippedFrame});}
+
+window.renderEloWindow=function(){
+  if(typeof profile==='undefined')return;
+  var w=W(),lo=Math.max(0,(profile.elo||1000)-w),hi=(profile.elo||1000)+w;
+  var el=document.getElementById('eloRange');
+  if(el)el.textContent=lo+'–'+hi;
+  var box=document.querySelector('.ew-t');
+  if(box){
+    var live=(typeof searching!=='undefined'&&searching)
+      ?' · <b style="color:var(--success)">сейчас ±'+w+'</b>':'';
+    box.innerHTML='Разброс поиска: <b>±'+BASE+' ELO</b> · твой коридор <b id="eloRange">'+lo+'–'+hi+'</b>'+live+
+      '<br><span style="font-size:10px;color:var(--text3)">Каждые '+EVERY+' секунд ожидания коридор расширяется на +'+STEP+' (до ±'+MAXW+')</span>';
+  }
+};
+
+async function wideScan(){
+  if(typeof searching==='undefined'||!searching||scanning||!sb)return;
+  if(Date.now()-lastScan<2500)return;
+  lastScan=Date.now();scanning=true;
+  try{
+    var n=NEED();
+    var myIds=(profile.partyMembers&&profile.partyMembers.length)
+      ?profile.partyMembers.map(function(m){return String(m.id);}):[TG_ID];
+    if(myIds.indexOf(TG_ID)<0)myIds.push(TG_ID);
+
+    var qr=await sb.from('matchmaking_queue').select('*');
+    if(qr.error)return;
+    var pool=(qr.data||[]).filter(function(r){return myIds.indexOf(String(r.user_id))<0;});
+    if(!pool.length)return;
+
+    var ids=[];pool.forEach(function(r){var i=String(r.user_id);if(ids.indexOf(i)<0)ids.push(i);});
+    var ur=await sb.from('users').select('id,username,elo,platform,photo_url,custom_avatar,equipped_frame,is_banned').in('id',ids);
+    var U={};(ur.data||[]).forEach(function(u){U[String(u.id)]=u;});
+
+    var w=W(),cand=[];
+    pool.forEach(function(r){
+      var u=U[String(r.user_id)];if(!u||u.is_banned)return;
+      if((r.league||profile.league)!==profile.league)return;
+      if(!platOK(r.platform||u.platform,profile.platform))return;
+      if(Math.abs((u.elo||1000)-(profile.elo||1000))>w)return;
+      cand.push({u:u,party:r.party_code||null,ts:r.created_at?new Date(r.created_at).getTime():0});
+    });
+    if(!cand.length)return;
+    cand.sort(function(a,b){return a.ts-b.ts;});
+
+    var A=[];
+    myIds.forEach(function(id){if(A.length<n)A.push(id===TG_ID?ME():MEM(U[id]||{id:id}));});
+    var used={};A.forEach(function(m){used[m.id]=1;});
+    for(var i=0;i<cand.length&&A.length<n;i++){
+      if(cand[i].party)continue;
+      A.push(MEM(cand[i].u));used[String(cand[i].u.id)]=1;
+    }
+    if(A.length<n)return;
+
+    var rest=cand.filter(function(c){return !used[String(c.u.id)];});
+    var B=[],groups={};
+    rest.forEach(function(c){if(c.party)(groups[c.party]=groups[c.party]||[]).push(c);});
+    var gk=null;Object.keys(groups).forEach(function(k){if(!gk&&groups[k].length>=n)gk=k;});
+    if(gk)B=groups[gk].slice(0,n).map(function(c){return MEM(c.u);});
+    else for(var j=0;j<rest.length&&B.length<n;j++)B.push(MEM(rest[j].u));
+    if(B.length<n)return;
+
+    var pre=await findMyActiveLobby();
+    if(pre){await cancelSearch();openLobby(pre.id);return;}
+
+    var now=new Date().toISOString();
+    var ins=await sb.from('lobbies').insert({
+      team_a:A,team_b:B,league:profile.league,platform:profile.platform,
+      status:'veto',veto_turn:'a',banned_maps:[],selected_map:null,server_data:'',
+      claim_status:'none',report_a:null,report_b:null,created_at:now,updated_at:now
+    }).select('id').single();
+    if(ins.error||!ins.data)return;
+    var lid=ins.data.id;
+
+    var all=A.concat(B).map(function(m){return String(m.id);});
+    try{await sb.from('matchmaking_queue').delete().in('user_id',all);}catch(e){}
+
+    try{
+      var chk=await sb.from('lobbies').select('id,team_a,team_b,created_at').in('status',['veto','playing']).order('created_at',{ascending:true}).limit(20);
+      var mineList=(chk.data||[]).filter(function(l){
+        return (l.team_a||[]).concat(l.team_b||[]).some(function(m){return String(m.id)===TG_ID;});
+      });
+      if(mineList.length&&String(mineList[0].id)!==String(lid)){
+        try{await sb.from('lobbies').delete().eq('id',lid);}catch(e){}
+        lid=mineList[0].id;
+      }
+    }catch(e){}
+
+    if(!searching)return;
+    await cancelSearch();
+    try{pickSound();}catch(e){}
+    toast('Соперник найден в расширенном коридоре ±'+w+' ELO',false,null,null,true);
+    openLobby(lid);
+  }catch(e){}
+  finally{scanning=false;}
+}
+
+window.checkMatchWhileSearching=async function(){
+  if(typeof searching==='undefined'||!searching)return;
+  try{
+    var mine=await findMyActiveLobby();
+    if(mine&&searching){await cancelSearch();openLobby(mine.id);return;}
+  }catch(e){}
+  await wideScan();
+};
+
+window.toggleMatchmaking=async function(){
+  if(!sb)return toast('Supabase не подключён',true);
+  if(profile.is_banned)return toast('Аккаунт заблокирован — поиск недоступен',true);
+  if(lobby.active)return toast('Ты уже в лобби',true);
+  var btn=document.getElementById('findBtn');
+  if(!searching){
+    searching=true;searchSec=0;lastScan=0;
+    btn.innerHTML='<i class="fas fa-circle-notch spinning"></i> Поиск ±'+BASE+' ELO...';
+    btn.style.background='linear-gradient(180deg,#3a3a3c,#2c2c2e)';
+    btn.style.color='#f5f5f7';btn.classList.add('pulse');
+    searchTimer=setInterval(function(){
+      searchSec++;
+      document.getElementById('queueTime').textContent=searchSec+'s';
+      window.renderEloWindow();
+      if(searching)btn.innerHTML='<i class="fas fa-circle-notch spinning"></i> Поиск ±'+W()+' ELO...';
+    },1000);
+    window.renderEloWindow();
+    pushPresence();
+    subscribeQueue();
+    clearInterval(searchPoll);
+    searchPoll=setInterval(window.checkMatchWhileSearching,4000);
+    var res=await sb.rpc('find_match',{
+      p_user_id:TG_ID,p_username:profile.username,p_league:profile.league,
+      p_platform:profile.platform,p_elo:profile.elo,p_party_code:profile.partyCode
+    });
+    if(res.error){toast('Ошибка: '+res.error.message,true);cancelSearch();return;}
+    if(res.data){await cancelSearch();await openLobby(res.data);}
+    else{
+      toast('Ищем соперника '+Math.max(0,profile.elo-BASE)+'–'+(profile.elo+BASE)+' ELO · коридор растёт до ±'+MAXW);
+      refreshOnline();
+      window.checkMatchWhileSearching();
+    }
+  }else{cancelSearch();toast('Поиск отменён');}
+};
+
+var _cancel=window.cancelSearch;
+if(typeof _cancel==='function'){
+  window.cancelSearch=async function(){
+    var r=await _cancel.apply(this,arguments);
+    try{window.renderEloWindow();}catch(e){}
+    return r;
+  };
+}
+
+try{window.renderEloWindow();}catch(e){}
+setTimeout(function(){try{window.renderEloWindow();}catch(e){}},1200);
+setTimeout(function(){try{window.renderEloWindow();}catch(e){}},3500);
+})();
+</script>
 </body>
 </html>
