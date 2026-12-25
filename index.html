@@ -7342,5 +7342,277 @@ if(typeof _show==='function'){
 }
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · ❄ ВОЗВРАТ НОВОГОДНЕЙ ПАНЕЛИ  (починка + вечная кнопка)
+
+     КУДА ВСТАВИТЬ: GitHub → index.html → ✏️ → Ctrl+End →
+     вставь этот блок ЦЕЛИКОМ между </script> и </body> в самом конце файла.
+     Ничего выше не удаляй.
+
+     ЧТО БЫЛО СЛОМАНО И ЧТО ЧИНИТ:
+     в файле блок «v3 МАСТЕР-ВЫКЛЮЧАТЕЛЬ» открыт тегом <style>, а закрыт
+     тегом </script>. Из-за этого браузер проглотил как CSS-текст весь
+     следующий движок и стили, а правило #nyChip{display:none!important}
+     осталось активным — кнопка возврата панели была скрыта навсегда.
+     Патч находит и удаляет такой повреждённый <style>, возвращает панель,
+     чистит залипшие флаги скрытия и ставит один вечный кластер кнопок
+     справа над меню: 🎛 панель · ❄ эффекты · 🔊 звук.
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+#phNyBar{
+  position:fixed;right:12px;z-index:95;
+  display:flex;flex-direction:column;gap:8px;align-items:center;
+  transition:bottom .3s cubic-bezier(.22,1,.36,1);
+}
+.phny-b{
+  width:44px;height:44px;border-radius:14px;padding:0;cursor:pointer;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(9,12,21,.82);
+  backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
+  color:#dce9f7;font-size:15px;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);
+  transition:transform .2s,background .2s,border-color .2s,color .2s,box-shadow .2s;
+}
+.phny-b:hover{transform:translateY(-2px);border-color:rgba(255,200,0,.55);color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 22px rgba(255,200,0,.22)}
+.phny-b:active{transform:scale(.93)}
+.phny-b:focus-visible{outline:2px solid #ffc800;outline-offset:3px}
+.phny-b.act{background:linear-gradient(135deg,#ffc800,#ff9a3d);border-color:transparent;color:#2a1500;box-shadow:0 0 22px rgba(255,200,0,.42)}
+.phny-b.off{background:rgba(232,154,154,.16);border-color:rgba(232,154,154,.45);color:#ffb3b3}
+.phny-b.hint{animation:phnyPulse 2.1s ease-in-out infinite}
+@keyframes phnyPulse{
+  0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 0 rgba(255,200,0,.45)}
+  55%{box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 13px rgba(255,200,0,0)}
+}
+.phny-tip{
+  position:absolute;right:52px;top:50%;transform:translateY(-50%);
+  padding:6px 11px;border-radius:99px;white-space:nowrap;pointer-events:none;
+  background:rgba(9,12,21,.92);border:1px solid rgba(255,200,0,.32);
+  color:#ffe9a8;font-size:10.5px;font-weight:800;letter-spacing:.03em;
+  opacity:0;transition:opacity .2s;box-shadow:0 6px 18px rgba(0,0,0,.5);
+}
+.phny-wrap{position:relative;display:flex}
+.phny-wrap:hover .phny-tip{opacity:1}
+
+/* возвращаем кнопке возврата жизнь и прячем дубли */
+#nyChip,#nyxChip,#nyxWake,.ny-float{display:none!important}
+
+/* кнопка звука живёт в панели, а не поверх баланса */
+#nyMute{position:static!important;top:auto!important;right:auto!important;transform:none!important;
+  margin-left:2px;padding:6px 10px!important;font-size:10px!important;opacity:1!important;visibility:visible!important}
+
+/* панель снова видима и не прячется за меню */
+#nyDock{z-index:60!important}
+body.phny-open #nyDock{opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important;display:block!important}
+body.phny-shut #nyDock{opacity:0!important;visibility:hidden!important;transform:translateY(16px)!important;pointer-events:none!important}
+
+/* полное отключение праздничных слоёв */
+body.phny-dead #nyBack,body.phny-dead #nyFront,body.phny-dead #nyFrost,
+body.phny-dead #nyGarland,body.phny-dead #nyDeco{display:none!important}
+body.phny-dead{--nyTop:0px!important}
+body.phny-dead #nyDock{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+
+/* скроллбар рейла — в палитре праздника */
+#nyRail,.nyRail,.nyQuick,.nyBody{scrollbar-width:thin;scrollbar-color:rgba(255,200,0,.6) rgba(160,205,255,.07)}
+#nyRail::-webkit-scrollbar,.nyRail::-webkit-scrollbar,.nyQuick::-webkit-scrollbar,.nyBody::-webkit-scrollbar{height:5px;width:5px}
+#nyRail::-webkit-scrollbar-track,.nyRail::-webkit-scrollbar-track,.nyQuick::-webkit-scrollbar-track,.nyBody::-webkit-scrollbar-track{background:rgba(160,205,255,.07);border-radius:99px}
+#nyRail::-webkit-scrollbar-thumb,.nyRail::-webkit-scrollbar-thumb,.nyQuick::-webkit-scrollbar-thumb,.nyBody::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#ff2d55,#ffc800);border-radius:99px}
+#nyRail::-webkit-scrollbar-thumb:hover,.nyRail::-webkit-scrollbar-thumb:hover,.nyQuick::-webkit-scrollbar-thumb:hover,.nyBody::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#ff6a9c,#ffe08a)}
+
+@media(max-width:700px){
+  #phNyBar{right:9px}
+  .phny-b{width:42px;height:42px;font-size:14px}
+  .phny-tip{display:none}
+}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__phNyBack)return;window.__phNyBack=true;
+
+var OFFCLS=['ny-off','ny-dead','nyx-hidden','nyx-dead'];
+var bar=null,bPanel=null,bFx=null,bSnd=null,dock=null;
+
+/* ── 1. лечим повреждённые <style>, проглотившие чужой код ── */
+function healStyles(){
+  var bad=0;
+  Array.prototype.forEach.call(document.querySelectorAll('style'),function(s){
+    var t=s.textContent||'';
+    if(t.indexOf('<script>')>=0||t.indexOf('<style>')>=0||t.indexOf('(function(){')>=0){
+      s.parentNode.removeChild(s);bad++;
+    }
+  });
+  return bad;
+}
+
+/* ── 2. остановка/запуск движка эффектов через visibilitychange ── */
+function spoof(hidden){
+  try{
+    Object.defineProperty(document,'hidden',{configurable:true,get:function(){return hidden;}});
+    Object.defineProperty(document,'visibilityState',{configurable:true,get:function(){return hidden?'hidden':'visible';}});
+    document.dispatchEvent(new Event('visibilitychange'));
+  }catch(e){}
+  try{delete document.hidden;delete document.visibilityState;}catch(e){}
+}
+
+function gs(k,d){try{var v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
+function ss(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+
+function fxOn(){return !document.body.classList.contains('phny-dead');}
+function panelOpen(){
+  if(!dock||!fxOn())return false;
+  return !document.body.classList.contains('phny-shut');
+}
+
+/* ── 3. размещение кластера: всегда над меню и над панелью ── */
+function place(){
+  if(!bar)return;
+  var base=innerWidth<=700?106:112;
+  var h=panelOpen()?(dock.offsetHeight||64):0;
+  bar.style.bottom=(base+h+(h?12:0))+'px';
+}
+
+function paint(){
+  if(!bar)return;
+  var open=panelOpen(),on=fxOn();
+  bPanel.className='phny-b'+(open?' act':' hint');
+  bPanel.innerHTML='<i class="fas fa-'+(open?'chevron-down':'sliders')+'"></i>';
+  bPanel.title=open?'Скрыть панель настроек':'Открыть панель настроек снега и гирлянд';
+  bFx.className='phny-b'+(on?'':' off');
+  bFx.innerHTML='<i class="fas fa-'+(on?'snowflake':'ban')+'"></i>';
+  bFx.title=on?'Выключить все новогодние эффекты':'Включить новогодние эффекты';
+  var muted=true;
+  try{muted=(typeof soundOn!=='undefined')?!soundOn:true;}catch(e){}
+  bSnd.className='phny-b'+(muted?' off':'');
+  bSnd.innerHTML='<i class="fas fa-volume-'+(muted?'xmark':'high')+'"></i>';
+  bSnd.title=muted?'Включить звук':'Выключить звук';
+  place();
+}
+
+/* ── 4. показ / скрытие панели ── */
+function setPanel(open){
+  var b=document.body;
+  OFFCLS.forEach(function(c){b.classList.remove(c);});
+  b.classList.toggle('phny-open',open);
+  b.classList.toggle('phny-shut',!open);
+  ss('ny2027_hidden',open?'0':'1');
+  ss('nyx_hidden',open?'0':'1');
+  if(dock){
+    dock.style.display='';
+    dock.style.visibility=open?'visible':'hidden';
+    dock.style.opacity=open?'1':'0';
+    dock.style.pointerEvents=open?'auto':'none';
+    dock.style.transform=open?'none':'translateY(16px)';
+  }
+  if(open&&dock){
+    try{dock.querySelectorAll('input[type=range]').forEach(function(i){
+      var mn=parseFloat(i.min)||0,mx=parseFloat(i.max)||100,v=parseFloat(i.value)||0;
+      i.style.setProperty('--fill',(mx>mn?((v-mn)/(mx-mn)*100):0).toFixed(1)+'%');
+      i.style.setProperty('--nyx-fill',(mx>mn?((v-mn)/(mx-mn)*100):0).toFixed(1)+'%');
+    });}catch(e){}
+  }
+  requestAnimationFrame(place);setTimeout(place,340);
+  paint();
+}
+
+/* ── 5. полное включение / выключение эффектов ── */
+function setFx(on){
+  var b=document.body;
+  b.classList.toggle('phny-dead',!on);
+  ss('ny2027_master',on?'1':'0');
+  ss('nyx_dead',on?'0':'1');
+  if(!on){
+    OFFCLS.forEach(function(c){b.classList.remove(c);});
+    b.classList.add('phny-shut');
+    b.classList.remove('phny-open');
+    document.documentElement.style.setProperty('--nyTop','0px');
+    spoof(true);
+  }else{
+    document.documentElement.style.setProperty('--nyTop',(innerWidth<760?40:48)+'px');
+    spoof(false);
+    setPanel(true);
+  }
+  paint();
+  try{if(on&&typeof window.popSound==='function')window.popSound();}catch(e){}
+  try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');}catch(e){}
+  try{if(typeof toast==='function')toast(on?'🎄 Новогодние эффекты включены':'Новогодние эффекты выключены',!on);}catch(e){}
+}
+
+/* ── 6. сборка ── */
+function build(){
+  dock=document.getElementById('nyDock')||document.getElementById('nyPanel');
+  if(!dock)return false;
+
+  healStyles();
+
+  /* звук — в панель, чтобы не налезал на баланс */
+  var mute=document.getElementById('nyMute'),act=dock.querySelector('.nyAct');
+  if(mute&&act&&mute.parentNode!==act)act.appendChild(mute);
+
+  bar=document.createElement('div');bar.id='phNyBar';
+  function mk(act_,tip){
+    var w=document.createElement('div');w.className='phny-wrap';
+    var b=document.createElement('button');b.type='button';b.className='phny-b';b.dataset.act=act_;
+    var t=document.createElement('span');t.className='phny-tip';t.textContent=tip;
+    w.appendChild(b);w.appendChild(t);bar.appendChild(w);return b;
+  }
+  bPanel=mk('panel','Панель снега и гирлянд');
+  bFx=mk('fx','Все эффекты вкл / выкл');
+  bSnd=mk('snd','Звук');
+  document.body.appendChild(bar);
+
+  bPanel.addEventListener('click',function(){
+    if(!fxOn()){setFx(true);return;}
+    setPanel(!panelOpen());
+    try{if(typeof window.blip==='function')window.blip(panelOpen()?1180:620,.06,'sine',.04);}catch(e){}
+  });
+  bFx.addEventListener('click',function(){setFx(!fxOn());});
+  bSnd.addEventListener('click',function(){
+    try{if(typeof window.toggleSound==='function')window.toggleSound();}catch(e){}
+    setTimeout(paint,60);
+  });
+
+  /* старая кнопка скрытия внутри панели работает через нашу логику */
+  var old=document.getElementById('nyHide');
+  if(old)old.addEventListener('click',function(){setTimeout(function(){setPanel(false);},40);});
+
+  /* первым делом возвращаем панель — её и просят */
+  var forced=gs('phNyBackOnce','0')==='1';
+  var wasDead=gs('ny2027_master','1')==='0'||gs('nyx_dead','0')==='1';
+  if(!forced||wasDead){
+    setFx(true);
+    ss('phNyBackOnce','1');
+  }else{
+    setPanel(gs('ny2027_hidden','0')!=='1');
+  }
+  paint();
+  return true;
+}
+
+var tries=0;
+(function boot(){
+  healStyles();
+  if(build())return;
+  if(++tries<60)setTimeout(boot,250);
+})();
+
+var rt=null;
+addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){place();paint();},140);});
+addEventListener('orientationchange',function(){setTimeout(function(){place();paint();},320);});
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible'&&!fxOn())setTimeout(function(){spoof(true);},60);
+  setTimeout(paint,80);
+});
+new MutationObserver(function(){requestAnimationFrame(place);})
+  .observe(document.body,{attributes:true,attributeFilter:['class','style']});
+document.addEventListener('keydown',function(e){
+  if(e.altKey&&(e.key==='n'||e.key==='N'||e.code==='KeyN')){
+    e.preventDefault();
+    if(!fxOn())setFx(true);else setPanel(!panelOpen());
+  }
+});
+setInterval(function(){if(bar)paint();},2000);
+})();
+</script>
 </body>
 </html>
