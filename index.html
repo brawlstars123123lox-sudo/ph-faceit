@@ -5473,5 +5473,196 @@ setTimeout(function(){resize();},400);
 setTimeout(function(){if(S.garland)sparkle(W*.5,34,18);},900);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · ❄ НОВОГОДНИЙ ПАТЧ · МИНИМАЛ-КОЖА v2
+     Стеклянная тонкая панель вместо тяжёлой рамки + кнопка «скрыть».
+     КУДА ВСТАВИТЬ: GitHub → index.html → ✏️ → Ctrl+End →
+     вставь этот блок ЦЕЛИКОМ между </script> и </body>,
+     СРАЗУ ПОСЛЕ существующего блока «НОВОГОДНИЙ ПАТЧ 2027».
+     Старый блок НЕ удаляй — этот патч только переодевает панель и добавляет
+     скрытие. Снег, гирлянда, звук и экспорт продолжают работать как раньше.
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+/* ── тонкая стеклянная панель ── */
+#nyDock{
+  border-radius:16px !important;
+  border:1px solid rgba(255,255,255,.07) !important;
+  background:rgba(9,12,21,.62) !important;
+  backdrop-filter:blur(22px) saturate(150%) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(150%) !important;
+  box-shadow:0 10px 34px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.05) !important;
+  transition:opacity .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1),visibility 0s linear 0s;
+}
+#nyDock::before{height:1px !important;opacity:.75;animation-duration:16s !important}
+.nyIn{align-items:center !important}
+
+/* отсчёт — без коробок */
+.nyCount{
+  background:none !important;border-right:1px solid rgba(255,255,255,.06) !important;
+  min-width:0 !important;padding:9px 16px 9px 6px !important;
+}
+.nyCount .lbl{font-size:7.5px !important;letter-spacing:1.6px;color:rgba(255,200,61,.85) !important}
+.nyClock{gap:7px !important;margin-top:4px !important}
+.nyUnit{background:none !important;border:0 !important;padding:0 !important;min-width:0 !important;text-align:left !important}
+.nyUnit b{font-size:14px !important;font-weight:800 !important;color:#f2f6ff !important;text-shadow:0 0 14px rgba(255,200,61,.22);letter-spacing:.02em}
+.nyUnit s{font-size:6.5px !important;color:rgba(159,184,208,.6) !important;margin-top:0 !important}
+
+/* контролы — плоские, без карточек */
+.nyRail{gap:18px !important;padding:9px 14px !important;scrollbar-width:thin}
+.nyCtl{
+  background:none !important;border:0 !important;padding:0 !important;
+  min-height:0 !important;gap:5px !important;justify-content:center !important;
+}
+.nyCtl>span{font-size:7.5px !important;letter-spacing:1.3px;color:rgba(159,184,208,.72) !important;transition:color .2s}
+.nyCtl:hover>span{color:rgba(220,233,247,.9) !important}
+.nyCtl>span b{color:var(--nyB) !important;font-size:8px !important}
+
+/* слайдеры — тонкий трек с золотым заполнением */
+#nyRail input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:104px !important;height:14px !important;background:transparent !important;
+  cursor:pointer;--fill:50%;
+}
+#nyRail input[type=range]::-webkit-slider-runnable-track{
+  height:3px;border-radius:99px;
+  background:linear-gradient(90deg,var(--nyA),var(--nyB) var(--fill),rgba(255,255,255,.12) var(--fill));
+}
+#nyRail input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:11px;height:11px;border-radius:50%;
+  background:#ffe08a;border:0;margin-top:-4px;
+  box-shadow:0 0 0 3px rgba(255,200,61,.16),0 0 10px rgba(255,200,61,.55);
+  transition:transform .15s;
+}
+#nyRail input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2)}
+#nyRail input[type=range]::-moz-range-track{height:3px;border-radius:99px;background:rgba(255,255,255,.12)}
+#nyRail input[type=range]::-moz-range-progress{height:3px;border-radius:99px;background:linear-gradient(90deg,var(--nyA),var(--nyB))}
+#nyRail input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:#ffe08a;border:0;box-shadow:0 0 10px rgba(255,200,61,.55)}
+#nyRail input[type=range]:focus-visible{outline:2px solid rgba(255,200,61,.5);outline-offset:4px;border-radius:99px}
+
+/* переключатель — компактный */
+.nySw{font-size:10px !important;color:rgba(220,233,247,.85) !important;gap:6px !important}
+.nySw input{width:30px !important;height:16px !important}
+.nySw input::after{width:11px !important;height:11px !important;top:1.5px !important;left:2px !important}
+.nySw input:checked::after{left:16px !important}
+
+/* степпер / селект / цвет —_ghost */
+.nyStep button{width:20px !important;height:20px !important;border-radius:7px !important;background:rgba(255,255,255,.04) !important;border-color:rgba(255,255,255,.09) !important;font-size:12px !important}
+.nyStep b{font-size:11px !important;min-width:22px !important}
+.nyCtl select{width:112px !important;padding:4px 7px !important;font-size:10px !important;background:rgba(255,255,255,.04) !important;border-color:rgba(255,255,255,.09) !important;border-radius:8px !important}
+.nyCtl input[type=color]{width:30px !important;height:20px !important;border-radius:6px !important;border-color:rgba(255,255,255,.12) !important}
+
+/* действия — тихие иконки */
+.nyAct{padding:8px 10px !important;gap:6px !important;border-left:1px solid rgba(255,255,255,.06) !important}
+.nyAct button{
+  width:30px !important;height:30px !important;border-radius:10px !important;
+  background:rgba(255,255,255,.04) !important;border:1px solid rgba(255,255,255,.08) !important;
+  color:rgba(220,233,247,.8) !important;font-size:12px !important;
+}
+.nyAct button:hover{transform:translateY(-1px);background:rgba(255,200,61,.12) !important;border-color:rgba(255,200,61,.4) !important;color:#fff !important;box-shadow:0 4px 14px rgba(0,0,0,.35) !important}
+.nyAct button.hot{background:rgba(255,200,61,.14) !important;color:var(--nyB) !important;border-color:rgba(255,200,61,.35) !important;box-shadow:none !important}
+.nyAct button.hot:hover{background:linear-gradient(135deg,var(--nyA),var(--nyB)) !important;color:#1a0a06 !important}
+
+/* скроллбар рейла — в палитре праздника */
+.nyRail::-webkit-scrollbar{height:4px}
+.nyRail::-webkit-scrollbar-track{background:rgba(255,255,255,.04)}
+.nyRail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,rgba(255,45,85,.55),rgba(255,200,61,.55));border-radius:99px}
+.nyRail::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,var(--nyA),var(--nyB))}
+
+/* верхняя кнопка звука — тоже тише */
+#nyMute{
+  padding:5px 11px !important;font-size:10px !important;border-radius:999px !important;
+  background:rgba(9,12,21,.55) !important;border-color:rgba(255,255,255,.1) !important;
+  backdrop-filter:blur(14px);box-shadow:0 4px 16px rgba(0,0,0,.35) !important;color:rgba(255,245,223,.9) !important;
+}
+#nyMute.off{color:rgba(159,184,208,.7) !important}
+
+/* ── скрытие панели ── */
+body.ny-off{padding-bottom:112px !important}
+body.ny-off #nyDock{opacity:0;transform:translateY(18px);pointer-events:none;visibility:hidden;transition:opacity .3s cubic-bezier(.22,1,.36,1),transform .3s cubic-bezier(.22,1,.36,1),visibility 0s linear .3s}
+#nyChip{
+  position:fixed;right:14px;bottom:112px;z-index:61;
+  display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;
+  background:rgba(9,12,21,.66);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,200,61,.28);color:#eaf2ff;
+  font-family:inherit;font-size:10px;font-weight:800;letter-spacing:.06em;cursor:pointer;
+  box-shadow:0 6px 20px rgba(0,0,0,.4),0 0 18px rgba(255,200,61,.12);
+  opacity:0;pointer-events:none;transform:translateY(10px);
+  transition:opacity .3s cubic-bezier(.22,1,.36,1),transform .3s cubic-bezier(.22,1,.36,1);
+}
+#nyChip i{color:var(--nyD);font-size:11px}
+#nyChip b{color:var(--nyB);font-variant-numeric:tabular-nums}
+#nyChip:hover{border-color:rgba(255,200,61,.55);transform:translateY(-1px)}
+body.ny-off #nyChip{opacity:1;pointer-events:auto;transform:translateY(0)}
+@media(max-width:700px){
+  .nyRail{gap:14px !important}
+  #nyRail input[type=range]{width:82px !important}
+  .nyCount{padding:8px 12px 8px 4px !important}
+  #nyChip{right:10px;bottom:106px}
+}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__nyMinimal)return;window.__nyMinimal=true;
+var KEY='ny2027_hidden';
+var dock=document.getElementById('nyDock');
+if(!dock)return;
+
+/* заполнение слайдеров */
+function fill(inp){
+  var min=+inp.min||0,max=+inp.max||100,v=+inp.value||0;
+  inp.style.setProperty('--fill',((v-min)/(max-min)*100).toFixed(1)+'%');
+}
+function syncFills(){dock.querySelectorAll('#nyRail input[type=range]').forEach(fill);}
+var rail=document.getElementById('nyRail');
+rail.addEventListener('input',function(e){if(e.target.matches('input[type=range]'))fill(e.target);});
+new MutationObserver(syncFills).observe(rail,{childList:true,subtree:true});
+syncFills();
+
+/* кнопка «скрыть» */
+var act=dock.querySelector('.nyAct');
+var hide=document.createElement('button');
+hide.id='nyHide';hide.type='button';hide.title='Скрыть панель';
+hide.innerHTML='<i class="fas fa-chevron-down"></i>';
+act.appendChild(hide);
+
+/* плавающая кнопка возврата */
+var chip=document.createElement('button');
+chip.id='nyChip';chip.type='button';chip.title='Показать новогоднюю панель';
+chip.innerHTML='<i class="fas fa-snowflake"></i><b id="nyChipD">—</b><i class="fas fa-chevron-up" style="color:rgba(255,200,61,.8)"></i>';
+document.body.appendChild(chip);
+
+function measure(){
+  if(document.body.classList.contains('ny-off'))return;
+  var h=dock.offsetHeight||62;
+  document.documentElement.style.setProperty('--nyDock',(h+12)+'px');
+}
+function setHidden(off){
+  document.body.classList.toggle('ny-off',off);
+  try{localStorage.setItem(KEY,off?'1':'0');}catch(e){}
+  if(!off)requestAnimationFrame(measure);
+}
+hide.addEventListener('click',function(){setHidden(true);});
+chip.addEventListener('click',function(){setHidden(false);});
+
+/* компактный отсчёт на кнопке возврата */
+var TARGET=new Date(2027,0,1,0,0,0).getTime();
+function chipTick(){
+  var ms=TARGET-Date.now(),el=document.getElementById('nyChipD');
+  if(!el)return;
+  if(ms<=0){el.textContent='2027 🎉';return;}
+  var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);
+  el.textContent=String(d).padStart(2,'0')+'д '+String(h).padStart(2,'0')+'ч';
+}
+chipTick();setInterval(chipTick,1000);
+
+/* стартовое состояние + пересчёт высоты под новую тонкую панель */
+var saved='0';try{saved=localStorage.getItem(KEY)||'0';}catch(e){}
+setHidden(saved==='1');
+requestAnimationFrame(measure);
+setTimeout(measure,450);
+addEventListener('resize',function(){requestAnimationFrame(measure);});
+})();
+</script>
 </body>
 </html>
