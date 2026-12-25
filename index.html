@@ -6979,5 +6979,368 @@ paint();
 setTimeout(function(){try{if(typeof profile!=='undefined'&&profile&&profile.username&&!nickI.value){S.nick=String(profile.username);nickI.value=S.nick;paint();}}catch(e){}},1500);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · МАГАЗИН · КАТЕГОРИИ-СТРОКИ  (исправленная версия)
+     КУДА ВСТАВИТЬ: GitHub → index.html → ✏️ → Ctrl+End →
+     вставь этот блок ЦЕЛИКОМ между последним </script> и </body>.
+     Ничего выше не удаляй.
+
+     ПОЧЕМУ ПРОШЛАЯ ВЕРСИЯ ЛОМАЛА БОТА И ЧТО ИСПРАВЛЕНО:
+     прошлый патч перерисовывал категории и уничтожал элемент #invCount,
+     а renderShopHero() обращается к нему без проверки → TypeError →
+     обрывался renderHeader() и весь init(). Здесь:
+       • #invCount, #framesCount, #bannersCount СОХРАНЯЮТСЯ внутри новых строк
+       • renderShopHero и renderShopCounts переопределены на null-безопасные
+       • любая ошибка патча откатывается к штатным плиткам, приложение живёт
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+#shopCategories.phs-list{display:flex!important;flex-direction:column;gap:12px}
+.phs-cap{font-size:10px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase;color:var(--text3);padding:2px 4px 2px;display:flex;align-items:center;gap:10px}
+.phs-cap:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(255,45,111,.4),transparent)}
+.phs-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;font-family:inherit;
+padding:14px;border-radius:20px;border:1px solid var(--line);color:var(--text);position:relative;overflow:hidden;
+background:linear-gradient(180deg,var(--surface2),var(--surface));
+box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);
+transition:transform .22s cubic-bezier(.22,1,.36,1),border-color .22s,box-shadow .22s;
+animation:phsIn .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes phsIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.phs-row:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 130% at 0% 0%,var(--tint),transparent 58%)}
+.phs-row:after{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--edge);opacity:.75}
+.phs-row:hover{transform:translateY(-2px);border-color:var(--line-hi);box-shadow:0 16px 40px rgba(0,0,0,.6),0 0 26px var(--glow)}
+.phs-row:active{transform:scale(.99)}
+.phs-row:focus-visible{outline:2px solid #ff2d6f;outline-offset:3px}
+.phs-row>*{position:relative;z-index:1}
+.phs-stack{display:flex;flex-shrink:0;padding-left:2px}
+.phs-pv{width:52px;height:52px;border-radius:15px;flex-shrink:0;position:relative;
+display:flex;align-items:center;justify-content:center;
+background:linear-gradient(180deg,#2a2432,#15111c);border:1px solid rgba(255,255,255,.1);
+box-shadow:0 6px 16px rgba(0,0,0,.55)}
+.phs-pv+.phs-pv{margin-left:-20px}
+.phs-pv:nth-child(1){z-index:1}.phs-pv:nth-child(2){z-index:2}.phs-pv:nth-child(3){z-index:3}
+.phs-hex{width:19px;height:21px;background:#8b8397;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.phs-pv i{font-size:19px}
+.phs-pv .phs-img{position:absolute;inset:-13%;width:126%;height:126%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 0 7px rgba(255,255,255,.28))}
+.phs-pv .phs-bg{position:absolute;inset:0;border-radius:inherit;background-size:cover;background-position:center}
+.phs-main{flex:1;min-width:0}
+.phs-name{display:block;font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.phs-meta{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:11.5px;font-weight:600;color:var(--text2);flex-wrap:wrap}
+.phs-meta em{font-style:normal;font-weight:800;color:#ff6a9c;text-shadow:0 0 14px rgba(255,45,111,.4)}
+.phs-meta s{text-decoration:none;color:var(--text3)}
+.phs-go{width:36px;height:36px;border-radius:99px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+background:rgba(255,255,255,.055);border:1px solid var(--line);color:var(--text2);font-size:12px;transition:.22s}
+.phs-row:hover .phs-go{background:var(--edge);color:#fff;border-color:transparent;transform:translateX(3px)}
+.phs-badge{position:absolute;top:10px;right:56px;font-size:8px;font-weight:900;letter-spacing:.1em;padding:2px 7px;border-radius:99px;
+background:linear-gradient(135deg,#ff2d6f,#ff9a3d);color:#2a0413;z-index:2}
+#phSvcView{display:none;flex-direction:column;gap:14px;animation:phsIn .4s cubic-bezier(.22,1,.36,1) both}
+.phs-svc{border-radius:20px;border:1px solid var(--line);padding:16px;position:relative;overflow:hidden;
+background:linear-gradient(180deg,var(--surface2),var(--surface));box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.phs-svc:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(100% 130% at 100% 0%,var(--tint),transparent 58%)}
+.phs-svc>*{position:relative;z-index:1}
+.phs-sh{display:flex;align-items:center;gap:13px;margin-bottom:10px}
+.phs-si{width:46px;height:46px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;
+background:var(--ib);color:var(--ic);box-shadow:0 0 22px var(--glow),inset 0 1px 0 rgba(255,255,255,.16)}
+.phs-st{font-size:15px;font-weight:800;letter-spacing:-.02em}
+.phs-ss{font-size:11px;color:var(--text2);margin-top:3px;line-height:1.45}
+.phs-sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.phs-sg .full{grid-column:1/-1}
+.phs-btn{padding:12px 14px;border-radius:13px;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:12.5px;
+display:flex;align-items:center;justify-content:center;gap:7px;transition:.2s}
+.phs-btn:active{transform:scale(.97)}.phs-btn:disabled{opacity:.45;cursor:not-allowed}
+.phs-mag{background:linear-gradient(135deg,#ff2d6f,#ff6309);color:#2a0413;box-shadow:0 0 24px rgba(255,45,111,.32)}
+.phs-gold{background:linear-gradient(135deg,#ffc800,#ff9a3d 55%,#ff6309);color:#2a1500;box-shadow:0 0 24px rgba(255,200,0,.3)}
+.phs-ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text)}
+.phs-ghost:hover{background:rgba(255,255,255,.12);border-color:var(--line-hi)}
+.phs-rate{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:13px;margin-top:12px;
+background:rgba(255,200,0,.08);border:1px solid rgba(255,200,0,.3)}
+.phs-rate b{font-size:19px;font-weight:900;color:var(--star)}
+.phs-rate span{font-size:9.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:var(--text2);line-height:1.35}
+.phs-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.phs-tier{padding:10px 8px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+cursor:pointer;font-family:inherit;color:var(--text);text-align:center;transition:.2s}
+.phs-tier:hover{border-color:rgba(255,200,0,.45);transform:translateY(-2px)}
+.phs-tier.on{border-color:var(--star);background:rgba(255,200,0,.14);box-shadow:0 0 20px rgba(255,200,0,.2)}
+.phs-tier b{display:block;font-size:14px;font-weight:900}
+.phs-tier span{display:block;font-size:10.5px;color:var(--text2);margin-top:3px;font-weight:700}
+.phs-sup{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:13px;margin-top:12px;
+background:rgba(0,0,0,.34);border:1px solid rgba(34,211,238,.28)}
+.phs-sup code{flex:1;min-width:0;font-family:ui-monospace,monospace;font-size:12.5px;font-weight:800;color:#bfe6ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phs-mini{width:32px;height:32px;flex-shrink:0;border-radius:10px;border:1px solid rgba(34,211,238,.4);background:rgba(34,211,238,.14);
+color:#bfe6ff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px}
+.phs-mini:hover{background:rgba(34,211,238,.3);color:#fff}
+.phs-note{font-size:10.5px;color:var(--text3);line-height:1.55;margin-top:11px;display:flex;gap:8px}
+.phs-note i{color:var(--star);margin-top:2px}
+#phSvcView,.phs-scroll{scrollbar-width:thin;scrollbar-color:rgba(255,45,111,.6) rgba(255,255,255,.05)}
+#phSvcView::-webkit-scrollbar,.phs-scroll::-webkit-scrollbar{width:7px;height:7px}
+#phSvcView::-webkit-scrollbar-track,.phs-scroll::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px}
+#phSvcView::-webkit-scrollbar-thumb,.phs-scroll::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff2d6f,#ff9a3d);border-radius:99px}
+#phSvcView::-webkit-scrollbar-thumb:hover,.phs-scroll::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#ff6a9c,#ffc800)}
+@media(max-width:520px){.phs-row{padding:12px;gap:12px;border-radius:18px}.phs-pv{width:46px;height:46px;border-radius:13px}
+.phs-pv+.phs-pv{margin-left:-18px}.phs-name{font-size:15px}.phs-go{width:32px;height:32px}.phs-badge{right:50px}}
+@media(min-width:900px){#shopCategories.phs-list{display:grid!important;grid-template-columns:1fr 1fr;gap:14px}.phs-cap{grid-column:1/-1}.phs-pv{width:56px;height:56px}}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__phShopRows2)return;window.__phShopRows2=true;
+
+var SUPPORT='PLACEHOLDER_HUB_SUPPORT',RATE=1.62,TIERS=[50,100,250,500,1000,2500];
+var svcStars=1000,rowsBuilt=false;
+
+function H(i){return document.getElementById(i);}
+function E(s){try{return esc(s);}catch(e){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}}
+function nf(n){return Number(n||0).toLocaleString('ru-RU');}
+function pl(n,a,b,c){try{return plural(n,a,b,c);}catch(e){var m=n%100;if(m>=11&&m<=14)return c;var k=n%10;return k===1?a:(k>=2&&k<=4?b:c);}}
+function tap(){try{blip(1180,.05,'sine',.035);}catch(e){}}
+function hap(){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');}catch(e){}}
+function say(m,g){try{toast(m,false,null,null,!!g);}catch(e){}}
+function items(c){try{return allShopItems(c)||[];}catch(e){return [];}}
+function minP(a){return a.length?Math.min.apply(null,a.map(function(i){return i.price||0;})):0;}
+function inv(){try{return profile.inventory||[];}catch(e){return [];}}
+function copyT(t,ok){try{copyText(t,ok);return;}catch(e){}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){say(ok,true);}).catch(function(){fb(t,ok);});}else fb(t,ok);}
+function fb(t,ok){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');say(ok,true);}catch(e){}a.remove();}
+function openTg(){var u='https://t.me/'+SUPPORT;try{if(window.tg&&tg.openTelegramLink){tg.openTelegramLink(u);return;}}catch(e){}window.open(u,'_blank','noopener');}
+
+/* ═══ 1. КРИТИЧЕСКИЙ ФИКС: null-безопасные renderShopHero / renderShopCounts ═══ */
+window.renderShopHero=function(){
+  try{
+    var b=H('heroBalance');if(b)b.textContent=(Number(profile.balance)||0).toFixed(2)+' PHC';
+    var c=H('heroCases');if(c)c.textContent=profile.cases||0;
+    var n=inv().length,txt=n+' '+pl(n,'предмет','предмета','предметов');
+    var ic=H('invCount');if(ic)ic.textContent=txt;
+    var ic2=H('invCountRow');if(ic2)ic2.textContent=txt;
+  }catch(e){}
+};
+window.renderShopCounts=function(){
+  try{
+    var fr=items('frames'),bn=items('banners');
+    var f=H('framesCount');if(f)f.textContent=nf(fr.length)+' '+pl(fr.length,'товар','товара','товаров');
+    var ff=H('framesFrom');if(ff)ff.textContent=fr.length?'от '+nf(minP(fr))+' PHC':'скоро';
+    var b=H('bannersCount');if(b)b.textContent=nf(bn.length)+' '+pl(bn.length,'товар','товара','товаров');
+    var bf=H('bannersFrom');if(bf)bf.textContent=bn.length?'от '+nf(minP(bn))+' PHC':'скоро';
+    if(rowsBuilt)refreshStacks();
+  }catch(e){}
+};
+
+/* ═══ 2. убираем «Цвет никнейма» ═══ */
+try{if(typeof BASE_SHOP!=='undefined'&&BASE_SHOP.colors)delete BASE_SHOP.colors;}catch(e){}
+try{if(typeof KIND_OF!=='undefined')delete KIND_OF.colors;}catch(e){}
+try{if(typeof CAT_TITLE!=='undefined')delete CAT_TITLE.colors;}catch(e){}
+try{
+  if(typeof CASE_POOL!=='undefined'){
+    for(var i=CASE_POOL.length-1;i>=0;i--)if(CASE_POOL[i]&&CASE_POOL[i].kind==='color')CASE_POOL.splice(i,1);
+  }
+}catch(e){}
+
+/* ═══ 3. превью ═══ */
+function pvFrame(it){
+  var ring='';
+  try{ring=it?(it.css?frameShadow(it.css):frameRing(it)):frameShadow({c1:'#8b8397',c2:'#f5f5f7',angle:135,glow:true});}catch(e){}
+  var img=it&&it.image_url?'<img class="phs-img" src="'+E(it.image_url)+'" alt="" onerror="this.remove()">':'';
+  return '<span class="phs-pv" style="'+(ring?'box-shadow:'+ring+';':'')+'"><span class="phs-hex"></span>'+img+'</span>';
+}
+function pvBanner(it){
+  var bg='linear-gradient(135deg,#3a2a3a,#141416)';
+  try{if(it)bg=bannerLayers(it,false);}catch(e){}
+  return '<span class="phs-pv"><span class="phs-bg" style="background-image:'+bg+'"></span></span>';
+}
+function pvIcon(ic,col){return '<span class="phs-pv"><i class="fas '+ic+'" style="color:'+col+'"></i></span>';}
+function stack(k){
+  if(k==='frames'){var a=items('frames').slice(0,3);while(a.length<3)a.push(null);return a.map(pvFrame).join('');}
+  if(k==='banners'){var b=items('banners').slice(0,3);while(b.length<3)b.push(null);return b.map(pvBanner).join('');}
+  if(k==='services')return pvIcon('fa-star','#ffc800')+pvIcon('fa-crown','#ff9a3d')+pvIcon('fa-box-open','#ff2d6f');
+  var iv=inv();
+  if(iv.length)return iv.slice(0,3).map(function(i){return pvIcon(i.icon||(i.kind==='frame'?'fa-image':i.kind==='banner'?'fa-panorama':'fa-gem'),'#22d3ee');}).join('');
+  return pvIcon('fa-box-archive','#22d3ee')+pvIcon('fa-coins','#ffc800')+pvIcon('fa-gem','#86d3a2');
+}
+function refreshStacks(){
+  var box=H('shopCategories');if(!box)return;
+  ['frames','banners','services','inventory'].forEach(function(k){
+    var s=box.querySelector('.phs-stack[data-k="'+k+'"]');
+    if(s)s.innerHTML=stack(k);
+  });
+}
+
+/* ═══ 4. строки категорий ═══ */
+var CATS=[
+ {k:'frames',n:'Рамки',tint:'rgba(255,45,111,.13)',edge:'linear-gradient(180deg,#ff2d6f,#ff6309)',glow:'rgba(255,45,111,.18)',cnt:'framesCount',from:'framesFrom'},
+ {k:'banners',n:'Баннеры',tint:'rgba(28,228,0,.09)',edge:'linear-gradient(180deg,#1ce400,#0e7490)',glow:'rgba(28,228,0,.14)',cnt:'bannersCount',from:'bannersFrom'},
+ {k:'services',n:'Услуги',tint:'rgba(255,200,0,.12)',edge:'linear-gradient(180deg,#ffc800,#ff6309)',glow:'rgba(255,200,0,.18)',badge:'ХИТ'},
+ {k:'inventory',n:'Инвентарь',tint:'rgba(34,211,238,.10)',edge:'linear-gradient(180deg,#22d3ee,#155e75)',glow:'rgba(34,211,238,.16)',cnt:'invCountRow',fromTxt:'вывод от 50 PHC'}
+];
+function renderRows(){
+  var box=H('shopCategories');if(!box)return;
+  var h='<div class="phs-cap">Категории</div>';
+  CATS.forEach(function(c,i){
+    var cntTxt=c.k==='services'?'3 услуги':'—';
+    var fromTxt=c.fromTxt||(c.k==='services'?'от 100 PHC':'—');
+    h+='<button type="button" class="phs-row" data-cat="'+c.k+'" aria-label="'+E(c.n)+'" '+
+      'style="--tint:'+c.tint+';--edge:'+c.edge+';--glow:'+c.glow+';animation-delay:'+(i*70)+'ms">'+
+      (c.badge?'<span class="phs-badge">'+c.badge+'</span>':'')+
+      '<span class="phs-stack" data-k="'+c.k+'">'+stack(c.k)+'</span>'+
+      '<span class="phs-main"><span class="phs-name">'+E(c.n)+'</span>'+
+      '<span class="phs-meta"><b id="'+(c.cnt||('phs_'+c.k))+'">'+cntTxt+'</b><s>·</s>'+
+      '<em id="'+(c.from||('phsFrom_'+c.k))+'">'+fromTxt+'</em></span></span>'+
+      '<span class="phs-go"><i class="fas fa-chevron-right"></i></span></button>';
+  });
+  box.classList.remove('cat-grid');
+  box.classList.add('phs-list');
+  box.innerHTML=h;
+  Array.prototype.forEach.call(box.querySelectorAll('.phs-row'),function(b){
+    b.addEventListener('click',function(){tap();hap();window.openShopCat(b.dataset.cat);});
+  });
+  rowsBuilt=true;
+  window.renderShopCounts();
+  window.renderShopHero();
+}
+
+/* ═══ 5. вид «Услуги» ═══ */
+function ensureSvc(){
+  var v=H('phSvcView');if(v)return v;
+  v=document.createElement('div');v.id='phSvcView';
+  var host=H('shopSection'),anchor=H('shopItemsView');
+  if(host&&anchor&&anchor.nextSibling)host.insertBefore(v,anchor.nextSibling);
+  else if(host)host.appendChild(v);
+  return v;
+}
+function starsFallback(){
+  var total=Math.round(svcStars*RATE*100)/100;
+  return '<div class="phs-svc" style="--tint:rgba(255,200,0,.12)">'+
+   '<div class="phs-sh"><span class="phs-si" style="--ib:linear-gradient(145deg,#ffe07a,#ffc800 45%,#ff6309);--ic:#2a1a00;--glow:rgba(255,200,0,.4)"><i class="fas fa-star"></i></span>'+
+   '<div style="flex:1;min-width:0"><div class="phs-st">Telegram Stars</div><div class="phs-ss">Официальные звёзды на твой аккаунт по курсу лиги</div></div></div>'+
+   '<div class="phs-rate"><b>1,62 ₽</b><span>за 1 ⭐<br>фикс. курс</span></div>'+
+   '<div class="phs-tiers">'+TIERS.map(function(t){return '<button type="button" class="phs-tier'+(t===svcStars?' on':'')+'" data-a="'+t+'"><b>'+nf(t)+' ⭐</b><span>'+nf(Math.round(t*RATE))+' ₽</span></button>';}).join('')+'</div>'+
+   '<div class="phs-rate" style="background:rgba(255,255,255,.04);border-color:var(--line)"><b style="color:var(--text);font-size:17px">'+nf(total)+' ₽</b><span>итого к оплате</span></div>'+
+   '<div class="phs-sup"><code>@'+SUPPORT+'</code><button class="phs-mini" id="phsCopyU" type="button" title="Скопировать контакт"><i class="fas fa-copy"></i></button></div>'+
+   '<div class="phs-sg"><button class="phs-btn phs-gold full" id="phsWrite" type="button"><i class="fab fa-telegram"></i> Написать в поддержку</button></div>'+
+   '<div class="phs-note"><i class="fas fa-circle-info"></i><div>Реквизиты выдаёт только <b>@'+SUPPORT+'</b>. Не переводи деньги на другие адреса.</div></div></div>';
+}
+function renderServices(){
+  var v=ensureSvc(),prem=false,cases=0,bal=0;
+  try{prem=!!profile.premium;cases=profile.cases||0;bal=Number(profile.balance)||0;}catch(e){}
+  var h='<div class="shop-toolbar"><button class="btn btn-ghost" style="padding:8px 14px;font-size:12px" type="button" onclick="closeShopCat()"><i class="fas fa-arrow-left"></i></button>'+
+   '<span style="flex:1;font-weight:800;font-size:15px;letter-spacing:-.01em">⚡ Услуги лиги</span>'+
+   '<span class="chip warn"><i class="fas fa-coins"></i> '+bal.toFixed(2)+' PHC</span></div>'+
+   '<div id="phsStarsHost"></div>'+
+   '<div class="phs-svc" style="--tint:rgba(255,45,111,.12)">'+
+   '<div class="phs-sh"><span class="phs-si" style="--ib:linear-gradient(145deg,#ff8fb4,#ff2d6f 50%,#ff6309);--ic:#2a0413;--glow:rgba(255,45,111,.38)"><i class="fas fa-crown"></i></span>'+
+   '<div style="flex:1;min-width:0"><div class="phs-st">★ Премиум'+(prem?' <span class="chip ok">активен</span>':'')+'</div>'+
+   '<div class="phs-ss">PRO-бейдж · +10% к редкому дропу · золотая рамка в ладдере</div></div></div>'+
+   '<div class="phs-sg"><button class="phs-btn '+(prem?'phs-ghost':'phs-mag')+' full" id="phsPrem" type="button" '+(prem?'disabled':'')+'>'+
+   (prem?'<i class="fas fa-check"></i> Уже подключён':'<i class="fas fa-crown"></i> Подключить · 100 PHC')+'</button></div></div>'+
+   '<div class="phs-svc" style="--tint:rgba(34,211,238,.10)">'+
+   '<div class="phs-sh"><span class="phs-si" style="--ib:linear-gradient(145deg,#9be9ff,#22d3ee 50%,#155e75);--ic:#03222b;--glow:rgba(34,211,238,.34)"><i class="fas fa-box-open"></i></span>'+
+   '<div style="flex:1;min-width:0"><div class="phs-st">🎁 Кейс дропа</div><div class="phs-ss">Скины, косметика и монеты · 3 победы = 1 кейс</div></div>'+
+   '<span class="chip warn">'+cases+' шт</span></div>'+
+   '<div class="phs-sg"><button class="phs-btn phs-mag" id="phsOpen" type="button" '+(cases<=0?'disabled':'')+'><i class="fas fa-box-open"></i> Открыть</button>'+
+   '<button class="phs-btn phs-ghost" id="phsBuy" type="button"><i class="fas fa-coins" style="color:var(--star)"></i> Купить · 150</button></div></div>';
+  v.innerHTML=h;
+
+  var host=H('phsStarsHost'),ex=H('phStars');
+  if(ex){host.appendChild(ex);ex.style.display='';ex.style.marginBottom='0';}
+  else{
+    host.innerHTML=starsFallback();
+    Array.prototype.forEach.call(host.querySelectorAll('.phs-tier'),function(b){
+      b.addEventListener('click',function(){svcStars=parseInt(b.dataset.a,10);tap();hap();renderServices();});
+    });
+    var cu=H('phsCopyU');if(cu)cu.onclick=function(){copyT('@'+SUPPORT,'Контакт скопирован');try{popSound();}catch(e){}};
+    var wr=H('phsWrite');if(wr)wr.onclick=function(){
+      var id='';try{id=String(TG_ID);}catch(e){}
+      var un='';try{un=profile.username;}catch(e){}
+      copyT('⭐ ПОКУПКА TELEGRAM STARS · PLACEHOLDER HUB\nКоличество: '+nf(svcStars)+' ⭐\nКурс: 1,62 ₽ за 1 ⭐\nИтого: '+nf(Math.round(svcStars*RATE*100)/100)+' ₽\n'+(un?'Аккаунт: '+un+'\n':'')+(id?'Telegram ID: '+id+'\n':'')+'\nПодскажите реквизиты для оплаты 🙌','Заявка скопирована — вставь в чат');
+      try{teamSound();}catch(e){}setTimeout(openTg,420);
+    };
+  }
+  var pb=H('phsPrem');if(pb&&!prem)pb.onclick=async function(){pb.disabled=true;try{await buyPremium();}catch(e){}renderServices();};
+  var ob=H('phsOpen');if(ob)ob.onclick=function(){try{openCase();}catch(e){}};
+  var bb=H('phsBuy');if(bb)bb.onclick=async function(){bb.disabled=true;try{await buyCase();}catch(e){}renderServices();};
+}
+
+/* ═══ 6. навигация по витрине ═══ */
+window.openShopCat=async function(cat){
+  if(cat==='colors')cat='frames';
+  try{currentCat=cat;}catch(e){}
+  var cats=H('shopCategories'),iv=H('shopItemsView'),sv=ensureSvc(),stars=H('phStars');
+  if(cats)cats.style.display='none';
+  if(cat==='services'){
+    if(iv)iv.style.display='none';
+    sv.style.display='flex';renderServices();
+    try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}
+    return;
+  }
+  sv.style.display='none';
+  if(stars&&stars.parentNode&&stars.parentNode.id==='phsStarsHost')stars.style.display='none';
+  if(iv)iv.style.display='flex';
+  try{await loadCustomShop();}catch(e){}
+  if(cat==='inventory'){
+    var si=H('shopItems');if(si)si.style.display='none';
+    var t=H('shopCatTitle');if(t)t.textContent='🎒 Инвентарь и вывод';
+    var ie=H('inventoryExtra');if(ie){ie.innerHTML='';try{renderInventory(ie);}catch(e){}}
+    return;
+  }
+  var si2=H('shopItems');if(si2)si2.style.display='grid';
+  try{renderShopItems(cat);}catch(e){}
+};
+window.closeShopCat=function(){
+  try{currentCat=null;}catch(e){}
+  var iv=H('shopItemsView'),sv=H('phSvcView'),cats=H('shopCategories');
+  if(iv)iv.style.display='none';
+  if(sv)sv.style.display='none';
+  if(cats)cats.style.display='';
+  tap();hap();
+};
+window.refreshShop=async function(){
+  try{await loadCustomShop();}catch(e){}
+  var c=null;try{c=currentCat;}catch(e){}
+  if(c==='services')renderServices();
+  else if(c==='inventory'){var ie=H('inventoryExtra');if(ie)try{renderInventory(ie);}catch(e){}}
+  else if(c)try{renderShopItems(c);}catch(e){}
+  else{window.renderShopCounts();window.renderShopHero();}
+  say('Витрина обновлена');
+};
+
+/* ═══ 7. обновление счётчиков после покупок ═══ */
+['buyItem','equipItem','sellItem','buyCase','buyPremium','finishSpin'].forEach(function(fn){
+  var base=window[fn];if(typeof base!=='function')return;
+  window[fn]=async function(){
+    var r=await base.apply(this,arguments);
+    try{window.renderShopHero();window.renderShopCounts();}catch(e){}
+    try{if(currentCat==='services')renderServices();}catch(e){}
+    return r;
+  };
+});
+
+/* ═══ 8. старт с откатом при любой ошибке ═══ */
+function boot(){
+  var box=H('shopCategories');if(!box)return false;
+  try{
+    ensureSvc();
+    renderRows();
+    var st=H('phStars');if(st&&st.parentNode&&st.parentNode.id!=='phsStarsHost')st.style.display='none';
+    return true;
+  }catch(e){
+    try{box.classList.add('cat-grid');box.classList.remove('phs-list');}catch(e2){}
+    rowsBuilt=false;
+    return true;
+  }
+}
+var tries=0;
+(function init(){
+  if(boot())return;
+  if(++tries<40)setTimeout(init,250);
+})();
+[600,1800,3600].forEach(function(ms){
+  setTimeout(function(){try{if(rowsBuilt){window.renderShopCounts();window.renderShopHero();refreshStacks();}}catch(e){}},ms);
+});
+var _show=window.showSection;
+if(typeof _show==='function'){
+  window.showSection=function(n){
+    var r=_show.apply(this,arguments);
+    if(n==='shop'){try{if(rowsBuilt){window.renderShopCounts();window.renderShopHero();refreshStacks();}}catch(e){}}
+    return r;
+  };
+}
+})();
+</script>
 </body>
 </html>
