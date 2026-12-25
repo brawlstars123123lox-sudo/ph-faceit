@@ -4118,5 +4118,75 @@ setTimeout(function(){try{window.renderEloWindow();}catch(e){}},1200);
 setTimeout(function(){try{window.renderEloWindow();}catch(e){}},3500);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════
+     УБРАТЬ ТЕКУЩЕЕ ЛОББИ (одноразово)
+     GitHub → index.html → ✏️ → Ctrl+End → вставь этот блок
+     между </script> и </body> в самом конце файла. Ничего не удаляй.
+     Он отменит залипшее лобби в базе, скроет карточку и запретит
+     ему открываться снова. Новые матчи работают как обычно.
+     Когда лобби исчезнет — этот блок можно удалить.
+     ═══════════════════════════════════════════════════════════════════ -->
+<script>
+(function(){
+var KEY='ph_removed_lobbies',removed=[];
+try{removed=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){removed=[];}
+function known(id){return removed.indexOf(String(id))>=0;}
+function remember(id){
+  if(known(id))return;
+  removed.push(String(id));
+  try{localStorage.setItem(KEY,JSON.stringify(removed));}catch(e){}
+}
+function hideCard(){
+  var c=document.getElementById('matchCard');if(c)c.style.display='none';
+  var b=document.getElementById('claimBanner');if(b)b.style.display='none';
+}
+async function remove(id){
+  if(!id||known(id))return;
+  remember(id);
+  try{
+    if(typeof sb!=='undefined'&&sb){
+      await sb.from('lobbies').update({
+        status:'cancelled',claim_status:'none',
+        report_a:null,report_b:null,dispute_reason:null,
+        updated_at:new Date().toISOString()
+      }).eq('id',id);
+    }
+  }catch(e){}
+  try{if(typeof closeLobby==='function')closeLobby();}catch(e){}
+  hideCard();
+  try{toast('Лобби убрано');}catch(e){}
+}
+
+var baseOpen=window.openLobby;
+if(typeof baseOpen==='function'){
+  window.openLobby=async function(id){
+    if(known(id)){hideCard();return;}
+    return baseOpen.apply(this,arguments);
+  };
+}
+
+(async function(){
+  try{
+    if(typeof sb==='undefined'||!sb)return;
+    var me=String(typeof TG_ID!=='undefined'?TG_ID:'');
+    var targets=[];
+    if(typeof lobby!=='undefined'&&lobby&&lobby.active&&lobby.id)targets.push(String(lobby.id));
+    var r=await sb.from('lobbies')
+      .select('id,team_a,team_b,status,claim_status')
+      .in('status',['veto','playing','timeout'])
+      .order('created_at',{ascending:false}).limit(20);
+    (r.data||[]).forEach(function(l){
+      var mine=(l.team_a||[]).concat(l.team_b||[]).some(function(m){return String(m.id)===me;});
+      if(mine&&targets.indexOf(String(l.id))<0)targets.push(String(l.id));
+    });
+    for(var i=0;i<targets.length;i++)await remove(targets[i]);
+    if(targets.length)hideCard();
+  }catch(e){}
+})();
+
+setTimeout(hideCard,1200);
+setTimeout(hideCard,3000);
+})();
+</script>
 </body>
 </html>
