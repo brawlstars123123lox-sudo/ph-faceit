@@ -7785,5 +7785,144 @@ var tries=0;
 setTimeout(function(){try{mountBar();refresh();}catch(e){}},1200);
 })();
 </script>
+  <!-- ═══ АДМИН: ЗАЯВКИ НА ВЫВОД ВНУТРИ MINI APP (live + звук + статусы) ═══ -->
+<style>
+.wd-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;animation:wdIn .45s cubic-bezier(.22,1,.36,1)}
+@keyframes wdIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wd-row.pending{border-color:rgba(232,212,138,.35);background:rgba(232,212,138,.06)}
+.wd-mini{width:24px;height:24px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text3);cursor:pointer;font-size:10px;display:inline-flex;align-items:center;justify-content:center;transition:.18s}
+.wd-mini:hover{color:var(--text);border-color:var(--line-hi)}
+.wd-f{padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text2);font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:.18s}
+.wd-f.on{background:rgba(134,211,162,.14);border-color:rgba(134,211,162,.45);color:var(--success)}
+#wdBadge.show,#wdPend.show{display:inline-flex;animation:wdPulse 1.6s ease-out infinite}
+@keyframes wdPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,212,138,.5)}50%{box-shadow:0 0 0 6px rgba(232,212,138,0)}}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__phWdAdmin)return;window.__phWdAdmin=1;
+var KNOWN={},curFilter='pending',pend=0;
+function H(i){return document.getElementById(i);}
+function E(s){try{return esc(s);}catch(e){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}}
+function say(m,g){try{toast(m,false,null,null,!!g);}catch(e){}}
+function snd(f){try{if(typeof window[f]==='function')window[f]();}catch(e){}}
+function hap(t){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred(t||'warning');}catch(e){}}
+function ago(ts){try{return timeAgo(ts);}catch(e){return '';}}
+function amt(w){var c=String(w.currency||'phc').toLowerCase();
+ return c==='stars'?Number(w.amount||0).toLocaleString('ru-RU')+' ⭐':Number(w.amount||0).toFixed(2)+' PHC';}
+function stChip(s){return s==='paid'?'<span class="chip ok">выплачено</span>':s==='rejected'?'<span class="chip bad">отклонено</span>':'<span class="chip warn">ожидает</span>';}
+function isAdminNow(){return typeof isAdmin!=='undefined'&&isAdmin;}
+
+function ensureCard(){
+ if(H('wdCard'))return H('wdCard');
+ var ap=H('adminPanel');if(!ap)return null;
+ var c=document.createElement('div');c.className='card';c.id='wdCard';
+ c.style.cssText='display:none;border-color:rgba(134,211,162,.32)';
+ c.innerHTML='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">'+
+  '<h3 style="font-size:13px;font-weight:700;color:var(--success)"><i class="fas fa-money-bill-transfer"></i> Заявки на вывод</h3>'+
+  '<span class="chip warn" id="wdPend">0</span>'+
+  '<button class="edit-btn" style="width:30px;height:30px;margin-left:auto" title="Обновить" onclick="wdReload()"><i class="fas fa-rotate" style="font-size:11px"></i></button></div>'+
+  '<p style="font-size:11px;color:var(--text3);margin-bottom:10px">Новые заявки прилетают сюда сами — со звуком и уведомлением. Отмечай выплату или отклоняй.</p>'+
+  '<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap" id="wdFilters">'+
+  ['pending','paid','rejected','all'].map(function(f){return '<button class="wd-f'+(f===curFilter?' on':'')+'" data-f="'+f+'">'+({pending:'⏳ ожидают',paid:'✅ выплачены',rejected:'⛔ отклонены',all:'все'})[f]+'</button>';}).join('')+
+  '</div><div id="wdList"></div>';
+ ap.parentNode.insertBefore(c,ap.nextSibling);
+ c.querySelector('#wdFilters').addEventListener('click',function(e){
+  var b=e.target.closest('.wd-f');if(!b)return;
+  curFilter=b.dataset.f;
+  Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
+  loadWd();snd('blip');
+ });
+ return c;
+}
+function ensureAdminBtn(){
+ var ap=H('adminPanel');if(!ap||H('wdGoBtn'))return;
+ var b=document.createElement('button');b.className='btn btn-ghost btn-block';b.id='wdGoBtn';b.style.marginTop='10px';
+ b.innerHTML='<i class="fas fa-money-bill-transfer" style="color:var(--success);margin-right:6px"></i>Заявки на вывод <span class="chip warn" id="wdBadge" style="display:none;margin-left:6px">0</span>';
+ b.onclick=function(){var c=H('wdCard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});};
+ ap.appendChild(b);
+}
+function updateBadge(){
+ var p=H('wdPend'),b=H('wdBadge');
+ if(p){p.textContent=pend;p.classList.toggle('show',pend>0);}
+ if(b){b.textContent=pend;b.classList.toggle('show',pend>0);}
+}
+async function refreshPend(){
+ if(!sb||!isAdminNow())return;
+ try{var r=await sb.from('withdrawals').select('id',{count:'exact',head:true}).eq('status','pending');pend=r.count||0;updateBadge();}catch(e){}
+}
+async function loadWd(){
+ if(!sb||!isAdminNow())return;
+ var c=ensureCard();if(!c)return;
+ c.style.display='block';ensureAdminBtn();
+ var q=sb.from('withdrawals').select('*').order('id',{ascending:false}).limit(60);
+ if(curFilter!=='all')q=q.eq('status',curFilter);
+ var r=await q,box=H('wdList');
+ if(r.error){box.innerHTML='<div style="font-size:12px;color:var(--text3)">Ошибка: '+E(r.error.message)+'</div>';return;}
+ var rows=r.data||[];
+ if(!rows.length){box.innerHTML='<div style="font-size:12px;color:var(--text3);text-align:center;padding:10px">Заявок нет.</div>';refreshPend();return;}
+ box.innerHTML=rows.map(function(w){
+  var wallet=E(w.wallet||'—').replace(/'/g,'&#39;');
+  return '<div class="wd-row'+(w.status==='pending'?' pending':'')+'">'+
+   '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:12.5px">'+E(w.username||w.user_id||'—')+
+   ' <span style="color:var(--text3);font-weight:600;font-size:10px">'+ago(w.created_at||new Date().toISOString())+'</span></div>'+
+   '<div style="font-size:11px;color:var(--text2);margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+
+   '<b style="color:var(--star)">'+amt(w)+'</b> · 👛 '+E(w.wallet||'—')+
+   (w.wallet?'<button class="wd-mini" title="Скопировать кошелёк" onclick="copyText(\''+wallet+'\',\'Кошелёк скопирован\')"><i class="fas fa-copy"></i></button>':'')+
+   '</div></div>'+stChip(w.status)+
+   (w.status==='pending'
+    ?'<button class="btn btn-success" style="padding:6px 10px;font-size:11px" onclick="wdSet('+w.id+',\'paid\')">✓</button>'+
+     '<button class="btn btn-danger" style="padding:6px 10px;font-size:11px" onclick="wdSet('+w.id+',\'rejected\')">⛔</button>'
+    :'<button class="wd-mini" title="Вернуть в ожидание" onclick="wdSet('+w.id+',\'pending\')"><i class="fas fa-rotate-left"></i></button>')+
+   '</div>';
+ }).join('');
+ refreshPend();
+}
+window.wdReload=function(){loadWd();say('Список обновлён');};
+window.wdSet=async function(id,status){
+ if(!sb||!isAdminNow())return;
+ var r=await sb.from('withdrawals').update({status:status}).eq('id',id);
+ if(r.error)return say('Ошибка: '+r.error.message,true);
+ say(status==='paid'?'Отмечено как выплачено ✅':status==='rejected'?'Заявка отклонена ⛔':'Возвращено в ожидание');
+ snd('popSound');loadWd();
+};
+function openCard(){
+ try{showSection('profile');}catch(e){}
+ setTimeout(function(){var c=H('wdCard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},300);
+}
+function handleNew(w){
+ if(!w||!w.id||KNOWN[w.id])return;
+ KNOWN[w.id]=1;
+ if(!isAdminNow())return;
+ snd('starSound');hap('warning');
+ try{toast('💸 Новый вывод: '+amt(w)+' · '+(w.username||'игрок'),false,'Открыть',openCard);}catch(e){}
+ loadWd();
+}
+function sub(){
+ if(!sb||!isAdminNow())return;
+ sb.channel('wdAdmin:'+TG_ID)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'withdrawals'},function(p){handleNew(p.new);})
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'withdrawals'},function(){loadWd();refreshPend();})
+  .subscribe();
+}
+async function seed(){
+ if(!sb||!isAdminNow())return;
+ var r=await sb.from('withdrawals').select('*').order('id',{ascending:false}).limit(60);
+ (r.data||[]).forEach(function(w){KNOWN[w.id]=1;});
+ refreshPend();loadWd();sub();
+}
+/* страховка, если realtime не долетел */
+setInterval(function(){
+ if(!sb||!isAdminNow()||document.visibilityState!=='visible')return;
+ sb.from('withdrawals').select('*').order('id',{ascending:false}).limit(15).then(function(r){
+  (r.data||[]).slice().reverse().forEach(function(w){if(!KNOWN[w.id])handleNew(w);});
+  refreshPend();
+ });
+},20000);
+var _rp=window.renderProfile;
+if(typeof _rp==='function'){window.renderProfile=function(){var r=_rp.apply(this,arguments);try{if(isAdminNow()){ensureCard();ensureAdminBtn();loadWd();}}catch(e){}return r;};}
+setTimeout(seed,1800);
+})();
+</script>
 </body>
 </html>
