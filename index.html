@@ -5391,7 +5391,7 @@ document.addEventListener('keydown',function(e){
 
 /* ═════ 15. ⭐ ПРАЙС TELEGRAM STARS ═════ */
 (function stars(){
-  var RATE=1.62,MIN=50,MAX=50000,STEPQ=50,SUP='PLACEHOLDER_HUB_SUPPORT';
+  var RATE=1.55,MIN=50,MAX=50000,STEPQ=50,SUP='PLACEHOLDER_HUB_SUPPORT';
   var TIERS=[50,100,250,500,1000,2500,5000,10000,25000,50000];
   var PAYS=['СБП / карта РФ','Перевод на карту','USDT (TRC20)','Другой способ (обсудим)'];
   var st={amount:1000,pay:PAYS[0],nick:'',note:'',round:true};
@@ -5468,7 +5468,7 @@ document.addEventListener('keydown',function(e){
   var wrap=document.createElement('div');wrap.id='phStars';
   wrap.innerHTML='<div class="phst-top"><div class="phst-mark"><i class="fas fa-star"></i></div>'+
    '<div class="phst-h"><h2>КУПИТЬ <em>TELEGRAM STARS</em></h2><p>Официальные звёзды Telegram на твой аккаунт по фиксированному курсу лиги. Выбери количество — заявка соберётся сама.</p></div>'+
-   '<div class="phst-rate"><b>1,62 ₽</b><span>за 1 ⭐<br>фикс. курс</span></div></div>'+
+   '<div class="phst-rate"><b>1,55 ₽</b><span>за 1 ⭐<br>фикс. курс</span></div></div>'+
    '<div class="phst-body"><div><div class="phst-lbl">Прайс-лист · нажми на пакет</div><div class="phst-tiers" id="phstTiers"></div>'+
    '<div class="phst-lbl" style="margin-top:16px">Свой объём и параметры</div><div class="phst-ctrl">'+
    '<div class="phst-f" style="grid-column:1/-1"><label>Количество · <span id="phstAmt">1 000</span> ⭐</label>'+
@@ -5481,7 +5481,7 @@ document.addEventListener('keydown',function(e){
    '<label class="phst-sw" style="grid-column:1/-1"><input type="checkbox" id="phstRound" checked><span>Округлять до 50 ⭐</span></label>'+
    '</div></div><div><div class="phst-sum"><div class="phst-lbl" style="margin-bottom:6px">Твоя заявка</div>'+
    '<div class="phst-row"><span>Количество</span><b id="phstQty">1 000 ⭐</b></div>'+
-   '<div class="phst-row"><span>Курс</span><b>1,62 ₽ / ⭐</b></div>'+
+   '<div class="phst-row"><span>Курс</span><b> ₽ / ⭐</b></div>'+
    '<div class="phst-row"><span>Оплата</span><b id="phstSPay">СБП / карта РФ</b></div>'+
    '<div class="phst-row"><span>Получатель</span><b id="phstSNick">—</b></div>'+
    '<div class="phst-total"><div class="t">Итого</div><div class="v" id="phstTotal">1 620 ₽</div></div></div>'+
@@ -5522,7 +5522,7 @@ document.addEventListener('keydown',function(e){
   wrap.querySelector('#phstRound').addEventListener('change',function(){st.round=this.checked;set(st.amount);});
   function order(){
     var id='';try{id=String(TG_ID);}catch(e){}
-    return'⭐ ПОКУПКА TELEGRAM STARS · PLACEHOLDER HUB\nКоличество: '+nf(st.amount)+' ⭐\nКурс: 1,62 ₽ за 1 ⭐\nИтого: '+rub(cost())+
+    return'⭐ ПОКУПКА TELEGRAM STARS · PLACEHOLDER HUB\nКоличество: '+nf(st.amount)+' ⭐\nКурс:  ₽ за 1 ⭐\nИтого: '+rub(cost())+
       '\nОплата: '+st.pay+'\nПолучатель: '+(st.nick||'укажу в чате')+(id?'\nTelegram ID: '+id:'')+
       (st.note.trim()?'\nКомментарий: '+st.note.trim():'')+'\n\nПодскажите реквизиты для оплаты 🙌';
   }
@@ -5540,7 +5540,7 @@ document.addEventListener('keydown',function(e){
   if(cats&&!document.getElementById('phStarsTile')){
     var tile=document.createElement('button');tile.className='cat-tile';tile.id='phStarsTile';tile.type='button';
     tile.innerHTML='<i class="fas fa-chevron-right go"></i><div class="vis" style="background:radial-gradient(85% 105% at 50% 0%,rgba(255,200,0,.24),transparent 70%)"><i class="fas fa-star" style="font-size:24px;color:#ffc800"></i></div>'+
-      '<div class="nm">⭐ Telegram Stars</div><div class="ct">курс 1,62 ₽ · от 50 ⭐</div>';
+      '<div class="nm">⭐ Telegram Stars</div><div class="ct">курс  ₽ · от 50 ⭐</div>';
     tile.addEventListener('click',function(){wrap.scrollIntoView({behavior:'smooth',block:'start'});try{starSound();}catch(e){}hap('light');});
     cats.appendChild(tile);
   }
@@ -6184,7 +6184,7 @@ document.addEventListener('keydown',function(e){
 (function stars(){
   if(document.getElementById('phStars'))return;
   var host=document.getElementById('shopSection');if(!host)return;
-  var RATE=1.62,SUP='PLACEHOLDER_HUB_SUPPORT',TIERS=[50,100,250,500,1000,2500,5000,10000],amt=1000;
+  var RATE=1.55,SUP='PLACEHOLDER_HUB_SUPPORT',TIERS=[50,100,250,500,1000,2500,5000,10000],amt=1000;
   var css=document.createElement('style');
   css.textContent='#phStars{border-radius:22px;padding:18px;margin-bottom:16px;border:1px solid rgba(255,200,0,.3);background:radial-gradient(120% 130% at 0% -20%,rgba(255,200,0,.16),transparent 55%),radial-gradient(110% 120% at 100% 0%,rgba(42,171,238,.15),transparent 52%),linear-gradient(180deg,#15161b,#0d0e12)}'+
   '.phst-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}'+
@@ -6200,7 +6200,7 @@ document.addEventListener('keydown',function(e){
   '@media(min-width:640px){.phst-g{grid-template-columns:repeat(4,1fr)}}';
   document.head.appendChild(css);
   var w=document.createElement('div');w.id='phStars';
-  w.innerHTML='<div class="phst-h"><i class="fas fa-star" style="color:#ffc800;font-size:22px"></i><b>TELEGRAM STARS</b><span class="phst-rate">1,62 ₽ / ⭐</span></div>'+
+  w.innerHTML='<div class="phst-h"><i class="fas fa-star" style="color:#ffc800;font-size:22px"></i><b>TELEGRAM STARS</b><span class="phst-rate"> ₽ / ⭐</span></div>'+
     '<div class="phst-g" id="phstG"></div><div class="phst-sum"><span style="font-size:11px;color:#a7b2c4">ИТОГО</span><span class="v" id="phstV">1 620 ₽</span></div>'+
     '<button class="phst-btn" id="phstW" type="button"><i class="fab fa-telegram"></i> Написать @'+SUP+'</button>';
   var hero=host.querySelector('.shop-hero');
@@ -6213,7 +6213,7 @@ document.addEventListener('keydown',function(e){
   paint();
   g.addEventListener('click',function(e){var b=e.target.closest('.phst-t');if(!b)return;amt=+b.dataset.a;paint();hap('light');});
   w.querySelector('#phstW').addEventListener('click',function(){
-    var txt='⭐ TELEGRAM STARS · PLACEHOLDER HUB\nКоличество: '+amt+' ⭐\nКурс: 1,62 ₽\nИтого: '+Math.round(amt*RATE)+' ₽\n\nПодскажите реквизиты 🙌';
+    var txt='⭐ TELEGRAM STARS · PLACEHOLDER HUB\nКоличество: '+amt+' ⭐\nКурс:  ₽\nИтого: '+Math.round(amt*RATE)+' ₽\n\nПодскажите реквизиты 🙌';
     try{copyText(txt,'Заявка скопирована');}catch(e){}
     setTimeout(function(){try{if(window.tg&&tg.openTelegramLink){tg.openTelegramLink('https://t.me/'+SUP);return;}}catch(e){}window.open('https://t.me/'+SUP,'_blank');},400);
   });
