@@ -7269,5 +7269,309 @@ setTimeout(renderStars,900);
 setTimeout(function(){try{renderPromoAdmin();}catch(e){}},1400);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · ⭐ КЕЙС ТОЛЬКО СО ЗВЁЗДАМИ + ПРО-ПРЕМИУМ + ВЫВОД STARS
+     • Кейс дропа: убраны скины/брелки/рамки/монеты — падают ТОЛЬКО ⭐
+       (часто 1–5, редко 10, оч. редко 25, максимум 50)
+     • Премиум: +10% звёзд с каждого дропа, +10% шанс редких, золотая рамка
+       везде, бейдж ★ PRO у ника в профиле, карточке игрока и ладдере
+     • Кнопка вывода Stars (от 150 ⭐) — в шапке (чип ⭐), в дропе и в модалке
+     Вставь ЦЕЛИКОМ перед </body>. Сначала выполни SQL-блок (идемпотентно).
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+.stw-chip{cursor:pointer;border:1px solid rgba(255,200,0,.42)!important;
+background:linear-gradient(135deg,rgba(255,200,0,.16),rgba(42,171,238,.12))!important;
+transition:transform .2s,box-shadow .2s;font-family:inherit}
+.stw-chip i{color:#ffd76a!important;text-shadow:0 0 12px rgba(255,200,0,.6)!important}
+.stw-chip:hover{transform:translateY(-1px);box-shadow:0 0 22px rgba(255,200,0,.25)}
+.stw-chip:active{transform:scale(.96)}
+.stw-pro{display:inline-flex;align-items:center;gap:3px;margin-left:7px;padding:2px 8px;border-radius:99px;
+font-size:8.5px;font-weight:900;letter-spacing:.09em;vertical-align:middle;
+background:linear-gradient(135deg,#ffc800,#ff9a3d 60%,#ff6309);color:#2a1500;
+box-shadow:0 0 14px rgba(255,200,0,.45);text-transform:uppercase}
+.stw-pro:before{content:'★'}
+.ladder-name .stw-pro{margin-left:6px;padding:1px 6px;font-size:7.5px}
+#stwModal .stw-bal{display:flex;align-items:center;gap:13px;padding:16px;border-radius:20px;margin-bottom:14px;
+border:1px solid rgba(255,200,0,.32);background:radial-gradient(120% 140% at 0% -20%,rgba(255,200,0,.16),transparent 55%),linear-gradient(180deg,#15161b,#0d0e12)}
+#stwModal .stw-ico{width:52px;height:52px;border-radius:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#2a1500;
+background:linear-gradient(145deg,#ffe9a3,#ffc800 45%,#ff7a1a);box-shadow:0 0 28px rgba(255,200,0,.45)}
+#stwModal .stw-num{font-size:32px;font-weight:900;letter-spacing:-.04em;line-height:1;
+background:linear-gradient(92deg,#fff,#ffd76a 45%,#ff7a1a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#stwModal .stw-sub{font-size:9.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#8b96a8;margin-top:5px}
+#stwModal .stw-sec{font-size:9.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#77839a;margin:14px 0 8px;display:flex;align-items:center;gap:7px}
+#stwModal .stw-sec i{color:#ffc83d;font-size:11px}
+#stwModal .stw-row{display:flex;gap:8px}
+#stwModal .stw-src{display:flex;flex-direction:column;gap:7px;font-size:11.5px;color:#a7b2c4;line-height:1.5}
+#stwModal .stw-src b{color:#e8eef6}
+#stwModal .stw-src i{color:#ffc83d;width:16px;text-align:center}
+#stwModal .stw-min{font-size:10.5px;color:#8b96a8;margin-top:7px;display:flex;gap:7px;align-items:flex-start;line-height:1.5}
+#stwModal .stw-min i{color:#22d3ee;margin-top:2px}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__phStarsCase)return;window.__phStarsCase=1;
+var MINW=150,CHAN='@ph_faceit_bot';
+function $(i){return document.getElementById(i);}
+function E(s){try{return esc(s);}catch(e){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}}
+function nf(n){return Number(n||0).toLocaleString('ru-RU');}
+function hap(t){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+function say(m,g){try{toast(m,false,null,null,!!g);}catch(e){}}
+function stars(){return Math.max(0,Math.round(Number(profile.stars)||0));}
+function dbStars(){if(!sb)return;sb.from('users').update({stars:stars()}).eq('id',TG_ID).then(function(){});}
+function copyT(t,ok){try{copyText(t,ok);}catch(e){}}
+
+/* ═══ 1. КЕЙС: ТОЛЬКО ЗВЁЗДЫ ═══ */
+try{
+  CASE_POOL.length=0;
+  CASE_POOL.push(
+    {name:'1 ⭐',rarity:'common',kind:'stars',value:1,icon:'fa-star'},
+    {name:'2 ⭐',rarity:'common',kind:'stars',value:2,icon:'fa-star'},
+    {name:'3 ⭐',rarity:'uncommon',kind:'stars',value:3,icon:'fa-star'},
+    {name:'5 ⭐',rarity:'rare',kind:'stars',value:5,icon:'fa-star'},
+    {name:'10 ⭐',rarity:'epic',kind:'stars',value:10,icon:'fa-star'},
+    {name:'25 ⭐',rarity:'legendary',kind:'stars',value:25,icon:'fa-star'},
+    {name:'50 ⭐',rarity:'mythic',kind:'stars',value:50,icon:'fa-star'}
+  );
+}catch(e){}
+var STARLBL={common:'1–2 ⭐',uncommon:'3 ⭐',rare:'5 ⭐',epic:'10 ⭐',legendary:'25 ⭐',mythic:'50 ⭐ (макс)'};
+window.renderChances=function(){
+  var g=$('chancesGrid');if(!g)return;
+  g.innerHTML=Object.keys(RARITY).map(function(k){var v=RARITY[k];
+    return '<div class="chance"><span class="dot" style="background:'+v.color+';box-shadow:0 0 8px '+v.color+'88"></span>'+STARLBL[k]+'<span class="pc">'+v.w+'%</span></div>';}).join('');
+};
+try{
+  var cm=document.querySelector('#caseCard .case-meta div');
+  if(cm)cm.innerHTML='🎁 КЕЙС ДРОПА · только ⭐';
+  var cf=document.querySelector('#caseCard .crate-stage + div + div + div');
+  var note=document.querySelector('#caseCard div[style*="text-align:center"]');
+  if(note)note.textContent='3 победы = 1 кейс · внутри только Stars · премиум: +10% звёзд и +10% шанс редких';
+}catch(e){}
+
+/* ═══ 2. МОЙ finishSpin: начисляет звёзды ═══ */
+window.finishSpin=async function(winner){
+  caseSpinning=false;
+  var R=RARITY[winner.rarity]||RARITY.common;
+  var cells=$('caseReel').children;if(cells[32])cells[32].classList.add('win');
+  var isStars=winner.kind==='stars',gained=0,gid=null;
+  if(isStars){
+    gained=winner.value;
+    if(profile.premium)gained=Math.ceil(gained*1.1);
+    profile.stars=stars()+gained;
+    saveLocal();dbStars();renderStarsChip();
+  }else if(winner.kind==='phc'){
+    profile.balance+=winner.value;
+  }else{
+    gid='drop_'+Date.now();
+    profile.inventory.push({id:gid,name:winner.name,value:Math.floor(winner.value/2),kind:winner.kind,css:winner.css||null,rarity:winner.rarity,icon:winner.icon});
+  }
+  var big=$('drBig');
+  big.style.background=R.color+'1a';big.style.color=R.color;big.style.boxShadow='0 0 34px '+R.color+'66';
+  big.innerHTML='<i class="fas '+(isStars?'fa-star':(winner.icon||'fa-gem'))+'"></i>';
+  $('drName').textContent=isStars?('+'+nf(gained)+' ⭐ Telegram Stars'):winner.name;
+  var dr=$('drRarity');dr.textContent=R.name+(isStars?' · дроп звёзд'+(profile.premium?' · PRO +10%':''):'');dr.style.color=R.color;
+  var res=$('dropResult');res.style.borderColor=R.color+'55';res.classList.add('show');
+  winSound(winner.rarity);
+  hap(winner.rarity==='legendary'||winner.rarity==='mythic'?'success':'warning');
+  if(isStars)say('⭐ Дроп: +'+nf(gained)+' Stars'+(profile.premium?' (PRO +10%)':''),false);
+  profile.drops=profile.drops||[];
+  profile.drops.unshift({name:isStars?('+'+nf(gained)+' ⭐'):winner.name,rarity:winner.rarity,value:isStars?gained:winner.value,kind:winner.kind,icon:isStars?'fa-star':winner.icon,ts:Date.now()});
+  profile.drops=profile.drops.slice(0,14);
+  saveLocal();renderHeader();renderCaseCard();renderShopHero();renderDrops();
+  var act=$('drActions');
+  if(isStars){
+    act.innerHTML='<button class="btn btn-gold" style="flex:1" onclick="closeCase();openStarsModal(true)"><i class="fas fa-money-bill-transfer"></i> Вывести ⭐</button>'+
+      '<button class="btn btn-primary" style="flex:1" onclick="closeCase()">Забрать</button>';
+  }else if(gid&&(winner.kind==='frame'||winner.kind==='banner')){
+    act.innerHTML='<button class="btn btn-primary" style="flex:1" onclick="equipFromDrop(\''+gid+'\')"><i class="fas fa-wand-magic-sparkles"></i> Надеть</button>'+
+      '<button class="btn btn-ghost" style="flex:1" onclick="sellFromDrop(\''+gid+'\')">Продать · '+Math.floor(winner.value/2)+'</button>';
+  }else if(gid){
+    act.innerHTML='<button class="btn btn-ghost" style="flex:1" onclick="sellFromDrop(\''+gid+'\')">Продать · '+Math.floor(winner.value/2)+'</button>'+
+      '<button class="btn btn-primary" style="flex:1" onclick="closeCase()">В инвентарь</button>';
+  }else{
+    act.innerHTML='<button class="btn btn-primary btn-block" onclick="closeCase()">Забрать</button>';
+  }
+  var b=$('spinBtn');
+  b.disabled=(profile.cases||0)<=0;
+  b.innerHTML=(profile.cases||0)>0?'<i class="fas fa-rotate"></i> Крутить ещё ('+profile.cases+')':'<i class="fas fa-lock"></i> Нет кейсов';
+  await syncUser();
+};
+
+/* ═══ 3. ЧИП STARS В ШАПКЕ ═══ */
+(function(){
+  var old=$('starsChip');if(old&&old.parentNode)old.parentNode.removeChild(old);
+  var hr=document.querySelector('.hdr-right');if(!hr)return;
+  var ph=hr.querySelector('.balance-chip');
+  var b=document.createElement('button');b.type='button';b.className='balance-chip stw-chip';b.id='stwChip';
+  b.title='Telegram Stars · промокоды и вывод';
+  b.innerHTML='<i class="fas fa-star"></i><span id="stwVal">0</span>';
+  b.addEventListener('click',function(){openStarsModal(false);});
+  if(ph)hr.insertBefore(b,ph);else hr.appendChild(b);
+})();
+function renderStarsChip(){var v=$('stwVal');if(v)v.textContent=nf(stars());var o=$('starsVal');if(o)o.textContent=nf(stars());}
+window.renderStarsChip=renderStarsChip;
+
+/* ═══ 4. МОДАЛКА STARS: БАЛАНС / ПРОМОКОД / ВЫВОД ═══ */
+function ensureModal(){
+  if($('stwModal'))return $('stwModal');
+  var m=document.createElement('div');m.className='modal';m.id='stwModal';
+  m.innerHTML='<div class="modal-card wide"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'+
+   '<h3 style="font-weight:800;font-size:17px"><i class="fas fa-star" style="color:#ffc83d;margin-right:6px"></i>TELEGRAM STARS</h3>'+
+   '<button class="edit-btn" onclick="closeModal(\'stwModal\')"><i class="fas fa-xmark"></i></button></div><div id="stwBody"></div></div>';
+  document.body.appendChild(m);return m;
+}
+window.openStarsModal=function(focusWithdraw){
+  var m=ensureModal(),b=$('stwBody');
+  b.innerHTML=
+  '<div class="stw-bal"><div class="stw-ico"><i class="fas fa-star"></i></div><div><div class="stw-num">'+nf(stars())+'</div><div class="stw-sub">баланс Stars</div></div></div>'+
+  '<div class="stw-sec"><i class="fas fa-gift"></i> Активировать промокод</div>'+
+  '<div class="stw-row"><input type="text" id="stwCode" placeholder="Например: NEWYEAR2027" maxlength="32" style="text-transform:uppercase">'+
+  '<button class="btn btn-gold" id="stwGo" style="padding:12px 16px;flex-shrink:0"><i class="fas fa-bolt"></i> Получить</button></div>'+
+  '<div class="stw-min"><i class="fas fa-bullhorn"></i><div>Промокоды публикуются в официальном канале '+CHAN+'</div></div>'+
+  '<div class="stw-sec"><i class="fas fa-money-bill-transfer"></i> Вывод Stars · от '+MINW+' шт</div>'+
+  '<div class="stw-row" style="margin-bottom:8px"><input type="number" id="stwWAmt" min="'+MINW+'" placeholder="Количество (мин '+MINW+')">'+
+  '<input type="text" id="stwWWallet" placeholder="Куда: @username / кошелёк"></div>'+
+  '<button class="btn btn-primary btn-block" id="stwW"><i class="fas fa-paper-plane"></i> Заказать вывод</button>'+
+  '<div class="stw-sec"><i class="fas fa-circle-info"></i> Как получать Stars</div>'+
+  '<div class="stw-src">'+
+   '<div><i class="fas fa-box-open"></i> <b>Кейс дропа</b> — внутри только ⭐: чаще 1–5, редко 10, максимум 50.</div>'+
+   '<div><i class="fas fa-gift"></i> <b>Промокоды</b> — лови в канале '+CHAN+'.</div>'+
+   '<div><i class="fas fa-crown"></i> <b>Премиум</b> — +10% звёзд с каждого дропа кейса.</div>'+
+   '<div><i class="fas fa-shield-halved"></i> <b>Вывод</b> — от '+MINW+' ⭐, заявку обрабатывает поддержка.</div>'+
+  '</div>';
+  b.querySelector('#stwGo').onclick=activate;
+  b.querySelector('#stwCode').addEventListener('keydown',function(e){if(e.key==='Enter')activate();});
+  b.querySelector('#stwW').onclick=withdraw;
+  m.classList.add('on');
+  if(focusWithdraw)setTimeout(function(){var a=$('stwWAmt');if(a)a.focus();},260);
+};
+window.openStarsWithdraw=function(){openStarsModal(true);};
+async function activate(){
+  var inp=$('stwCode'),code=(inp.value||'').trim().toUpperCase();
+  if(!code)return say('Введи промокод',true);
+  if(!sb)return say('Supabase не подключён',true);
+  var btn=$('stwGo');btn.disabled=true;
+  var r=await sb.rpc('redeem_promo',{p_code:code,p_user_id:TG_ID});
+  btn.disabled=false;
+  if(r.error)return say('Ошибка: '+r.error.message,true);
+  var d=r.data;
+  if(d==='not_found')return say('Промокод не найден',true);
+  if(d==='expired')return say('Промокод истёк',true);
+  if(d==='already')return say('Ты уже активировал этот код',true);
+  if(d==='limit')return say('Лимит активаций исчерпан',true);
+  var p=String(d).split(':');
+  var u=await sb.from('users').select('stars,balance').eq('id',TG_ID).single();
+  if(u.data){profile.stars=u.data.stars||0;profile.balance=parseFloat(u.data.balance||0);}
+  saveLocal();renderStarsChip();renderHeader();
+  try{starSound();}catch(e){}
+  say('🎁 Промокод принят: +'+nf(p[1]||0)+' Stars'+(p[2]&&p[2]!=='0'?' · +'+nf(p[2])+' PHC':''),true);
+  openStarsModal(false);
+}
+async function withdraw(){
+  var a=Math.round(Number(($('stwWAmt').value||0))),w=($('stwWWallet').value||'').trim();
+  if(!a||a<MINW)return say('Минимум для вывода — '+MINW+' Stars',true);
+  if(a>stars())return say('Недостаточно Stars: у тебя '+nf(stars()),true);
+  if(!w)return say('Укажи, куда вывести',true);
+  if(!sb)return say('Supabase не подключён',true);
+  profile.stars=stars()-a;saveLocal();renderStarsChip();
+  var r=await sb.from('withdrawals').insert({user_id:TG_ID,username:profile.username,amount:a,wallet:w,status:'pending',currency:'stars'});
+  if(r.error){profile.stars=stars()+a;saveLocal();renderStarsChip();return say('Ошибка: '+r.error.message,true);}
+  dbStars();hap('medium');
+  say('Заявка на вывод '+nf(a)+' ⭐ создана',true);
+  try{closeModal('stwModal');}catch(e){}
+}
+
+/* ═══ 5. ПРЕМИУМ: БОЛЬШЕ И ВИДЕН ВЕЗДЕ ═══ */
+var _ava=window.avatarHTML;
+if(typeof _ava==='function'){
+  window.avatarHTML=function(u){
+    if(u&&u.premium&&!u.equipped_frame){u=Object.assign({},u,{equipped_frame:'fr_gold'});}
+    return _ava.apply(this,arguments.length? [u].concat(Array.prototype.slice.call(arguments,1)) : []);
+  };
+}
+function proChip(){return '<span class="stw-pro">PRO</span>';}
+function injectPro(el){if(el&&!el.querySelector('.stw-pro'))el.insertAdjacentHTML('beforeend',proChip());}
+var _rp=window.renderProfile;
+if(typeof _rp==='function'){
+  window.renderProfile=function(){
+    var r=_rp.apply(this,arguments);
+    try{
+      if(profile.premium){injectPro($('profileName'));injectPro($('plName'));}
+      var pp=document.querySelector('.prem-perks');
+      if(pp)pp.innerHTML='<span class="chip warn">PRO</span><span class="chip star">+10% ⭐ с дропа</span><span class="chip">+10% редкие</span><span class="chip">золотая рамка</span><span class="chip">бейдж у ника</span>';
+      var pd=document.querySelector('.prem-card div[style*="font-size:10px"]');
+      if(pd)pd.textContent='PRO-бейдж у ника · +10% звёзд с кейсов · +10% шанс редких · золотая рамка';
+    }catch(e){}
+    renderStarsChip();
+    return r;
+  };
+}
+var _opp=window.openPlayerProfile;
+if(typeof _opp==='function'){
+  window.openPlayerProfile=async function(){
+    var r=await _opp.apply(this,arguments);
+    try{if(ppUser&&ppUser.premium){injectPro($('ppName'));$('ppPrem').style.display='inline';}}catch(e){}
+    return r;
+  };
+}
+var _rl=window.renderLadder;
+if(typeof _rl==='function'){
+  window.renderLadder=async function(){
+    var r=await _rl.apply(this,arguments);
+    try{
+      var ids=allLadderRows.map(function(x){return x.id;}).slice(0,400);
+      if(sb&&ids.length){
+        var u=await sb.from('users').select('id,premium').in('id',ids);
+        var pm={};(u.data||[]).forEach(function(x){pm[String(x.id)]=!!x.premium;});
+        allLadderRows.forEach(function(x){x.premium=pm[String(x.id)]||false;});
+      }
+      applyLadderSearch(($('ladderSearch').value||''));
+    }catch(e){}
+    return r;
+  };
+}
+var _als=window.applyLadderSearch;
+if(typeof _als==='function'){
+  window.applyLadderSearch=function(q){
+    var r=_als.apply(this,arguments);
+    try{
+      q=(q||'').trim();var low=q.toLowerCase();
+      var rows=allLadderRows.slice();
+      if(lvlFilter!==null)rows=rows.filter(function(x){return levelInfo(x.elo||0).lvl===lvlFilter;});
+      if(q)rows=rows.filter(function(x){var tm=teamByUser[String(x.id)];
+        return ((x.username||'')+' '+(x.first_name||'')+' '+(x.game_nick||'')+' '+(tm?(tm.tag||'')+' '+(tm.name||''):'')).toLowerCase().indexOf(low)>=0;});
+      var els=$('ladderList').querySelectorAll('.ladder-row');
+      for(var i=0;i<els.length&&i<rows.length;i++){
+        if(rows[i].premium){var nm=els[i].querySelector('.ladder-name');if(nm)injectPro(nm);}
+      }
+    }catch(e){}
+    return r;
+  };
+}
+
+/* ═══ 6. СИНХРОНИЗАЦИЯ STARS ═══ */
+var _lp=window.loadProfile;
+if(typeof _lp==='function'){
+  window.loadProfile=async function(){
+    var r=await _lp.apply(this,arguments);
+    try{
+      if(sb){var u=await sb.from('users').select('stars').eq('id',TG_ID).single();
+        if(u.data)profile.stars=Number(u.data.stars)||0;}
+      saveLocal();renderStarsChip();
+    }catch(e){}
+    return r;
+  };
+}
+var _su=window.syncUser;
+if(typeof _su==='function'){
+  window.syncUser=async function(){var r=await _su.apply(this,arguments);try{dbStars();}catch(e){}return r;};
+}
+
+/* ═══ 7. СТАРТ ═══ */
+renderStarsChip();
+setTimeout(renderStarsChip,900);
+setTimeout(function(){try{renderChances();}catch(e){}},600);
+})();
+</script>
 </body>
 </html>
