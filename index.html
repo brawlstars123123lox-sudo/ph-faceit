@@ -7573,5 +7573,217 @@ setTimeout(renderStarsChip,900);
 setTimeout(function(){try{renderChances();}catch(e){}},600);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · ⭐ КНОПКИ STARS В МАГАЗИНЕ: ПРОМОКОД + ВЫВОД ОТ 150
+     • Панель с балансом Stars и двумя кнопками прямо в магазине
+       (встраивается в блок прайса Stars, а если его нет — отдельной карточкой)
+     • Модалка «Промокод»: ввод кода → активация через RPC redeem_promo
+     • Модалка «Вывод Stars»: минимум 150 ⭐, быстрые суммы, заявка в withdrawals
+     • Баланс обновляется сам после промокода, вывода и входа в магазин
+     Вставь ЦЕЛИКОМ перед </body>. Сначала выполни SQL-блок ниже (идемпотентно).
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+.spc-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:12px 13px;border-radius:16px;
+border:1px solid rgba(255,200,0,.32);
+background:radial-gradient(120% 140% at 0% 0%,rgba(255,200,0,.12),transparent 55%),linear-gradient(135deg,rgba(255,200,0,.07),rgba(42,171,238,.07))}
+.spc-bal{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;color:#ffd76a;letter-spacing:-.02em;flex-shrink:0}
+.spc-bal i{font-size:14px;filter:drop-shadow(0 0 10px rgba(255,200,0,.7))}
+.spc-bal small{font-size:9px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#8b96a8}
+.spc-btn{flex:1;min-width:150px;padding:12px 14px;border-radius:13px;border:none;cursor:pointer;font-family:inherit;
+font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;letter-spacing:-.01em}
+.spc-btn:active{transform:scale(.97)}
+.spc-promo{background:linear-gradient(135deg,#2AABEE,#22d3ee 60%,#7ee8ff);color:#032430;box-shadow:0 0 22px rgba(42,171,238,.32)}
+.spc-promo:hover{box-shadow:0 0 32px rgba(42,171,238,.5);transform:translateY(-1px)}
+.spc-wd{background:linear-gradient(135deg,#ffc800,#ff9a3d 55%,#ff6309);color:#2a1500;box-shadow:0 0 22px rgba(255,200,0,.3)}
+.spc-wd:hover:not(:disabled){box-shadow:0 0 32px rgba(255,200,0,.48);transform:translateY(-1px)}
+.spc-wd:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}
+.spc-hint{width:100%;font-size:10px;color:#8b96a8;text-align:center;margin-top:2px}
+#spcPromoModal .spc-ico,#spcWdModal .spc-ico{width:54px;height:54px;border-radius:17px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:24px;
+background:linear-gradient(145deg,#ffe9a3,#ffc800 45%,#ff7a1a);color:#2a1500;box-shadow:0 0 30px rgba(255,200,0,.45)}
+#spcPromoModal .spc-ico{background:linear-gradient(145deg,#9be9ff,#2AABEE 45%,#155e75);color:#03222b;box-shadow:0 0 30px rgba(42,171,238,.45)}
+.spc-title{text-align:center;font-weight:900;font-size:18px;letter-spacing:-.02em;margin-bottom:4px}
+.spc-sub{text-align:center;font-size:11px;color:#8b96a8;margin-bottom:14px;line-height:1.5}
+.spc-res{display:none;margin-top:12px;padding:11px 13px;border-radius:13px;font-size:12px;font-weight:700;line-height:1.5}
+.spc-res.ok{display:block;background:rgba(134,211,162,.12);border:1px solid rgba(134,211,162,.35);color:#a9e5c0}
+.spc-res.err{display:block;background:rgba(232,154,154,.12);border:1px solid rgba(232,154,154,.35);color:#f0b9b9}
+.spc-quick{display:flex;gap:7px;margin-top:10px}
+.spc-quick button{flex:1;padding:9px 6px;border-radius:11px;border:1px solid rgba(255,200,0,.35);background:rgba(255,200,0,.1);
+color:#ffe6a3;font-family:inherit;font-weight:800;font-size:11.5px;cursor:pointer;transition:.18s}
+.spc-quick button:hover{background:rgba(255,200,0,.24);transform:translateY(-1px)}
+.spc-wline{display:flex;justify-content:space-between;font-size:12px;color:#a7b2c4;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.1)}
+.spc-wline b{color:#f6f8fc}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__phShopStarsBtns)return;window.__phShopStarsBtns=1;
+var MINW=150,CHAN='@ph_faceit_bot';
+function $(i){return document.getElementById(i);}
+function nf(n){return Number(n||0).toLocaleString('ru-RU');}
+function stars(){return Math.max(0,Math.round(Number(profile.stars)||0));}
+function hap(t){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+function say(m,g){try{toast(m,false,null,null,!!g);}catch(e){}}
+function sndStar(){try{if(typeof starSound==='function')starSound();}catch(e){}}
+function sndBlip(f){try{if(typeof blip==='function')blip(f||900,.07,'sine',.04);}catch(e){}}
+function dbStars(){if(!sb)return;sb.from('users').update({stars:stars()}).eq('id',TG_ID).then(function(){});}
+
+/* ── панель с кнопками ── */
+function barHTML(){
+ return '<div class="spc-bar" id="spcBar">'+
+  '<div class="spc-bal"><i class="fas fa-star"></i><span id="spcBal">0</span><small>Stars</small></div>'+
+  '<button class="spc-btn spc-promo" id="spcPromoBtn" type="button"><i class="fas fa-gift"></i> Промокод</button>'+
+  '<button class="spc-btn spc-wd" id="spcWdBtn" type="button"><i class="fas fa-money-bill-transfer"></i> Вывести Stars</button>'+
+  '<div class="spc-hint">Вывод доступен от '+MINW+' ⭐ · промокоды публикуются в канале '+CHAN+'</div></div>';
+}
+function mountBar(){
+ var host=$('phStars')||document.querySelector('#shopSection .shop-hero');
+ if(!host)return false;
+ if($('spcBar'))return true;
+ if(host.id==='phStars'){host.insertAdjacentHTML('beforeend',barHTML());}
+ else{
+   var card=document.createElement('div');card.className='card';card.id='spcCard';
+   card.innerHTML='<div class="section-label" style="color:#ffc83d"><i class="fas fa-star"></i> Telegram Stars</div>'+barHTML();
+   host.parentNode.insertBefore(card,host.nextSibling);
+ }
+ $('spcPromoBtn').onclick=function(){openPromo();};
+ $('spcWdBtn').onclick=function(){openWd();};
+ return true;
+}
+
+/* ── модалки ── */
+function ensureModals(){
+ if(!$('spcPromoModal')){
+  var m=document.createElement('div');m.className='modal';m.id='spcPromoModal';
+  m.innerHTML='<div class="modal-card"><div class="spc-ico"><i class="fas fa-gift"></i></div>'+
+   '<div class="spc-title">Активировать промокод</div>'+
+   '<div class="spc-sub">Коды выходят в официальном канале '+CHAN+'<br>и дают Stars (иногда + PHC)</div>'+
+   '<input type="text" id="spcCode" placeholder="ВВЕДИ КОД" maxlength="32" style="text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:.08em">'+
+   '<button class="btn btn-gold btn-block" id="spcGo" style="margin-top:10px"><i class="fas fa-bolt"></i> Получить награду</button>'+
+   '<div class="spc-res" id="spcRes"></div>'+
+   '<button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="closeModal(\'spcPromoModal\')">Закрыть</button></div>';
+  document.body.appendChild(m);
+  $('spcGo').onclick=activate;
+  $('spcCode').addEventListener('keydown',function(e){if(e.key==='Enter')activate();});
+ }
+ if(!$('spcWdModal')){
+  var w=document.createElement('div');w.className='modal';w.id='spcWdModal';
+  w.innerHTML='<div class="modal-card"><div class="spc-ico"><i class="fas fa-money-bill-transfer"></i></div>'+
+   '<div class="spc-title">Вывод Telegram Stars</div>'+
+   '<div class="spc-sub">Минимум '+MINW+' ⭐ · заявку обрабатывает поддержка</div>'+
+   '<div class="spc-wline"><span>Доступно</span><b id="spcWdBal">0 ⭐</b></div>'+
+   '<div class="spc-wline"><span>К выводу</span><b id="spcWdSum">0 ⭐</b></div>'+
+   '<input type="number" id="spcAmt" min="'+MINW+'" placeholder="Количество Stars (мин '+MINW+')" style="margin-top:12px">'+
+   '<div class="spc-quick"><button type="button" data-v="150">150</button><button type="button" data-v="300">300</button><button type="button" data-v="500">500</button><button type="button" data-v="1000">1000</button></div>'+
+   '<input type="text" id="spcWallet" placeholder="Куда: @username Telegram или кошелёк" style="margin-top:10px">'+
+   '<button class="btn btn-gold btn-block" id="spcSend" style="margin-top:12px"><i class="fas fa-paper-plane"></i> Заказать вывод</button>'+
+   '<div class="spc-res" id="spcWdRes"></div>'+
+   '<button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="closeModal(\'spcWdModal\')">Закрыть</button></div>';
+  document.body.appendChild(w);
+  Array.prototype.forEach.call(w.querySelectorAll('.spc-quick button'),function(b){
+    b.onclick=function(){$('spcAmt').value=b.dataset.v;wdCalc();sndBlip(1100);};
+  });
+  $('spcAmt').addEventListener('input',wdCalc);
+  $('spcSend').onclick=withdraw;
+ }
+}
+function res(el,ok,txt){el.className='spc-res '+(ok?'ok':'err');el.innerHTML=txt;}
+
+/* ── промокод ── */
+function openPromo(){ensureModals();$('spcRes').className='spc-res';$('spcCode').value='';openModal('spcPromoModal');setTimeout(function(){try{$('spcCode').focus();}catch(e){}},220);}
+async function activate(){
+ var code=($('spcCode').value||'').trim().toUpperCase(),rEl=$('spcRes');
+ if(!code)return res(rEl,false,'Введи код промокода.');
+ if(!sb)return res(rEl,false,'Supabase не подключён.');
+ var btn=$('spcGo');btn.disabled=true;
+ var r=await sb.rpc('redeem_promo',{p_code:code,p_user_id:TG_ID});
+ btn.disabled=false;
+ if(r.error){
+   var msg=String(r.error.message||'');
+   if(/redeem_promo|PGRST202|42883/i.test(msg))return res(rEl,false,'Система промокодов не подключена к базе. Админ: выполни SQL-блок (таблицы promocodes + функция redeem_promo).');
+   return res(rEl,false,'Ошибка: '+msg);
+ }
+ var d=r.data;
+ if(d==='not_found')return res(rEl,false,'Такого промокода нет 🤔 Проверь код в канале '+CHAN);
+ if(d==='expired')return res(rEl,false,'Промокод истёк ⏳');
+ if(d==='already')return res(rEl,false,'Ты уже активировал этот код ✅');
+ if(d==='limit')return res(rEl,false,'Лимит активаций исчерпан 👥');
+ var p=String(d).split(':'),s=+p[1]||0,ph=+p[2]||0;
+ try{
+   var u=await sb.from('users').select('stars,balance').eq('id',TG_ID).single();
+   if(u.data){profile.stars=Number(u.data.stars)||0;profile.balance=parseFloat(u.data.balance||0);}
+   saveLocal();
+ }catch(e){}
+ refresh();try{renderHeader();}catch(e){}
+ sndStar();hap('success');
+ res(rEl,true,'🎁 Начислено: <b>+'+nf(s)+' Stars</b>'+(ph?' и <b>+'+nf(ph)+' PHC</b>':'')+'<br>Баланс: '+nf(stars())+' ⭐');
+}
+
+/* ── вывод ── */
+function wdCalc(){
+ var a=Math.max(0,Math.round(Number($('spcAmt').value)||0));
+ $('spcWdSum').textContent=nf(a)+' ⭐';
+ $('spcWdBal').textContent=nf(stars())+' ⭐';
+}
+function openWd(){ensureModals();$('spcWdRes').className='spc-res';wdCalc();openModal('spcWdModal');}
+async function withdraw(){
+ var a=Math.round(Number($('spcAmt').value)||0),w=($('spcWallet').value||'').trim(),rEl=$('spcWdRes');
+ if(!a||a<MINW)return res(rEl,false,'Минимум для вывода — '+MINW+' Stars.');
+ if(a>stars())return res(rEl,false,'Недостаточно Stars: у тебя '+nf(stars())+' ⭐ из '+nf(a)+' ⭐.');
+ if(!w)return res(rEl,false,'Укажи, куда вывести: @username или кошелёк.');
+ if(!sb)return res(rEl,false,'Supabase не подключён.');
+ var btn=$('spcSend');btn.disabled=true;
+ profile.stars=stars()-a;saveLocal();refresh();
+ var ins=await sb.from('withdrawals').insert({user_id:TG_ID,username:profile.username,amount:a,wallet:w,status:'pending',currency:'stars'});
+ if(ins.error){
+   ins=await sb.from('withdrawals').insert({user_id:TG_ID,username:profile.username,amount:a,wallet:w+' (stars)',status:'pending'});
+ }
+ btn.disabled=false;
+ if(ins.error){profile.stars=stars()+a;saveLocal();refresh();return res(rEl,false,'Ошибка: '+ins.error.message);}
+ dbStars();hap('medium');sndBlip(760);
+ res(rEl,true,'✅ Заявка на вывод <b>'+nf(a)+' ⭐</b> создана.<br>Остаток: '+nf(stars())+' ⭐ · поддержку уведомит список заявок.');
+ try{closeModal('spcWdModal');}catch(e){}
+ say('Заявка на вывод '+nf(a)+' ⭐ создана',true);
+}
+
+/* ── баланс и обновление ── */
+function refresh(){
+ var b=$('spcBal');if(b)b.textContent=nf(stars());
+ var wb=$('spcWdBal');if(wb)wb.textContent=nf(stars())+' ⭐';
+ var wd=$('spcWdBtn');
+ if(wd){wd.disabled=stars()<MINW;wd.innerHTML='<i class="fas fa-money-bill-transfer"></i> '+(stars()<MINW?('Вывести (нужно ещё '+nf(MINW-stars())+' ⭐)'):'Вывести Stars · '+nf(stars())+' ⭐');}
+ var hc=$('spcHeroChip');if(hc)hc.innerHTML='<i class="fas fa-star"></i> Твои Stars: '+nf(stars());
+ var sc=$('stwVal');if(sc)sc.textContent=nf(stars());
+ var oc=$('starsVal');if(oc)oc.textContent=nf(stars());
+ wdCalcSafe();
+}
+function wdCalcSafe(){try{if($('spcWdModal'))wdCalc();}catch(e){}}
+async function fetchStars(){
+ if(!sb)return;
+ try{var u=await sb.from('users').select('stars').eq('id',TG_ID).single();
+   if(u.data){profile.stars=Number(u.data.stars)||0;saveLocal();}
+ }catch(e){}
+ refresh();
+}
+var _rsh=window.renderShopHero;
+if(typeof _rsh==='function'){window.renderShopHero=function(){var r=_rsh.apply(this,arguments);try{refresh();}catch(e){}return r;};}
+var _lp=window.loadProfile;
+if(typeof _lp==='function'){window.loadProfile=async function(){var r=await _lp.apply(this,arguments);try{await fetchStars();}catch(e){}return r;};}
+var _ss=window.showSection;
+if(typeof _ss==='function'){window.showSection=function(n){var r=_ss.apply(this,arguments);if(n==='shop'){mountBar();refresh();}return r;};}
+
+/* ── старт ── */
+function boot(){
+ var shop=$('shopSection');if(!shop)return false;
+ mountBar();ensureModals();
+ var tags=document.querySelector('.shop-hero .hero-tags');
+ if(tags&&!$('spcHeroChip'))tags.insertAdjacentHTML('beforeend','<span class="chip star" id="spcHeroChip"><i class="fas fa-star"></i> Твои Stars: 0</span>');
+ fetchStars();
+ return true;
+}
+var tries=0;
+(function init(){if(boot())return;if(++tries<40)setTimeout(init,250);})();
+setTimeout(function(){try{mountBar();refresh();}catch(e){}},1200);
+})();
+</script>
 </body>
 </html>
