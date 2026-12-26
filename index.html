@@ -6641,5 +6641,383 @@ setTimeout(function(){try{initStars();renderRows();}catch(e){}},1200);
 setTimeout(function(){try{renderRows();}catch(e){}},3000);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · МАГАЗИН v3 · СТРОКИ (РАМКИ/БАННЕРЫ/ИНВЕНТАРЬ) + КРАСИВЫЙ ПРАЙС STARS 1,55 ₽
+     Вставь ЦЕЛИКОМ перед </body>. Ничего выше не удаляй — блок сам спрячет
+     старые плитки, «Никнейм», «Услуги» и прежний прайс, и построит витрину заново.
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+/* ── карточка Stars ── */
+#phStars2{position:relative;overflow:hidden;border-radius:26px;margin-bottom:16px;
+border:1px solid rgba(255,200,0,.28);
+background:
+ radial-gradient(120% 140% at 0% -30%,rgba(255,200,0,.16),transparent 55%),
+ radial-gradient(110% 130% at 100% -10%,rgba(42,171,238,.14),transparent 52%),
+ radial-gradient(90% 120% at 50% 130%,rgba(255,61,129,.08),transparent 60%),
+ linear-gradient(180deg,#16171d,#0d0e12);
+box-shadow:0 22px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+#phStars2:before{content:'';position:absolute;left:0;right:0;top:0;height:1px;
+background:linear-gradient(90deg,transparent,#ffc83d 20%,#2AABEE 50%,#ff3d81 80%,transparent);opacity:.9}
+#phStars2:after{content:'';position:absolute;inset:-40%;pointer-events:none;
+background:conic-gradient(from 0deg,transparent 0 42%,rgba(255,200,0,.06) 48%,transparent 56% 100%);
+animation:st2spin 14s linear infinite}
+@keyframes st2spin{to{transform:rotate(360deg)}}
+#phStars2>*{position:relative;z-index:1}
+.st2-spark{position:absolute;font-size:10px;color:rgba(255,224,138,.85);pointer-events:none;animation:st2tw 3.4s ease-in-out infinite;text-shadow:0 0 10px rgba(255,200,0,.8)}
+@keyframes st2tw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.95;transform:scale(1.15)}}
+.st2-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 22px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+.st2-medal{position:relative;width:58px;height:58px;border-radius:19px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:27px;color:#2a1500;
+background:linear-gradient(145deg,#ffe9a3,#ffc800 45%,#ff7a1a);
+box-shadow:0 0 34px rgba(255,200,0,.5),0 10px 24px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.6);
+animation:st2float 4.4s ease-in-out infinite}
+@keyframes st2float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+.st2-medal .st2-halo{position:absolute;inset:-9px;border-radius:24px;border:1.5px solid rgba(255,200,0,.4);animation:st2halo 2.6s ease-out infinite}
+@keyframes st2halo{0%{transform:scale(.86);opacity:.9}100%{transform:scale(1.28);opacity:0}}
+.st2-h{flex:1;min-width:200px}
+.st2-h h2{font-size:24px;font-weight:900;letter-spacing:-.035em;color:#f6f8fc}
+.st2-h h2 em{font-style:normal;background:linear-gradient(92deg,#ffc800,#ff9a3d 45%,#2AABEE);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.st2-h p{font-size:11.5px;color:#a7b2c4;margin-top:5px;line-height:1.55;max-width:52ch}
+.st2-rate{position:relative;overflow:hidden;display:flex;align-items:center;gap:9px;padding:10px 16px;border-radius:16px;flex-shrink:0;
+background:linear-gradient(135deg,rgba(255,200,0,.18),rgba(255,122,26,.1));border:1px solid rgba(255,200,0,.45)}
+.st2-rate i{color:#ffc83d;font-size:13px}
+.st2-rate b{font-size:22px;font-weight:900;color:#ffd76a;letter-spacing:-.02em;text-shadow:0 0 18px rgba(255,200,0,.5)}
+.st2-rate span{font-size:9.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:#c9b98f;line-height:1.3}
+.st2-shine{position:absolute;top:0;bottom:0;width:36px;left:-50px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-18deg);animation:st2shine 3.6s ease-in-out infinite}
+@keyframes st2shine{0%,55%{left:-50px}85%,100%{left:120%}}
+.st2-body{display:grid;grid-template-columns:1fr;gap:18px;padding:18px 22px 22px}
+.st2-lbl{display:flex;align-items:center;gap:7px;font-size:9.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#77839a;margin-bottom:10px}
+.st2-lbl i{color:#ffc83d;font-size:11px}
+.st2-tiers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.st2-tier{position:relative;overflow:hidden;text-align:center;cursor:pointer;font-family:inherit;color:#f6f8fc;
+padding:12px 8px 11px;border-radius:16px;border:1px solid rgba(255,255,255,.09);
+background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s,box-shadow .2s,background .2s}
+.st2-tier:hover{transform:translateY(-3px);border-color:rgba(255,200,0,.5);box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 20px rgba(255,200,0,.14)}
+.st2-tier:active{transform:scale(.97)}
+.st2-tier .n{display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;font-weight:900;letter-spacing:-.02em}
+.st2-tier .n i{color:#ffc83d;font-size:13px;filter:drop-shadow(0 0 8px rgba(255,200,0,.7))}
+.st2-tier .p{margin-top:4px;font-size:11.5px;font-weight:700;color:#93a0b6}
+.st2-tier.on{border-color:#ffc800;background:linear-gradient(180deg,rgba(255,200,0,.2),rgba(255,122,26,.07));box-shadow:0 0 0 1px rgba(255,200,0,.4),0 0 26px rgba(255,200,0,.22)}
+.st2-tier.on .p{color:#ffe6a3}
+.st2-tier .hit{position:absolute;top:8px;right:8px;font-size:7.5px;font-weight:900;letter-spacing:.1em;padding:2px 7px;border-radius:99px;background:linear-gradient(135deg,#2AABEE,#22d3ee);color:#04222e}
+.st2-amt{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.st2-big{font-size:34px;font-weight:900;letter-spacing:-.035em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(255,200,0,.35)}
+.st2-star{font-size:20px;filter:drop-shadow(0 0 10px rgba(255,200,0,.7))}
+.st2-step{margin-left:auto;display:flex;gap:7px}
+.st2-step button{width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#f6f8fc;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;transition:.18s}
+.st2-step button:hover{background:rgba(255,200,0,.2);border-color:rgba(255,200,0,.5);transform:translateY(-1px)}
+.st2-step button:active{transform:scale(.92)}
+#phStars2 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;border:0;padding:0;box-shadow:none;cursor:pointer;--f:20%}
+#phStars2 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#ff7a1a,#ffc800 var(--f),rgba(255,255,255,.1) var(--f));box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+#phStars2 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;margin-top:-7px;background:radial-gradient(circle at 34% 30%,#fff,#ffd76a 60%,#ffab2e);border:0;box-shadow:0 0 0 4px rgba(255,200,0,.18),0 0 18px rgba(255,200,0,.75);transition:transform .15s}
+#phStars2 input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.15)}
+#phStars2 input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:rgba(255,255,255,.1)}
+#phStars2 input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:linear-gradient(90deg,#ff7a1a,#ffc800)}
+#phStars2 input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#ffd76a;box-shadow:0 0 16px rgba(255,200,0,.7)}
+.st2-duo{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+.st2-f{display:flex;flex-direction:column;gap:6px}
+.st2-f>label{font-size:9.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:#77839a}
+#phStars2 input[type=text],#phStars2 input[type=number]{width:100%;font-family:inherit;font-size:13px;color:#f6f8fc;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:11px 13px;outline:none;transition:.2s}
+#phStars2 input[type=text]:focus,#phStars2 input[type=number]:focus{border-color:rgba(255,200,0,.55);box-shadow:0 0 0 3px rgba(255,200,0,.1)}
+.st2-pills{display:flex;gap:7px;flex-wrap:wrap}
+.st2-pills button{padding:8px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#c6d2e2;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;transition:.2s}
+.st2-pills button:hover{border-color:rgba(255,200,0,.45);color:#fff}
+.st2-pills button.on{background:linear-gradient(135deg,rgba(255,200,0,.24),rgba(255,122,26,.16));border-color:rgba(255,200,0,.6);color:#ffe6a3;box-shadow:0 0 16px rgba(255,200,0,.18)}
+.st2-sum{border-radius:20px;padding:16px;border:1px solid rgba(255,200,0,.3);
+background:radial-gradient(120% 130% at 100% 0%,rgba(42,171,238,.12),transparent 55%),linear-gradient(180deg,rgba(255,200,0,.09),rgba(255,255,255,.02))}
+.st2-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.1);font-size:12.5px}
+.st2-row span{color:#93a0b6}.st2-row b{color:#f6f8fc;font-weight:800}
+.st2-total{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,200,0,.28)}
+.st2-tl{font-size:9.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#93a0b6}
+.st2-tv{font-size:34px;font-weight:900;letter-spacing:-.04em;line-height:1.05;
+background:linear-gradient(92deg,#fff,#ffd76a 45%,#ff7a1a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+filter:drop-shadow(0 0 20px rgba(255,200,0,.35));font-variant-numeric:tabular-nums}
+.st2-tv.bump{animation:st2bump .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes st2bump{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.st2-ti{font-size:22px;color:#ffc83d;filter:drop-shadow(0 0 14px rgba(255,200,0,.8));animation:st2float 3.6s ease-in-out infinite}
+.st2-sup{margin-top:14px;padding:15px;border-radius:20px;border:1px solid rgba(42,171,238,.34);
+background:radial-gradient(110% 130% at 0% 0%,rgba(42,171,238,.14),transparent 58%),rgba(255,255,255,.03)}
+.st2-suph{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#7fd4f2;margin-bottom:10px}
+.st2-user{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:13px;background:rgba(0,0,0,.35);border:1px solid rgba(42,171,238,.28);margin-bottom:10px}
+.st2-user code{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px;font-weight:800;color:#bfe6ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st2-mini{width:32px;height:32px;flex-shrink:0;border-radius:10px;border:1px solid rgba(42,171,238,.4);background:rgba(42,171,238,.14);color:#bfe6ff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:.18s}
+.st2-mini:hover{background:rgba(42,171,238,.32);color:#fff;transform:translateY(-1px)}
+.st2-btn{width:100%;padding:13px 16px;border-radius:14px;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;margin-bottom:8px}
+.st2-btn:active{transform:scale(.975)}
+.st2-main{background:linear-gradient(135deg,#2AABEE,#22d3ee 55%,#7ee8ff);color:#032430;box-shadow:0 0 28px rgba(42,171,238,.4),0 8px 20px rgba(0,0,0,.4)}
+.st2-main:hover{box-shadow:0 0 40px rgba(42,171,238,.6),0 10px 24px rgba(0,0,0,.45)}
+.st2-gold{background:linear-gradient(135deg,#ffc800,#ff9a3d 55%,#ff6309);color:#2a1500;box-shadow:0 0 24px rgba(255,200,0,.32)}
+.st2-gold:hover{box-shadow:0 0 36px rgba(255,200,0,.5)}
+.st2-note{display:flex;gap:8px;font-size:10.5px;color:#77839a;line-height:1.55}
+.st2-note i{color:#ffc83d;margin-top:2px}
+.st2-tiers,.st2-scroll{scrollbar-width:thin;scrollbar-color:rgba(255,200,0,.6) rgba(255,255,255,.05)}
+.st2-tiers::-webkit-scrollbar,.st2-scroll::-webkit-scrollbar{width:5px;height:5px}
+.st2-tiers::-webkit-scrollbar-track,.st2-scroll::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px}
+.st2-tiers::-webkit-scrollbar-thumb,.st2-scroll::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ffc800,#ff6309);border-radius:99px}
+@media(min-width:640px){.st2-tiers{grid-template-columns:repeat(4,1fr)}.st2-duo{grid-template-columns:1fr 1fr}}
+@media(min-width:980px){.st2-body{grid-template-columns:1.12fr .88fr;align-items:start}.st2-sum,.st2-sup{position:sticky;top:76px}}
+@media(max-width:420px){.st2-top{padding:16px}.st2-body{padding:16px}.st2-h h2{font-size:20px}.st2-big{font-size:28px}.st2-tv{font-size:28px}}
+/* ── строки категорий (переиспользуем phs-стили, добавляем ховер-блюр) ── */
+.phs-row .phs-name{font-size:16.5px}
+.phs-row:hover .phs-stack .phs-pv{transform:translateY(-2px)}
+.phs-stack .phs-pv{transition:transform .22s cubic-bezier(.22,1,.36,1)}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__phShopV3)return;window.__phShopV3=1;
+var RATE=1.55,MIN=50,MAX=50000,STEP=50,SUPPORT='PLACEHOLDER_HUB_SUPPORT';
+var TIERS=[{a:50},{a:100},{a:250},{a:500},{a:1000,hit:1},{a:2500},{a:5000},{a:10000}];
+var PAYS=['СБП / карта РФ','Перевод на карту','USDT (TRC20)','Другой способ'];
+function H(i){return document.getElementById(i);}
+function E(s){try{return esc(s);}catch(e){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}}
+function nf(n,d){return Number(n).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:d==null?2:d});}
+function rub(n){return nf(n)+' ₽';}
+function pl(n,a,b,c){try{return plural(n,a,b,c);}catch(e){var m=n%100;if(m>=11&&m<=14)return c;var k=n%10;return k===1?a:(k>=2&&k<=4?b:c);}}
+function snd(f){try{if(typeof window[f]==='function')window[f]();}catch(e){}}
+function blipS(f){try{if(typeof blip==='function')blip(f,.05,'sine',.035);}catch(e){}}
+function hap(t){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+function say(m,g){try{toast(m,false,null,null,!!g);}catch(e){}}
+function items(c){try{return allShopItems(c)||[];}catch(e){return[];}}
+function inv(){try{return profile.inventory||[];}catch(e){return[];}}
+function copyT(t,ok){try{copyText(t,ok);}catch(e){}}
+function chat(){var u='https://t.me/'+SUPPORT;try{if(window.tg&&tg.openTelegramLink){tg.openTelegramLink(u);return;}}catch(e){}window.open(u,'_blank','noopener');}
+
+/* ═══ 1. УБИРАЕМ СТАРЫЕ ХВОСТЫ ═══ */
+['phStars','phSvcView','phStarsTile'].forEach(function(id){var n=H(id);if(n&&n.parentNode)n.parentNode.removeChild(n);});
+try{for(var ci=CASE_POOL.length-1;ci>=0;ci--)if(CASE_POOL[ci].kind==='color')CASE_POOL.splice(ci,1);}catch(e){}
+try{if(typeof BASE_SHOP!=='undefined')delete BASE_SHOP.colors;}catch(e){}
+try{if(typeof KIND_OF!=='undefined')delete KIND_OF.colors;}catch(e){}
+try{if(typeof CAT_TITLE!=='undefined')delete CAT_TITLE.colors;}catch(e){}
+
+/* ═══ 2. СИСТЕМНЫЕ РЕНДЕРЫ — NULL-SAFE ═══ */
+window.renderShopCounts=function(){
+ try{
+  var fr=items('frames'),bn=items('banners');
+  var fc=H('framesCount');if(fc)fc.textContent=fr.length+' '+pl(fr.length,'товар','товара','товаров');
+  var ff=H('framesFrom');if(ff)ff.textContent=fr.length?'от '+Math.min.apply(null,fr.map(function(i){return i.price;}))+' PHC':'скоро';
+  var bc=H('bannersCount');if(bc)bc.textContent=bn.length+' '+pl(bn.length,'товар','товара','товаров');
+  var bf=H('bannersFrom');if(bf)bf.textContent=bn.length?'от '+Math.min.apply(null,bn.map(function(i){return i.price;}))+' PHC':'скоро';
+  refreshStacks();
+ }catch(e){}
+};
+window.renderShopHero=function(){
+ try{
+  var hb=H('heroBalance');if(hb)hb.textContent=(Number(profile.balance)||0).toFixed(2)+' PHC';
+  var hc=H('heroCases');if(hc)hc.textContent=profile.cases||0;
+  var n=inv().length,ic=H('invCount');if(ic)ic.textContent=n+' '+pl(n,'предмет','предмета','предметов');
+  refreshStacks();
+ }catch(e){}
+};
+
+/* ═══ 3. ПРЕВЬЮ ═══ */
+function frTile(it){
+ if(!it)return '<span class="phs-pv"><span class="phs-hex"></span></span>';
+ var ring='';try{ring=it.css?frameShadow(it.css):frameRing(it);}catch(e){}
+ var img=it.image_url?'<img class="phs-img" src="'+E(it.image_url)+'" onerror="this.remove()">':'';
+ return '<span class="phs-pv" style="'+(ring?'box-shadow:'+ring:'')+'"><span class="phs-hex"></span>'+img+'</span>';
+}
+function bnTile(it){var bg='linear-gradient(135deg,#3a2a3a,#141416)';try{if(it)bg=bannerLayers(it,false);}catch(e){}return '<span class="phs-pv"><span class="phs-bg" style="background-image:'+bg+'"></span></span>';}
+function icTile(ic,col){return '<span class="phs-pv"><i class="fas '+ic+'" style="color:'+col+'"></i></span>';}
+function stack(k){
+ if(k==='frames'){var a=items('frames').slice(0,3);while(a.length<3)a.push(null);return a.map(frTile).join('');}
+ if(k==='banners'){var b=items('banners').slice(0,3);while(b.length<3)b.push(null);return b.map(bnTile).join('');}
+ var iv=inv();
+ if(iv.length)return iv.slice(0,3).map(function(i){return icTile(i.icon||(i.kind==='frame'?'fa-image':i.kind==='banner'?'fa-panorama':'fa-gem'),{frame:'#22d3ee',banner:'#ff3d81',skin:'#ffc800',phc:'#86d3a2'}[i.kind]||'#8e8e93');}).join('');
+ return icTile('fa-box-archive','#22d3ee')+icTile('fa-coins','#ffc800')+icTile('fa-gem','#86d3a2');
+}
+function refreshStacks(){
+ var box=H('shopCategories');if(!box)return;
+ ['frames','banners','inventory'].forEach(function(k){
+  var s=box.querySelector('.phs-stack[data-k="'+k+'"]');if(s)s.innerHTML=stack(k);
+ });
+}
+
+/* ═══ 4. КРАСИВЫЙ ПРАЙС STARS ═══ */
+var st={amount:1000,pay:PAYS[0],nick:'',note:'',round:true};
+try{if(typeof profile!=='undefined'&&profile&&profile.username)st.nick=String(profile.username);}catch(e){}
+function cost(){return Math.round(st.amount*RATE*100)/100;}
+function clampV(v){v=Math.round(Number(v)||0);return v<MIN?MIN:v>MAX?MAX:v;}
+function snapV(v){return st.round?Math.max(MIN,Math.round(v/STEP)*STEP):v;}
+var shop=H('shopSection');
+if(shop){
+ var w=document.createElement('div');w.id='phStars2';
+ w.innerHTML=
+ '<span class="st2-spark" style="top:14px;right:16%">✦</span><span class="st2-spark" style="top:44px;right:7%;animation-delay:1.1s">✦</span><span class="st2-spark" style="top:22px;left:38%;animation-delay:2.2s">✧</span>'+
+ '<div class="st2-top">'+
+  '<div class="st2-medal"><i class="fas fa-star"></i><span class="st2-halo"></span></div>'+
+  '<div class="st2-h"><h2>TELEGRAM <em>STARS</em></h2><p>Официальные звёзды для твоего аккаунта: готовые пакеты или своё количество. Заявка собирается сама — остаётся написать в поддержку.</p></div>'+
+  '<div class="st2-rate"><i class="fas fa-bolt"></i><b>1,55 ₽</b><span>за 1 ⭐<br>фикс. курс</span><u class="st2-shine"></u></div>'+
+ '</div>'+
+ '<div class="st2-body">'+
+  '<div>'+
+   '<div class="st2-lbl"><i class="fas fa-tags"></i> Популярные пакеты</div>'+
+   '<div class="st2-tiers" id="st2Tiers"></div>'+
+   '<div class="st2-lbl" style="margin-top:16px"><i class="fas fa-sliders"></i> Своё количество</div>'+
+   '<div class="st2-amt"><span class="st2-big" id="st2Amt">1 000</span><span class="st2-star">⭐</span>'+
+    '<div class="st2-step"><button type="button" id="st2Minus" title="−50">−</button><button type="button" id="st2Plus" title="+50">+</button></div></div>'+
+   '<input type="range" id="st2Range" min="'+MIN+'" max="'+MAX+'" step="'+STEP+'" value="'+st.amount+'" aria-label="Количество звёзд">'+
+   '<div class="st2-duo">'+
+    '<div class="st2-f"><label>Точное число ⭐</label><input type="number" id="st2Num" min="'+MIN+'" max="'+MAX+'" value="'+st.amount+'"></div>'+
+    '<div class="st2-f"><label>Округление</label><div class="st2-pills" id="st2Round"><button type="button" data-r="1" class="on">до 50 ⭐</button><button type="button" data-r="0">точно</button></div></div>'+
+   '</div>'+
+   '<div class="st2-lbl" style="margin-top:16px"><i class="fas fa-credit-card"></i> Способ оплаты</div>'+
+   '<div class="st2-pills" id="st2Pays"></div>'+
+   '<div class="st2-duo" style="margin-top:12px">'+
+    '<div class="st2-f"><label>Твой @username</label><input type="text" id="st2Nick" maxlength="64" placeholder="@username" value="'+E(st.nick)+'"></div>'+
+    '<div class="st2-f"><label>Комментарий</label><input type="text" id="st2Note" maxlength="120" placeholder="не обязательно"></div>'+
+   '</div>'+
+  '</div>'+
+  '<div>'+
+   '<div class="st2-sum">'+
+    '<div class="st2-lbl"><i class="fas fa-receipt"></i> Твоя заявка</div>'+
+    '<div class="st2-row"><span>Звёзд</span><b id="st2Qty">1 000 ⭐</b></div>'+
+    '<div class="st2-row"><span>Курс</span><b>1,55 ₽ / ⭐</b></div>'+
+    '<div class="st2-row"><span>Оплата</span><b id="st2Pay">СБП / карта РФ</b></div>'+
+    '<div class="st2-row"><span>Аккаунт</span><b id="st2Nick2">—</b></div>'+
+    '<div class="st2-total"><div><div class="st2-tl">Итого</div><div class="st2-tv" id="st2Total">1 550 ₽</div></div><i class="fas fa-star st2-ti"></i></div>'+
+   '</div>'+
+   '<div class="st2-sup">'+
+    '<div class="st2-suph"><i class="fab fa-telegram"></i> Выдача и оплата</div>'+
+    '<div class="st2-user"><code>@'+SUPPORT+'</code><button class="st2-mini" id="st2CopyU" type="button" title="Скопировать контакт"><i class="fas fa-copy"></i></button></div>'+
+    '<button class="st2-btn st2-main" id="st2Write" type="button"><i class="fab fa-telegram"></i> Написать в поддержку</button>'+
+    '<button class="st2-btn st2-gold" id="st2Copy" type="button"><i class="fas fa-file-lines"></i> Скопировать заявку</button>'+
+    '<div class="st2-note"><i class="fas fa-shield-heart"></i><div>Реквизиты выдаёт только <b>@'+SUPPORT+'</b>. Переводы на другие адреса — мошенники.</div></div>'+
+   '</div>'+
+  '</div>'+
+ '</div>';
+ var hero=shop.querySelector('.shop-hero');
+ if(hero&&hero.nextSibling)shop.insertBefore(w,hero.nextSibling);else shop.insertBefore(w,shop.firstChild);
+}
+function bumpTotal(){var t=H('st2Total');if(!t)return;t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');}
+function paintStars(skipNum){
+ var a=H('st2Amt');if(a)a.textContent=nf(st.amount,0);
+ var q=H('st2Qty');if(q)q.textContent=nf(st.amount,0)+' ⭐';
+ var p=H('st2Pay');if(p)p.textContent=st.pay;
+ var n2=H('st2Nick2');if(n2)n2.textContent=st.nick||'—';
+ var t=H('st2Total');if(t)t.textContent=rub(cost());
+ var r=H('st2Range');if(r){r.value=st.amount;r.style.setProperty('--f',((st.amount-MIN)/(MAX-MIN)*100).toFixed(2)+'%');}
+ if(!skipNum){var nu=H('st2Num');if(nu)nu.value=st.amount;}
+ var tb=H('st2Tiers');
+ if(tb)Array.prototype.forEach.call(tb.children,function(b){b.classList.toggle('on',Number(b.dataset.a)===st.amount);});
+}
+function setStars(v,skip){st.amount=clampV(snapV(clampV(v)));paintStars(skip);bumpTotal();}
+function orderText(){
+ var id='';try{id=String(TG_ID);}catch(e){}
+ return '⭐ ПОКУПКА TELEGRAM STARS · PLACEHOLDER HUB\nКоличество: '+nf(st.amount,0)+' ⭐\nКурс: 1,55 ₽ за 1 ⭐\nИтого: '+rub(cost())+'\nОплата: '+st.pay+'\nПолучатель: '+(st.nick||'укажу в чате')+(id?'\nTelegram ID: '+id:'')+(st.note.trim()?'\nКомментарий: '+st.note.trim():'')+'\n\nПодскажите реквизиты для оплаты 🙌';
+}
+function initStars(){
+ var w=H('phStars2');if(!w||w.dataset.ready)return;w.dataset.ready='1';
+ var tb=H('st2Tiers');
+ tb.innerHTML=TIERS.map(function(t){return '<button type="button" class="st2-tier'+(t.hit?' on':'')+'" data-a="'+t.a+'">'+(t.hit?'<span class="hit">ХИТ</span>':'')+'<div class="n"><i class="fas fa-star"></i>'+nf(t.a,0)+'</div><div class="p">'+rub(Math.round(t.a*RATE*100)/100)+'</div></button>';}).join('');
+ tb.addEventListener('click',function(e){var b=e.target.closest('.st2-tier');if(!b)return;setStars(b.dataset.a);snd('pickSound');hap('medium');});
+ H('st2Range').addEventListener('input',function(){setStars(this.value);});
+ H('st2Range').addEventListener('change',function(){blipS(1180);});
+ H('st2Num').addEventListener('change',function(){setStars(this.value);blipS(980);});
+ H('st2Minus').onclick=function(){setStars(st.amount-STEP);blipS(760);hap('light');};
+ H('st2Plus').onclick=function(){setStars(st.amount+STEP);blipS(1320);hap('light');};
+ H('st2Round').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  st.round=b.dataset.r==='1';
+  Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
+  setStars(st.amount);blipS(st.round?1240:640);});
+ var pays=H('st2Pays');
+ pays.innerHTML=PAYS.map(function(p,i){return '<button type="button" data-p="'+E(p)+'" class="'+(i===0?'on':'')+'">'+E(p)+'</button>';}).join('');
+ pays.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  st.pay=b.dataset.p;
+  Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
+  paintStars();blipS(880);});
+ H('st2Nick').addEventListener('input',function(){st.nick=this.value.trim();paintStars();});
+ H('st2Note').addEventListener('input',function(){st.note=this.value;});
+ H('st2CopyU').onclick=function(){copyT('@'+SUPPORT,'Контакт скопирован');snd('popSound');hap('light');};
+ H('st2Copy').onclick=function(){copyT(orderText(),'Заявка скопирована');snd('popSound');hap('light');};
+ H('st2Write').onclick=function(){copyT(orderText(),'Текст заявки скопирован — вставь в чат');snd('teamSound');hap('medium');setTimeout(chat,420);};
+ paintStars();
+}
+
+/* ═══ 5. СТРОКИ КАТЕГОРИЙ: РАМКИ / БАННЕРЫ / ИНВЕНТАРЬ ═══ */
+var CATS=[
+ {k:'frames',n:'Рамки',tint:'rgba(34,211,238,.10)',edge:'linear-gradient(180deg,#22d3ee,#155e75)',meta:'<b id="framesCount">—</b><s>·</s><em id="framesFrom">—</em>'},
+ {k:'banners',n:'Баннеры',tint:'rgba(255,61,129,.10)',edge:'linear-gradient(180deg,#ff3d81,#7c3aed)',meta:'<b id="bannersCount">—</b><s>·</s><em id="bannersFrom">—</em>'},
+ {k:'inventory',n:'Инвентарь',tint:'rgba(134,211,162,.10)',edge:'linear-gradient(180deg,#86d3a2,#0e7490)',meta:'<b id="invCount">—</b><s>·</s><em>вывод от 50 PHC</em>'}
+];
+function renderRows(){
+ var box=H('shopCategories');if(!box)return;
+ box.classList.remove('cat-grid');box.classList.add('phs-list');
+ var h='<div class="phs-cap">Категории</div>';
+ CATS.forEach(function(c,i){
+  h+='<button type="button" class="phs-row" data-cat="'+c.k+'" style="--tint:'+c.tint+';--edge:'+c.edge+';animation-delay:'+(i*70)+'ms">'+
+   '<span class="phs-stack" data-k="'+c.k+'">'+stack(c.k)+'</span>'+
+   '<span class="phs-main"><span class="phs-name">'+c.n+'</span><span class="phs-meta">'+c.meta+'</span></span>'+
+   '<span class="phs-go"><i class="fas fa-chevron-right"></i></span></button>';
+ });
+ box.innerHTML=h;
+ Array.prototype.forEach.call(box.querySelectorAll('.phs-row'),function(b){
+  b.addEventListener('click',function(){blipS(1180);hap('light');window.openShopCat(b.dataset.cat);});
+ });
+ window.renderShopCounts();window.renderShopHero();
+}
+
+/* ═══ 6. НАВИГАЦИЯ ВИТРИНЫ ═══ */
+window.openShopCat=async function(cat){
+ if(cat==='colors'||cat==='services')cat='frames';
+ try{currentCat=cat;}catch(e){}
+ var cats=H('shopCategories'),view=H('shopItemsView'),stars=H('phStars2');
+ if(cats)cats.style.display='none';
+ if(stars)stars.style.display='none';
+ if(view)view.style.display='flex';
+ try{await loadCustomShop();}catch(e){}
+ if(cat==='inventory'){
+  var si=H('shopItems');if(si)si.style.display='none';
+  var tt=H('shopCatTitle');if(tt)tt.textContent='🎒 Инвентарь и вывод';
+  var ie=H('inventoryExtra');if(ie){ie.innerHTML='';try{renderInventory(ie);}catch(e){}}
+  return;
+ }
+ var si2=H('shopItems');if(si2)si2.style.display='grid';
+ try{renderShopItems(cat);}catch(e){}
+};
+window.closeShopCat=function(){
+ try{currentCat=null;}catch(e){}
+ var view=H('shopItemsView'),cats=H('shopCategories'),stars=H('phStars2');
+ if(view)view.style.display='none';
+ if(cats)cats.style.display='';
+ if(stars)stars.style.display='';
+ renderRows();blipS(760);hap('light');
+};
+window.refreshShop=async function(){
+ try{await loadCustomShop();}catch(e){}
+ var c=null;try{c=currentCat;}catch(e){}
+ if(c==='inventory'){var ie=H('inventoryExtra');if(ie)try{renderInventory(ie);}catch(e){}}
+ else if(c){try{renderShopItems(c);}catch(e){}}
+ else renderRows();
+ say('Витрина обновлена');
+};
+
+/* ═══ 7. ГЕРОЙ МАГАЗИНА: ТЕКСТ + ЧИП КУРСА ═══ */
+try{
+ var hp=document.querySelector('.shop-hero p');
+ if(hp)hp.textContent='Рамки и баннеры за PHC, кейс дропа — за победы или PHC. ⭐ Telegram Stars — 1,55 ₽ за штуку, оплата через поддержку лиги.';
+ var tags=document.querySelector('.shop-hero .hero-tags');
+ if(tags&&!H('heroStarsChip'))tags.insertAdjacentHTML('beforeend','<span class="chip star" id="heroStarsChip"><i class="fas fa-star"></i> Stars: 1,55 ₽</span>');
+}catch(e){}
+
+/* ═══ 8. АВТООБНОВЛЕНИЕ ПОСЛЕ ПОКУПОК ═══ */
+['buyItem','equipItem','sellItem','buyCase','buyPremium','finishSpin'].forEach(function(fn){
+ var base=window[fn];if(typeof base!=='function')return;
+ window[fn]=async function(){var r=await base.apply(this,arguments);
+  try{window.renderShopHero();window.renderShopCounts();}catch(e){}
+  return r;};
+});
+
+/* ═══ 9. СТАРТ ═══ */
+function boot(){
+ if(!H('shopCategories')||!H('playSection'))return false;
+ initStars();renderRows();return true;
+}
+var tries=0;
+(function init(){if(boot())return;if(++tries<40)setTimeout(init,250);})();
+setTimeout(function(){try{initStars();renderRows();}catch(e){}},1200);
+setTimeout(function(){try{renderRows();}catch(e){}},3000);
+})();
+</script>
 </body>
 </html>
