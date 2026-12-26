@@ -7019,5 +7019,255 @@ setTimeout(function(){try{initStars();renderRows();}catch(e){}},1200);
 setTimeout(function(){try{renderRows();}catch(e){}},3000);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · ⭐ ВТОРАЯ ВАЛЮТА «STARS»
+     • чип баланса Stars в шапке рядом с PHC (клик → модалка)
+     • промокоды (создаёт админ, активирует игрок) — атомарно через RPC
+     • редкий дроп Stars из кейсов (~4%)
+     • вывод Stars от 150 штук
+     • админ-карточка «Промокоды» в профиле
+     Вставь ЦЕЛИКОМ перед </body>. Сначала выполни SQL-блок в Supabase.
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+.stx-chip{cursor:pointer;border:1px solid rgba(255,200,0,.42)!important;
+background:linear-gradient(135deg,rgba(255,200,0,.16),rgba(42,171,238,.12))!important;
+transition:transform .2s,box-shadow .2s;font-family:inherit}
+.stx-chip i{color:#ffd76a!important;text-shadow:0 0 12px rgba(255,200,0,.6)!important}
+.stx-chip:hover{transform:translateY(-1px);box-shadow:0 0 22px rgba(255,200,0,.22)}
+.stx-chip:active{transform:scale(.96)}
+#starsModal .stm-bal{display:flex;align-items:center;gap:12px;padding:16px;border-radius:20px;margin-bottom:14px;
+border:1px solid rgba(255,200,0,.32);background:radial-gradient(120% 140% at 0% -20%,rgba(255,200,0,.16),transparent 55%),linear-gradient(180deg,#15161b,#0d0e12)}
+#starsModal .stm-ico{width:52px;height:52px;border-radius:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#2a1500;
+background:linear-gradient(145deg,#ffe9a3,#ffc800 45%,#ff7a1a);box-shadow:0 0 28px rgba(255,200,0,.45)}
+#starsModal .stm-num{font-size:34px;font-weight:900;letter-spacing:-.04em;line-height:1;
+background:linear-gradient(92deg,#fff,#ffd76a 45%,#ff7a1a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#starsModal .stm-sub{font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#8b96a8;margin-top:5px}
+#starsModal .stm-sec{font-size:9.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#77839a;margin:14px 0 8px;display:flex;align-items:center;gap:7px}
+#starsModal .stm-sec i{color:#ffc83d;font-size:11px}
+#starsModal .stm-row{display:flex;gap:8px}
+#starsModal .stm-src{display:flex;flex-direction:column;gap:7px;font-size:11.5px;color:#a7b2c4;line-height:1.5}
+#starsModal .stm-src b{color:#e8eef6}
+#starsModal .stm-src i{color:#ffc83d;width:16px;text-align:center}
+#starsModal .stm-line{display:flex;align-items:center;gap:8px;font-size:11px;color:#8b96a8;margin-top:8px}
+#starsModal .stm-line i{color:#22d3ee}
+.prc-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;
+border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);margin-bottom:8px}
+.prc-row code{font-family:ui-monospace,SFMono-Regular,monospace;font-weight:800;font-size:12.5px;color:#ffd76a;letter-spacing:.04em}
+.prc-row .mut{font-size:10.5px;color:#8b96a8;font-weight:700}
+.prc-row .sp{flex:1}
+.prc-ib{width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);
+color:#cfd9e6;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;transition:.18s;font-family:inherit}
+.prc-ib:hover{background:rgba(255,200,0,.18);border-color:rgba(255,200,0,.45);color:#fff}
+.prc-ib.off{opacity:.45}
+@media(max-width:430px){.stx-chip{padding:6px 10px;font-size:12px}.stx-chip span{font-size:12px}#starsModal .stm-num{font-size:28px}}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__phStarsCur)return;window.__phStarsCur=1;
+var MINW=150,CHAN='@ph_faceit_bot';
+function H(i){return document.getElementById(i);}
+function E(s){try{return esc(s);}catch(e){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}}
+function nf(n){return Number(n||0).toLocaleString('ru-RU');}
+function hap(t){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+function say(m,g){try{toast(m,false,null,null,!!g);}catch(e){}}
+function sndS(){try{if(typeof starSound==='function')starSound();}catch(e){}}
+function copyT(t,ok){try{copyText(t,ok);}catch(e){}}
+function stars(){return Math.max(0,Math.round(Number(profile.stars)||0));}
+
+/* ── чип в шапке ── */
+(function chip(){
+  var hr=document.querySelector('.hdr-right');if(!hr)return;
+  var ph=hr.querySelector('.balance-chip');
+  var b=document.createElement('button');b.type='button';b.className='balance-chip stx-chip';b.id='starsChip';
+  b.title='Telegram Stars · промокоды и вывод';
+  b.innerHTML='<i class="fas fa-star"></i><span id="starsVal">0</span>';
+  b.addEventListener('click',function(){openStars();});
+  if(ph)hr.insertBefore(b,ph);else hr.appendChild(b);
+})();
+function renderStars(){var v=H('starsVal');if(v)v.textContent=nf(stars());}
+
+/* ── запись в БД ── */
+function dbStars(){if(!sb)return;sb.from('users').update({stars:stars()}).eq('id',TG_ID).then(function(){});}
+function addStars(n,why){
+  profile.stars=stars()+Math.max(0,Math.round(n));saveLocal();dbStars();renderStars();
+  sndS();hap('medium');say('⭐ +'+nf(n)+' Stars'+(why?' · '+why:''),true);
+}
+
+/* ── модалка Stars ── */
+function ensureModal(){
+  if(H('starsModal'))return H('starsModal');
+  var m=document.createElement('div');m.className='modal';m.id='starsModal';
+  m.innerHTML='<div class="modal-card wide"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'+
+   '<h3 style="font-weight:800;font-size:17px"><i class="fas fa-star" style="color:#ffc83d;margin-right:6px"></i>TELEGRAM STARS</h3>'+
+   '<button class="edit-btn" onclick="closeModal(\'starsModal\')"><i class="fas fa-xmark"></i></button></div><div id="stmBody"></div></div>';
+  document.body.appendChild(m);return m;
+}
+function openStars(){
+  var m=ensureModal(),b=H('stmBody');
+  b.innerHTML=
+  '<div class="stm-bal"><div class="stm-ico"><i class="fas fa-star"></i></div><div><div class="stm-num">'+nf(stars())+'</div><div class="stm-sub">баланс Stars</div></div></div>'+
+  '<div class="stm-sec"><i class="fas fa-gift"></i> Активировать промокод</div>'+
+  '<div class="stm-row"><input type="text" id="stmCode" placeholder="Например: NEWYEAR2027" maxlength="32" style="text-transform:uppercase">'+
+  '<button class="btn btn-gold" id="stmGo" style="padding:12px 16px;flex-shrink:0"><i class="fas fa-bolt"></i> Получить</button></div>'+
+  '<div class="stm-line"><i class="fas fa-bullhorn"></i> Промокоды публикуются в официальном канале '+CHAN+'</div>'+
+  '<div class="stm-sec"><i class="fas fa-money-bill-transfer"></i> Вывод Stars · от '+MINW+' шт</div>'+
+  '<div class="stm-row" style="margin-bottom:8px"><input type="number" id="stmWAmt" min="'+MINW+'" placeholder="Количество (мин '+MINW+')">'+
+  '<input type="text" id="stmWWallet" placeholder="Куда: @username / кошелёк"></div>'+
+  '<button class="btn btn-primary btn-block" id="stmW"><i class="fas fa-paper-plane"></i> Заказать вывод</button>'+
+  '<div class="stm-sec"><i class="fas fa-circle-info"></i> Как получать Stars</div>'+
+  '<div class="stm-src">'+
+   '<div><i class="fas fa-gift"></i> <b>Промокоды</b> — лови в канале '+CHAN+' и активируй выше.</div>'+
+   '<div><i class="fas fa-box-open"></i> <b>Кейсы дропа</b> — Stars падают редко (~4% спинa): от 5 до 50 ⭐.</div>'+
+   '<div><i class="fas fa-shield-halved"></i> <b>Вывод</b> — от '+MINW+' ⭐, заявку обрабатывает поддержка.</div>'+
+  '</div>';
+  b.querySelector('#stmGo').onclick=activate;
+  b.querySelector('#stmCode').addEventListener('keydown',function(e){if(e.key==='Enter')activate();});
+  b.querySelector('#stmW').onclick=withdraw;
+  m.classList.add('on');
+}
+async function activate(){
+  var inp=H('stmCode'),code=(inp.value||'').trim().toUpperCase();
+  if(!code)return say('Введи промокод',true);
+  if(!sb)return say('Supabase не подключён',true);
+  var btn=H('stmGo');btn.disabled=true;
+  var r=await sb.rpc('redeem_promo',{p_code:code,p_user_id:TG_ID});
+  btn.disabled=false;
+  if(r.error){return say('Ошибка: '+r.error.message,true);}
+  var d=r.data;
+  if(d==='not_found')return say('Промокод не найден',true);
+  if(d==='expired')return say('Промокод истёк',true);
+  if(d==='already')return say('Ты уже активировал этот код',true);
+  if(d==='limit')return say('Лимит активаций исчерпан',true);
+  var parts=String(d).split(':'),s=+parts[1]||0,p=+parts[2]||0;
+  var u=await sb.from('users').select('stars,balance').eq('id',TG_ID).single();
+  if(u.data){profile.stars=u.data.stars||0;profile.balance=parseFloat(u.data.balance||0);}
+  saveLocal();renderStars();
+  try{renderHeader();}catch(e){}
+  sndS();hap('success');
+  say('🎁 Промокод принят: +'+nf(s)+' Stars'+(p?' · +'+nf(p)+' PHC':''),true);
+  openStars();
+}
+async function withdraw(){
+  var a=Math.round(Number((H('stmWAmt').value||0))),w=(H('stmWWallet').value||'').trim();
+  if(!a||a<MINW)return say('Минимум для вывода — '+MINW+' Stars',true);
+  if(a>stars())return say('Недостаточно Stars: у тебя '+nf(stars()),true);
+  if(!w)return say('Укажи, куда вывести',true);
+  if(!sb)return say('Supabase не подключён',true);
+  profile.stars=stars()-a;saveLocal();renderStars();
+  var r=await sb.from('withdrawals').insert({user_id:TG_ID,username:profile.username,amount:a,wallet:w,status:'pending',currency:'stars'});
+  if(r.error){profile.stars=stars()+a;saveLocal();renderStars();return say('Ошибка: '+r.error.message,true);}
+  dbStars();hap('medium');
+  say('Заявка на вывод '+nf(a)+' ⭐ создана',true);
+  try{closeModal('starsModal');}catch(e){}
+}
+
+/* ── редкий дроп Stars из кейсов ── */
+var _fs=window.finishSpin;
+if(typeof _fs==='function'){
+  window.finishSpin=async function(){
+    var r=await _fs.apply(this,arguments);
+    try{if(Math.random()<0.04){var pool=[5,5,10,10,15,25,50];addStars(pool[Math.floor(Math.random()*pool.length)],'редкий дроп из кейса');}}catch(e){}
+    return r;
+  };
+}
+
+/* ── синхронизация с профилем ── */
+var _lp=window.loadProfile;
+if(typeof _lp==='function'){
+  window.loadProfile=async function(){
+    var r=await _lp.apply(this,arguments);
+    try{
+      if(sb){var u=await sb.from('users').select('stars').eq('id',TG_ID).single();
+        profile.stars=(u.data&&u.data.stars)||0;saveLocal();}
+      renderStars();
+    }catch(e){}
+    return r;
+  };
+}
+var _su=window.syncUser;
+if(typeof _su==='function'){
+  window.syncUser=async function(){var r=await _su.apply(this,arguments);try{dbStars();}catch(e){}return r;};
+}
+var _rp=window.renderProfile;
+if(typeof _rp==='function'){
+  window.renderProfile=function(){var r=_rp.apply(this,arguments);try{renderStars();renderPromoAdmin();}catch(e){}return r;};
+}
+
+/* ── админ: промокоды ── */
+function ensureAdminCard(){
+  if(H('prcCard'))return H('prcCard');
+  var ap=H('adminPanel');if(!ap)return null;
+  var c=document.createElement('div');c.className='card';c.id='prcCard';
+  c.style.cssText='display:none;border-color:rgba(255,200,0,.3)';
+  c.innerHTML='<h3 style="font-size:13px;font-weight:700;color:#ffd76a;margin-bottom:10px"><i class="fas fa-star"></i> Промокоды Stars</h3>'+
+   '<div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px">'+
+   '<input type="text" id="prcCode" placeholder="КОД (например NEWYEAR2027)" maxlength="32" style="text-transform:uppercase">'+
+   '<button class="btn btn-ghost" id="prcDice" style="padding:10px 14px" title="Сгенерировать"><i class="fas fa-dice"></i></button></div>'+
+   '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">'+
+   '<input type="number" id="prcStars" value="100" min="1" placeholder="Stars">'+
+   '<input type="number" id="prcPhc" value="0" min="0" placeholder="+ PHC">'+
+   '<input type="number" id="prcMax" value="100" min="0" placeholder="Лимит (0=∞)"></div>'+
+   '<button class="btn btn-gold btn-block" id="prcCreate"><i class="fas fa-plus"></i> Создать промокод</button>'+
+   '<div style="margin:12px 0 8px" class="section-label">Активные коды</div><div id="prcList"></div>';
+  ap.parentNode.insertBefore(c,ap.nextSibling);
+  c.querySelector('#prcDice').onclick=function(){
+    var s='STAR-';for(var i=0;i<6;i++)s+='ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)];
+    c.querySelector('#prcCode').value=s;};
+  c.querySelector('#prcCreate').onclick=createPromo;
+  return c;
+}
+async function createPromo(){
+  if(!sb)return;
+  var card=H('prcCard');
+  var code=(card.querySelector('#prcCode').value||'').trim().toUpperCase();
+  if(!code)return say('Введи код или нажми кубик',true);
+  var r=await sb.from('promocodes').insert({
+    code:code,
+    stars:Math.max(1,Math.round(Number(card.querySelector('#prcStars').value)||0)),
+    phc:Math.max(0,Number(card.querySelector('#prcPhc').value)||0),
+    max_uses:Math.max(0,Math.round(Number(card.querySelector('#prcMax').value)||0)),
+    active:true,created_by:TG_ID});
+  if(r.error)return say('Ошибка: '+r.error.message,true);
+  card.querySelector('#prcCode').value='';
+  sndS();say('Промокод '+code+' создан',true);
+  renderPromoAdmin();
+}
+async function renderPromoAdmin(){
+  var card=ensureAdminCard();if(!card)return;
+  card.style.display=(typeof isAdmin!=='undefined'&&isAdmin)?'block':'none';
+  if(card.style.display==='none'||!sb)return;
+  var r=await sb.from('promocodes').select('*').order('created_at',{ascending:false}).limit(40);
+  var rows=r.data||[];
+  var uses={};
+  if(rows.length){
+    var u=await sb.from('promo_uses').select('code').in('code',rows.map(function(x){return x.code;}));
+    (u.data||[]).forEach(function(x){uses[x.code]=(uses[x.code]||0)+1;});
+  }
+  var list=H('prcList');
+  list.innerHTML=rows.length?rows.map(function(p){
+    return '<div class="prc-row'+(p.active?'':' off')+'"><code>'+E(p.code)+'</code>'+
+     '<span class="mut">⭐'+nf(p.stars)+(p.phc>0?' · +'+nf(p.phc)+' PHC':'')+'</span>'+
+     '<span class="mut">'+(uses[p.code]||0)+' / '+(p.max_uses>0?p.max_uses:'∞')+'</span>'+
+     '<span class="sp"></span>'+
+     '<button class="prc-ib" title="Скопировать" onclick="copyText(\''+E(p.code)+'\',\'Код скопирован\')"><i class="fas fa-copy"></i></button>'+
+     '<button class="prc-ib" title="Вкл/выкл" onclick="togglePromo(\''+E(p.code)+'\','+(!p.active)+')"><i class="fas fa-power-off"></i></button>'+
+     '<button class="prc-ib" title="Удалить" onclick="delPromo(\''+E(p.code)+'\')"><i class="fas fa-trash"></i></button></div>';
+  }).join(''):'<div style="font-size:12px;color:#8b96a8">Пока нет кодов — создай первый и опубликуй в '+CHAN+'</div>';
+}
+window.togglePromo=async function(code,active){
+  if(!sb)return;await sb.from('promocodes').update({active:active}).eq('code',code);renderPromoAdmin();
+};
+window.delPromo=async function(code){
+  if(!sb||!confirm('Удалить промокод '+code+'?'))return;
+  await sb.from('promocodes').delete().eq('code',code);renderPromoAdmin();say('Промокод удалён',true);
+};
+
+/* ── старт ── */
+renderStars();
+setTimeout(renderStars,900);
+setTimeout(function(){try{renderPromoAdmin();}catch(e){}},1400);
+})();
+</script>
 </body>
 </html>
