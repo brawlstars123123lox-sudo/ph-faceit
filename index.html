@@ -8455,5 +8455,558 @@ var tries=0;
 setTimeout(function(){try{if(H('fcxHub'))apply();else syncModes();}catch(e){}},1500);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · ПРОФИЛЬ И СТАТИСТИКА В СТИЛЕ FACEIT
+     Вставь ЦЕЛИКОМ перед </body>. Ничего выше не удаляй.
+     • Двухколоночный профиль: сайдбар слева, вкладки и статистика справа
+     • Сезонная сводка, калибровочные матчи, лента результатов, таблица матчей
+     • Все системные ID и функции сохранены — настройки, админка, комментарии,
+       инвентарь и график Elo продолжают работать как раньше
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+:root{
+  --fx-o:#ff5500;--fx-o2:#ff7a1a;--fx-ember:#e84000;
+  --fx-win:#1ce400;--fx-loss:#ff3b30;--fx-gold:#ffc800;--fx-cyan:#22d3ee;--fx-mag:#ff3d81;
+  --fx-bg:#08080a;--fx-s1:#101012;--fx-s2:#161618;--fx-s3:#1d1d20;
+  --fx-ln:rgba(255,255,255,.075);--fx-ln2:rgba(255,255,255,.15);
+  --fx-tx:#f4f4f6;--fx-t2:#a2a2aa;--fx-t3:#6d6d76;
+}
+#pfHub{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start;font-family:Inter,-apple-system,sans-serif}
+#pfHub *{box-sizing:border-box}
+.pfx-card{background:linear-gradient(180deg,var(--fx-s2),var(--fx-s1));border:1px solid var(--fx-ln);border-radius:14px;position:relative;overflow:hidden}
+.pfx-cap{font-size:9.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--fx-t3)}
+/* ── сайдбар ── */
+#pfSide{display:flex;flex-direction:column;gap:12px;position:sticky;top:76px}
+.pfx-hero{padding:0;overflow:hidden}
+.pfx-hero .bn{height:96px;background:radial-gradient(90% 120% at 20% 0%,rgba(255,85,0,.28),transparent 60%),radial-gradient(80% 110% at 90% 10%,rgba(34,211,238,.18),transparent 60%),linear-gradient(180deg,#1b1b1f,#121215);background-size:cover;background-position:center;border-bottom:1px solid var(--fx-ln)}
+.pfx-hero .body{padding:0 16px 16px;text-align:center;margin-top:-46px;position:relative}
+.pfx-av{display:inline-flex;border-radius:50%;border:4px solid var(--fx-s1);box-shadow:0 10px 30px rgba(0,0,0,.6);background:var(--fx-s3)}
+.pfx-av .av{border-radius:50%!important}
+.pfx-nick{margin-top:10px;font-size:20px;font-weight:900;letter-spacing:-.02em;color:var(--fx-tx);display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.pfx-pro{font-size:8px;font-weight:900;letter-spacing:.1em;padding:2px 7px;border-radius:99px;background:linear-gradient(135deg,var(--fx-gold),#ff6309);color:#2a1500}
+.pfx-sub{font-size:11px;color:var(--fx-t3);margin-top:4px}
+.pfx-hero .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.pfx-mini{padding:9px 8px;border-radius:10px;border:1px solid var(--fx-ln);background:rgba(255,255,255,.04);color:var(--fx-t2);
+font-family:inherit;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:.18s;display:flex;align-items:center;justify-content:center;gap:6px}
+.pfx-mini:hover{background:rgba(255,85,0,.14);border-color:rgba(255,85,0,.45);color:#fff}
+.pfx-mini:active{transform:scale(.97)}
+.pfx-replay{display:block;width:100%;text-align:left;cursor:pointer;border:1px solid rgba(255,61,129,.35);border-radius:12px;padding:12px 14px;position:relative;overflow:hidden;font-family:inherit;
+background:linear-gradient(115deg,#12303a,#1b2a4a 35%,#3a1c46 65%,#402030);color:#fff}
+.pfx-replay:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px);pointer-events:none}
+.pfx-replay b{display:block;font-size:8.5px;font-weight:900;letter-spacing:1.6px;color:#cfe9ff;position:relative}
+.pfx-replay s{display:block;text-decoration:none;font-size:17px;font-weight:900;letter-spacing:-.02em;margin-top:3px;position:relative;
+background:linear-gradient(92deg,#7ee8ff,#ff8fc7 45%,#ffd166);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.pfx-replay i{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#fff;opacity:.8}
+.pfx-replay:hover{border-color:rgba(255,61,129,.7);transform:translateY(-1px)}
+.pfx-season-bn{display:block;width:100%;text-align:left;cursor:pointer;border:1px solid var(--fx-ln);border-radius:12px;padding:12px 14px;position:relative;overflow:hidden;font-family:inherit;
+background:linear-gradient(115deg,#1a1a1e,#232329);color:#fff;transition:.18s}
+.pfx-season-bn:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 3px,transparent 3px 14px)}
+.pfx-season-bn b{display:block;font-size:8.5px;font-weight:900;letter-spacing:1.6px;color:var(--fx-o2);position:relative}
+.pfx-season-bn s{display:block;text-decoration:none;font-size:16px;font-weight:900;margin-top:3px;position:relative}
+.pfx-season-bn i{position:absolute;right:12px;top:50%;transform:translateY(-50%);opacity:.7}
+.pfx-season-bn:hover{border-color:var(--fx-ln2);transform:translateY(-1px)}
+.pfx-info{padding:14px}
+.pfx-info .row{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--fx-t2);padding:5px 0}
+.pfx-info .row i{width:16px;text-align:center;color:var(--fx-t3);font-size:11px}
+.pfx-info .row b{color:var(--fx-tx);font-weight:700}
+.pfx-info hr{border:0;border-top:1px solid var(--fx-ln);margin:10px 0}
+.pfx-game{display:flex;align-items:center;gap:10px;padding:10px;border-radius:11px;border:1px solid var(--fx-ln);background:rgba(255,255,255,.03)}
+.pfx-game .ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#2b3a67,#1b2440);display:flex;align-items:center;justify-content:center;color:#9fc2ff;font-size:13px;font-weight:900;flex-shrink:0}
+.pfx-game .nm{font-size:12.5px;font-weight:800;color:var(--fx-tx)}
+.pfx-game .ct{font-size:10.5px;color:var(--fx-t3);margin-top:2px}
+.pfx-empty{text-align:center;padding:14px 8px;color:var(--fx-t3)}
+.pfx-empty i{display:block;font-size:22px;opacity:.35;margin-bottom:8px}
+.pfx-empty b{display:block;font-size:12.5px;color:var(--fx-t2);font-weight:800}
+.pfx-empty span{display:block;font-size:10.5px;margin-top:4px;line-height:1.5}
+/* ── правая колонка ── */
+#pfMain{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pfx-tabs{display:flex;gap:2px;border-bottom:1px solid var(--fx-ln);overflow-x:auto;scrollbar-width:none}
+.pfx-tabs::-webkit-scrollbar{display:none}
+.pfx-tab{position:relative;background:none;border:0;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+color:var(--fx-t3);padding:11px 13px;white-space:nowrap;transition:.18s}
+.pfx-tab:hover{color:var(--fx-tx)}
+.pfx-tab.on{color:var(--fx-o2)}
+.pfx-tab.on:after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--fx-o);box-shadow:0 0 10px var(--fx-o)}
+.pfx-subbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pfx-chipgame{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:9px;border:1px solid var(--fx-ln2);background:rgba(255,255,255,.05);font-size:12px;font-weight:800;color:var(--fx-tx)}
+.pfx-chipgame .ic{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#2b3a67,#1b2440);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:900;color:#9fc2ff}
+.pfx-subtabs{display:flex;gap:4px;flex-wrap:wrap}
+.pfx-st{padding:7px 13px;border-radius:8px;border:1px solid transparent;background:none;color:var(--fx-t2);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;transition:.18s}
+.pfx-st:hover{color:var(--fx-tx);background:rgba(255,255,255,.05)}
+.pfx-st.on{background:rgba(255,255,255,.08);border-color:var(--fx-ln2);color:#fff}
+.pfx-pane{display:none;flex-direction:column;gap:14px}
+.pfx-pane.on{display:flex;animation:pfxIn .32s cubic-bezier(.22,1,.36,1)}
+@keyframes pfxIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* промо */
+.pfx-promo{display:flex;align-items:center;gap:14px;padding:14px 16px;flex-wrap:wrap}
+.pfx-promo .em{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;color:#0a2a12;
+background:radial-gradient(circle at 35% 30%,#7dffa4,#1ce400 60%,#0f9b00);box-shadow:0 0 22px rgba(28,228,0,.35)}
+.pfx-promo .tx{flex:1;min-width:180px}
+.pfx-promo .tx b{display:block;font-size:13.5px;font-weight:800;color:var(--fx-tx)}
+.pfx-promo .tx span{display:block;font-size:11.5px;color:var(--fx-t2);margin-top:3px}
+.pfx-cta{padding:9px 15px;border-radius:8px;border:1px solid var(--fx-o);background:rgba(255,85,0,.08);color:var(--fx-o2);
+font-family:inherit;font-size:10.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;transition:.18s;white-space:nowrap}
+.pfx-cta:hover{background:var(--fx-o);color:#fff;box-shadow:0 0 22px rgba(255,85,0,.4)}
+.pfx-x{width:28px;height:28px;border-radius:8px;border:0;background:none;color:var(--fx-t3);cursor:pointer;font-size:13px;transition:.18s;flex-shrink:0}
+.pfx-x:hover{color:#fff;background:rgba(255,255,255,.07)}
+/* сезон */
+.pfx-srow{display:flex;align-items:center;gap:14px;padding:13px 16px;cursor:pointer;flex-wrap:wrap}
+.pfx-srow:hover{border-color:var(--fx-ln2)}
+.pfx-srow .l{flex:1;min-width:170px}
+.pfx-srow .dates{font-size:9px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--fx-t3)}
+.pfx-srow .nm{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:15px;font-weight:800;color:var(--fx-tx)}
+.pfx-badge-last{font-size:8px;font-weight:900;letter-spacing:.1em;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.09);color:var(--fx-t2)}
+.pfx-stats{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pfx-stat{display:flex;align-items:baseline;gap:6px}
+.pfx-stat b{font-size:16px;font-weight:900;color:var(--fx-tx);font-variant-numeric:tabular-nums}
+.pfx-stat span{font-size:10.5px;color:var(--fx-t3)}
+.pfx-stat.win b{color:var(--fx-win)}
+.pfx-scard{padding:16px;background:
+ repeating-linear-gradient(115deg,rgba(255,255,255,.022) 0 3px,transparent 3px 16px),
+ radial-gradient(90% 130% at 100% 0%,rgba(255,85,0,.09),transparent 60%),
+ linear-gradient(180deg,var(--fx-s2),var(--fx-s1))}
+.pfx-scard .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pfx-scard .ttl{font-size:14px;font-weight:800;color:var(--fx-tx);display:flex;align-items:center;gap:8px}
+.pfx-scard .mode{font-size:11px;color:var(--fx-t3);margin-top:3px}
+.pfx-link{background:none;border:0;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--fx-t2);display:flex;align-items:center;gap:6px;transition:.18s;padding:0}
+.pfx-link:hover{color:var(--fx-o2)}
+.pfx-rank{display:flex;align-items:center;gap:16px;margin-top:16px;flex-wrap:wrap}
+.pfx-rank .big{width:66px;height:66px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+background:conic-gradient(var(--rc,#ff5500) var(--rp,0%),rgba(255,255,255,.08) 0);position:relative}
+.pfx-rank .big:before{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--fx-s1)}
+.pfx-rank .big>*{position:relative;z-index:1}
+.pfx-rank .q{font-size:26px;font-weight:900;color:var(--fx-t2)}
+.pfx-rank .rt{font-size:22px;font-weight:900;letter-spacing:-.02em;color:var(--fx-tx)}
+.pfx-rank .rs{font-size:11.5px;color:var(--fx-t3);margin-top:4px}
+/* результаты + калибровка */
+.pfx-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px 0}
+.pfx-head h3{font-size:14px;font-weight:800;color:var(--fx-tx)}
+.pfx-head .meta{font-size:11px;color:var(--fx-t3);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pfx-delta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;flex-wrap:wrap}
+.pfx-delta .l{font-size:12px;color:var(--fx-t2)}
+.pfx-delta .l b{color:var(--fx-tx);font-weight:900;font-variant-numeric:tabular-nums}
+.pfx-wl{display:flex;align-items:center;gap:10px}
+.pfx-wl .b{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+.pfx-wl .sq{width:18px;height:18px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;color:#0a0a0b}
+.pfx-wl .w .sq{background:var(--fx-win)}.pfx-wl .w{color:var(--fx-win)}
+.pfx-wl .l .sq{background:var(--fx-loss)}.pfx-wl .l{color:var(--fx-loss)}
+.pfx-calib{margin:0 16px 16px;padding:16px 12px;border:1px solid var(--fx-ln);border-radius:12px;background:rgba(0,0,0,.25)}
+.pfx-calib .t{text-align:center;font-size:9px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--fx-t3);margin-bottom:16px}
+.pfx-track{display:flex;align-items:flex-start;justify-content:space-between;gap:0;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;scrollbar-color:rgba(255,85,0,.5) rgba(255,255,255,.05)}
+.pfx-track::-webkit-scrollbar{height:5px}
+.pfx-track::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px}
+.pfx-track::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--fx-o2),var(--fx-ember));border-radius:99px}
+.pfx-node{flex:1;min-width:52px;display:flex;flex-direction:column;align-items:center;position:relative}
+.pfx-node .n{font-size:9.5px;color:var(--fx-t3);margin-bottom:7px;font-variant-numeric:tabular-nums}
+.pfx-node .c{width:30px;height:30px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;
+font-size:10px;font-weight:900;color:var(--fx-t3);background:rgba(255,255,255,.02);transition:.25s;position:relative;z-index:1}
+.pfx-node.done .c{border-style:solid}
+.pfx-node.w .c{border-color:var(--fx-win);color:var(--fx-win);background:rgba(28,228,0,.12);box-shadow:0 0 14px rgba(28,228,0,.22)}
+.pfx-node.lo .c{border-color:var(--fx-loss);color:var(--fx-loss);background:rgba(255,59,48,.12);box-shadow:0 0 14px rgba(255,59,48,.2)}
+.pfx-node .d{font-size:8.5px;margin-top:6px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--fx-t3);height:11px}
+.pfx-node.w .d{color:var(--fx-win)}.pfx-node.lo .d{color:var(--fx-loss)}
+.pfx-node:not(:last-child):after{content:'';position:absolute;top:29px;left:calc(50% + 18px);right:calc(-50% + 18px);height:1px;background:rgba(255,255,255,.13)}
+/* агрегаты */
+.pfx-aggs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;padding:0 16px 16px}
+.pfx-agg{padding:12px;border-radius:11px;border:1px solid var(--fx-ln);background:rgba(255,255,255,.03)}
+.pfx-agg b{display:block;font-size:20px;font-weight:900;color:var(--fx-tx);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pfx-agg span{display:block;font-size:9.5px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:var(--fx-t3);margin-top:4px}
+.pfx-agg.g b{color:var(--fx-win)}.pfx-agg.o b{color:var(--fx-o2)}.pfx-agg.c b{color:var(--fx-cyan)}
+/* фидбек */
+.pfx-fb{display:flex;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
+.pfx-fb .q{flex:1;min-width:200px;font-size:12.5px;color:var(--fx-t2)}
+.pfx-fb .q b{color:var(--fx-tx)}
+.pfx-react{display:flex;gap:7px;flex-wrap:wrap}
+.pfx-react button{padding:7px 12px;border-radius:99px;border:1px solid var(--fx-ln);background:rgba(255,255,255,.04);color:var(--fx-t2);
+font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;transition:.18s;display:flex;align-items:center;gap:6px}
+.pfx-react button:hover{border-color:var(--fx-ln2);color:#fff;transform:translateY(-1px)}
+.pfx-react button.on{border-color:var(--fx-o);background:rgba(255,85,0,.14);color:var(--fx-o2)}
+/* таблица */
+.pfx-tablewrap{overflow-x:auto;scrollbar-width:thin;scrollbar-color:rgba(255,85,0,.5) rgba(255,255,255,.05)}
+.pfx-tablewrap::-webkit-scrollbar{height:6px}
+.pfx-tablewrap::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px}
+.pfx-tablewrap::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--fx-o2),var(--fx-ember));border-radius:99px}
+.pfx-table{width:100%;border-collapse:collapse;min-width:620px}
+.pfx-table th{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--fx-t3);text-align:left;padding:10px 12px;background:rgba(255,255,255,.035)}
+.pfx-table td{padding:11px 12px;border-top:1px solid var(--fx-ln);font-size:12px;color:var(--fx-t2);vertical-align:middle}
+.pfx-table tr.m{border-left:3px solid transparent}
+.pfx-table tr.w{border-left-color:var(--fx-win)}
+.pfx-table tr.lo{border-left-color:var(--fx-loss)}
+.pfx-table tr:hover td{background:rgba(255,255,255,.025)}
+.pfx-date b{display:block;color:var(--fx-tx);font-weight:700;font-size:11.5px}
+.pfx-date span{display:block;color:var(--fx-t3);font-size:10.5px;margin-top:2px}
+.pfx-res{display:inline-flex;align-items:center;gap:7px}
+.pfx-res .sq{width:19px;height:19px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:900;color:#0a0a0b}
+.pfx-res.w .sq{background:var(--fx-win)}.pfx-res.lo .sq{background:var(--fx-loss)}
+.pfx-res .vs{font-size:10.5px;color:var(--fx-t3);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfx-elo{display:flex;align-items:center;gap:7px}
+.pfx-elo b{color:var(--fx-tx);font-weight:800;font-variant-numeric:tabular-nums}
+.pfx-elo .up{color:var(--fx-win);font-weight:800;font-size:11px}
+.pfx-elo .dn{color:var(--fx-loss);font-weight:800;font-size:11px}
+.pfx-kd{font-variant-numeric:tabular-nums;color:var(--fx-tx);font-weight:700}
+.pfx-map{display:flex;align-items:center;gap:8px}
+.pfx-map img{width:26px;height:18px;border-radius:4px;object-fit:cover;border:1px solid var(--fx-ln)}
+.pfx-map span{color:var(--fx-tx);font-weight:600;font-size:11.5px}
+.pfx-nostats{padding:26px 16px;text-align:center}
+.pfx-nostats i{font-size:26px;color:var(--fx-t3);opacity:.5;display:block;margin-bottom:10px}
+.pfx-nostats b{display:block;font-size:15px;font-weight:800;color:var(--fx-tx)}
+.pfx-nostats span{display:block;font-size:11.5px;color:var(--fx-t3);margin-top:5px}
+/* перенесённые системные карточки */
+.pfx-pane .card{margin:0}
+#pfHub .card{background:linear-gradient(180deg,var(--fx-s2),var(--fx-s1));border-color:var(--fx-ln)}
+@media(max-width:1000px){
+  #pfHub{grid-template-columns:1fr}
+  #pfSide{position:static}
+  .pfx-hero .body{margin-top:-40px}
+}
+@media(max-width:560px){
+  .pfx-table{min-width:520px}
+  .pfx-rank .rt{font-size:19px}
+  .pfx-node{min-width:44px}
+  .pfx-promo .tx b{font-size:12.5px}
+}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__pfFaceit)return;window.__pfFaceit=1;
+var MS=[],SUB='overview',SIDE_READY=false;
+function H(i){return document.getElementById(i);}
+function E(s){try{return esc(s);}catch(e){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}}
+function nf(n){return Number(n||0).toLocaleString('ru-RU');}
+function bl(f){try{if(typeof blip==='function')blip(f||900,.05,'sine',.035);}catch(e){}}
+function pop(){try{if(typeof popSound==='function')popSound();}catch(e){}}
+function hap(t){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+function say(m,g){try{toast(m,false,null,null,!!g);}catch(e){}}
+function AV(u,s,x){try{return avatarHTML(u,s,x);}catch(e){return '<span class="av" style="width:'+s+'px;height:'+s+'px"></span>';}}
+function LV(e,s){try{return renderLevelBadge(e,s);}catch(x){return '';}}
+function LI(e){try{return levelInfo(e);}catch(x){return{lvl:1,color:'#ff5500',pct:0,min:0,max:500};}}
+function MAP(id){try{return mapById(id);}catch(e){return null;}}
+function THUMB(m){try{return mapThumb(m);}catch(e){return '';}}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+
+var sec=H('profileSection');if(!sec)return;
+
+/* ═══ 1. КАРКАС ═══ */
+var hub=document.createElement('div');hub.id='pfHub';
+hub.innerHTML=
+'<aside id="pfSide">'+
+ '<div class="pfx-card pfx-hero"><div class="bn" id="pfxBn"></div><div class="body">'+
+  '<span class="pfx-av" id="pfxAv"></span>'+
+  '<div class="pfx-nick" id="pfxNick">—</div>'+
+  '<div class="pfx-sub" id="pfxSub">—</div>'+
+  '<div class="acts"><button class="pfx-mini" id="pfxEdit" type="button"><i class="fas fa-pen"></i> Ред. профиль</button>'+
+  '<button class="pfx-mini" id="pfxShare" type="button"><i class="fas fa-share-nodes"></i> Поделит.</button></div>'+
+ '</div></div>'+
+ '<button class="pfx-replay" id="pfxReplay" type="button"><b>ТВОИ ИТОГИ ГОДА</b><s>REPLAY 2026</s><i class="fas fa-chevron-right"></i></button>'+
+ '<button class="pfx-season-bn" id="pfxSeasonBn" type="button"><b>ИТОГИ СЕЗОНА 1</b><s>ПЕРЕЗАГРУЗКА</s><i class="fas fa-chevron-right"></i></button>'+
+ '<div class="pfx-card pfx-info" id="pfxInfo"></div>'+
+ '<div class="pfx-card pfx-info"><div class="pfx-cap" style="margin-bottom:9px">История игр</div><div id="pfxGames"></div>'+
+  '<hr><div class="pfx-cap" style="margin-bottom:9px">Недавняя активность</div><div id="pfxAct"></div>'+
+  '<hr><div class="pfx-cap" style="margin-bottom:9px">Гостевая книга (<span id="pfxGb">0</span>)</div><div id="pfxGbBox"></div></div>'+
+'</aside>'+
+'<div id="pfMain">'+
+ '<nav class="pfx-tabs" id="pfxTabs">'+
+  '<button class="pfx-tab on" data-go="hub" type="button">Игры</button>'+
+  '<button class="pfx-tab" data-go="friends" type="button">Друзья</button>'+
+  '<button class="pfx-tab" data-go="guest" type="button">Гостевая книга</button>'+
+  '<button class="pfx-tab" data-go="inv" type="button">Инвентарь</button>'+
+  '<button class="pfx-tab" data-go="team" type="button">Команды</button>'+
+  '<button class="pfx-tab" data-go="tour" type="button">Турниры</button>'+
+ '</nav>'+
+ '<div class="pfx-subbar"><span class="pfx-chipgame"><span class="ic">PH</span>Placeholder Shooter</span>'+
+  '<div class="pfx-subtabs" id="pfxSubs">'+
+   '<button class="pfx-st on" data-s="overview" type="button">Итоги</button>'+
+   '<button class="pfx-st" data-s="history" type="button">История матчей</button>'+
+   '<button class="pfx-st" data-s="stats" type="button">Статистика</button>'+
+   '<button class="pfx-st" data-s="settings" type="button">Настройки</button>'+
+  '</div></div>'+
+ '<div class="pfx-card pfx-promo" id="pfxPromo"><span class="em"><i class="fas fa-star"></i></span>'+
+  '<span class="tx"><b>Проверь свои навыки за пределами матчмейкинга</b><span>Начни свой соревновательный путь в турнирах лиги — призовой фонд в ⭐ Telegram Stars</span></span>'+
+  '<button class="pfx-cta" id="pfxPromoGo" type="button">См. турниры</button>'+
+  '<button class="pfx-x" id="pfxPromoX" type="button" title="Скрыть"><i class="fas fa-xmark"></i></button></div>'+
+ '<section class="pfx-pane on" data-p="overview">'+
+  '<div class="pfx-card pfx-srow" id="pfxSrow"></div>'+
+  '<div class="pfx-card pfx-scard" id="pfxScard"></div>'+
+  '<div class="pfx-card"><div class="pfx-head"><h3>Недавние результаты</h3><span class="meta" id="pfxResMeta"></span></div>'+
+   '<div class="pfx-delta" id="pfxDelta"></div><div class="pfx-calib"><div class="t">Калибровочные матчи · Сезон 1</div><div class="pfx-track" id="pfxTrack"></div></div></div>'+
+  '<div class="pfx-card" id="pfxAggCard"></div>'+
+  '<div class="pfx-card pfx-fb" id="pfxFb"><span class="q">Что ты думаешь о секции <b>обновлённый профиль</b>?</span>'+
+   '<span class="pfx-react" id="pfxReact">'+
+    '<button type="button" data-r="fire">🔥 Впечатляюще</button>'+
+    '<button type="button" data-r="eyes">👀 Содержательно</button>'+
+    '<button type="button" data-r="think">🤔 Непонятно</button>'+
+    '<button type="button" data-r="meh">😐 Неинтересно</button></span>'+
+   '<button class="pfx-x" id="pfxFbX" type="button" title="Скрыть"><i class="fas fa-xmark"></i></button></div>'+
+  '<div class="pfx-card"><div class="pfx-head"><h3>Недавние матчи</h3>'+
+   '<button class="pfx-link" id="pfxFullHist" type="button">Полная история матчей <i class="fas fa-chevron-right"></i></button></div>'+
+   '<div class="pfx-tablewrap" style="margin-top:12px"><table class="pfx-table"><thead><tr>'+
+   '<th>Дата</th><th>Результат</th><th>Elo</th><th>У / С</th><th>Карта</th></tr></thead><tbody id="pfxRows"></tbody></table></div></div>'+
+ '</section>'+
+ '<section class="pfx-pane" data-p="history" id="pfxPaneHist"></section>'+
+ '<section class="pfx-pane" data-p="stats" id="pfxPaneStats"></section>'+
+ '<section class="pfx-pane" data-p="settings" id="pfxPaneSet"></section>'+
+'</div>';
+sec.insertBefore(hub,sec.firstChild);
+
+/* ═══ 2. ПЕРЕНОС СИСТЕМНЫХ БЛОКОВ (ID и обработчики целы) ═══ */
+function move(node,pane){if(node&&pane)pane.appendChild(node);}
+var paneHist=H('pfxPaneHist'),paneStats=H('pfxPaneStats'),paneSet=H('pfxPaneSet');
+var histCard=H('historyList')?H('historyList').closest('.card'):null;
+var graphCard=H('eloGraph')?H('eloGraph').closest('.card'):null;
+move(H('profileCard'),paneSet);
+move(H('adminPanel'),paneSet);
+move(H('disputePanel'),paneSet);
+move(H('adminMatchesCard'),paneSet);
+move(H('adminShopCard'),paneSet);
+move(graphCard,paneStats);
+move(histCard,paneHist);
+var aggWrap=document.createElement('div');aggWrap.className='pfx-card';aggWrap.id='pfxStatsAgg';
+paneStats.insertBefore(aggWrap,paneStats.firstChild);
+
+/* ═══ 3. НАВИГАЦИЯ ═══ */
+function setSub(s){
+  SUB=s;
+  Array.prototype.forEach.call(H('pfxSubs').children,function(b){b.classList.toggle('on',b.dataset.s===s);});
+  Array.prototype.forEach.call(hub.querySelectorAll('.pfx-pane'),function(p){p.classList.toggle('on',p.dataset.p===s);});
+  bl(940);hap('light');
+  if(s==='stats')paintStats();
+}
+Array.prototype.forEach.call(H('pfxSubs').children,function(b){b.onclick=function(){setSub(b.dataset.s);};});
+Array.prototype.forEach.call(H('pfxTabs').children,function(b){
+  b.onclick=function(){
+    var g=b.dataset.go;bl(1020);hap('light');
+    if(g==='hub'){setSub('overview');return;}
+    if(g==='friends'){try{showSection('friends');}catch(e){}return;}
+    if(g==='tour'){try{showSection('tour');}catch(e){}return;}
+    if(g==='team'){try{showSection('team');}catch(e){}return;}
+    if(g==='guest'){try{openPlayerProfile(TG_ID);}catch(e){}return;}
+    if(g==='inv'){try{showSection('shop');setTimeout(function(){openShopCat('inventory');},260);}catch(e){}return;}
+  };
+});
+H('pfxEdit').onclick=function(){setSub('settings');setTimeout(function(){var i=H('gameNickInput');if(i){i.focus();i.scrollIntoView({behavior:'smooth',block:'center'});}},220);};
+H('pfxShare').onclick=function(){try{copyText('https://t.me/ph_faceit_bot?start=profile_'+TG_ID,'Ссылка на профиль скопирована');}catch(e){}pop();hap('light');};
+H('pfxReplay').onclick=function(){setSub('stats');say('Итоги года: смотри свою статистику',true);};
+H('pfxSeasonBn').onclick=function(){try{showSection('ladder');}catch(e){}};
+H('pfxPromoGo').onclick=function(){try{showSection('tour');}catch(e){}};
+H('pfxPromoX').onclick=function(){H('pfxPromo').style.display='none';ls('pfxPromoHide','1');};
+if(ls('pfxPromoHide')==='1')H('pfxPromo').style.display='none';
+H('pfxFullHist').onclick=function(){setSub('history');};
+H('pfxFbX').onclick=function(){H('pfxFb').style.display='none';ls('pfxFbHide','1');};
+if(ls('pfxFbHide')==='1')H('pfxFb').style.display='none';
+(function(){
+  var saved=ls('pfxReact');
+  Array.prototype.forEach.call(H('pfxReact').children,function(b){
+    if(saved===b.dataset.r)b.classList.add('on');
+    b.onclick=function(){
+      Array.prototype.forEach.call(H('pfxReact').children,function(x){x.classList.toggle('on',x===b);});
+      ls('pfxReact',b.dataset.r);pop();hap('medium');say('Спасибо за отзыв! Он учтён в развитии лиги',true);
+    };
+  });
+})();
+
+/* ═══ 4. САЙДБАР ═══ */
+function paintSide(){
+  try{
+    var u=profile;
+    H('pfxAv').innerHTML=AV(u,92,'border-radius:50%;');
+    var bn=u.equippedBanner?null:null;
+    try{var it=u.equippedBanner?findShopItem(u.equippedBanner):null;if(it)H('pfxBn').style.backgroundImage=bannerLayers(it,false);}catch(e){}
+    H('pfxNick').innerHTML=E(u.username||'Игрок')+(u.premium?'<span class="pfx-pro">PRO</span>':'');
+    var L=LI(u.elo);
+    H('pfxSub').innerHTML='Уровень '+L.lvl+' · '+nf(u.elo)+' ELO';
+    var since=ls('pfxSince');
+    var plat={pc:'ПК',mobile:'Телефон',cross:'Кроссплей'}[u.platform]||'ПК';
+    H('pfxInfo').innerHTML=
+      '<div class="row"><i class="fas fa-calendar-check"></i><span>Участник'+(since?' с <b>'+E(since)+'</b>':' лиги PLACEHOLDER HUB')+'</span></div>'+
+      '<div class="row"><i class="fas fa-id-badge"></i><span>ID: <b>'+E(u.gameNick||'не указан')+'</b></span></div>'+
+      '<div class="row"><i class="fas fa-display"></i><span>Платформа: <b>'+plat+'</b></span></div>'+
+      '<div class="row"><i class="fab fa-telegram"></i><span>Telegram: <b>'+E(String(TG_ID))+'</b></span></div>'+
+      '<div class="row"><i class="fas fa-coins" style="color:#ffc800"></i><span>Баланс: <b>'+Number(u.balance||0).toFixed(2)+' PHC</b></span></div>';
+    H('pfxGames').innerHTML='<div class="pfx-game"><span class="ic">PH</span><div style="flex:1;min-width:0"><div class="nm">Placeholder Shooter</div><div class="ct">'+nf(u.matches)+' '+pl(u.matches,'матч','матча','матчей')+'</div></div><i class="fas fa-circle-info" style="color:var(--fx-t3);font-size:11px"></i></div>';
+    var last=MS[0];
+    if(last){
+      var d=new Date(last.created_at);
+      H('pfxAct').innerHTML='<div class="row"><i class="fas fa-clock-rotate-left"></i><span>Последний матч: <b>'+d.toLocaleDateString('ru-RU')+'</b></span></div>'+
+        '<div class="row"><i class="fas fa-fire" style="color:#ff7a1a"></i><span>Серия: <b>'+nf(u.streak)+'</b> · W/R <b>'+(u.matches?Math.round(u.wins/u.matches*100):0)+'%</b></span></div>';
+    }else{
+      H('pfxAct').innerHTML='<div class="pfx-empty"><i class="fas fa-chart-simple"></i><b>Недавняя активность отсутствует</b><span>Сыграй матч в разделе «Играть» — здесь появятся результаты</span></div>';
+    }
+    var gb=H('myCommentsCount');var n=gb?gb.textContent:'0';
+    H('pfxGb').textContent=n;
+    H('pfxGbBox').innerHTML=(String(n)==='0')
+      ?'<div class="pfx-empty"><i class="fas fa-at"></i><b>Гостевая книга пуста</b><span>Открой карточку профиля, чтобы прочитать и оставить комментарии</span></div>'
+      :'<div class="row"><i class="fas fa-comments" style="color:#ff3d81"></i><span>Комментариев: <b>'+E(n)+'</b></span></div>';
+    H('pfxGbBox').onclick=function(){try{openPlayerProfile(TG_ID);}catch(e){}};
+    H('pfxGbBox').style.cursor='pointer';
+  }catch(e){}
+}
+function pl(n,a,b,c){try{return plural(n,a,b,c);}catch(e){var m=n%100;if(m>=11&&m<=14)return c;var k=n%10;return k===1?a:(k>=2&&k<=4?b:c);}}
+
+/* ═══ 5. СЕЗОН / РАНГ ═══ */
+function paintSeason(){
+  try{
+    var u=profile,L=LI(u.elo),wr=u.matches?Math.round(u.wins/u.matches*100):0;
+    var calibrated=u.matches>=10;
+    H('pfxSrow').innerHTML=
+      '<div class="l"><div class="dates">Сезон 1 · Placeholder Shooter</div>'+
+      '<div class="nm"><i class="fas fa-crosshairs" style="color:var(--fx-o2);font-size:12px"></i>Текущий сезон <span class="pfx-badge-last">ПОСЛЕДНЯЯ АКТИВНОСТЬ</span></div></div>'+
+      '<div class="pfx-stats">'+LV(u.elo,26)+
+      '<span class="pfx-stat"><b>'+nf(u.elo)+'</b><span>Elo</span></span>'+
+      '<span class="pfx-stat"><b>'+nf(u.matches)+'</b><span>Матчи</span></span>'+
+      '<span class="pfx-stat win"><b>'+wr+'%</b><span>Побед</span></span>'+
+      '<i class="fas fa-chevron-right" style="color:var(--fx-t3)"></i></div>';
+    H('pfxSrow').onclick=function(){try{showSection('ladder');}catch(e){}};
+    var rp=Math.round((L.pct||0)*100);
+    H('pfxScard').innerHTML=
+      '<div class="top"><div><div class="ttl"><i class="fas fa-crosshairs" style="color:var(--fx-o2);font-size:12px"></i>Season 1</div><div class="mode">Матчмейкинг · '+(u.league||'1v1').toUpperCase()+'</div></div>'+
+      '<button class="pfx-link" type="button" id="pfxStatLink">Статистика сезона <i class="fas fa-chevron-right"></i></button></div>'+
+      '<div class="pfx-rank"><div class="big" style="--rp:'+rp+'%;--rc:'+L.color+'">'+(calibrated?LV(u.elo,40):'<span class="q">?</span>')+'</div>'+
+      '<div style="flex:1;min-width:150px"><div class="rt">'+(calibrated?'Уровень '+L.lvl:'Нет ранга')+'</div>'+
+      '<div class="rs">'+(calibrated?nf(u.elo)+' ELO · до уровня '+(L.lvl+1)+': '+Math.max(0,(L.max===Infinity?0:L.max+1-u.elo))+' ELO':'Сыграй 10 матчей, чтобы получить ранг · осталось '+Math.max(0,10-u.matches))+'</div></div>'+
+      '<div class="pfx-stats"><span class="pfx-stat"><b>'+nf(u.matches)+'</b><span>Матчи</span></span>'+
+      '<span class="pfx-stat win"><b>'+wr+'%</b><span>Процент побед</span></span></div></div>';
+    var sl=H('pfxStatLink');if(sl)sl.onclick=function(ev){ev.stopPropagation();setSub('stats');};
+  }catch(e){}
+}
+
+/* ═══ 6. РЕЗУЛЬТАТЫ + КАЛИБРОВКА ═══ */
+function paintResults(){
+  try{
+    var u=profile,ten=MS.slice(0,10);
+    var sum=0,w=0,l=0;
+    ten.forEach(function(m){sum+=parseInt(m.elo_change)||0;if(m.result==='win')w++;else l++;});
+    var avgLvl=ten.length?Math.round(ten.reduce(function(s,m){return s+LI((u.elo||1000)).lvl;},0)/ten.length):0;
+    H('pfxResMeta').innerHTML='Последние матчи (<b style="color:var(--fx-tx)">'+ten.length+'</b>) · '+
+      (ten.length?LV(u.elo,16)+' <b style="color:var(--fx-tx)">'+avgLvl+'</b> средний уровень':'— средний уровень скилла в матче');
+    H('pfxDelta').innerHTML='<span class="l">Изменение Elo <b>'+(sum>0?'+':'')+nf(sum)+'</b></span>'+
+      '<span class="pfx-wl"><span class="b w"><span class="sq">W</span>'+w+'</span><span style="color:var(--fx-t3)">/</span><span class="b l"><span class="sq">L</span>'+l+'</span></span>';
+    var played=Math.min(10,u.matches||0);
+    var chrono=MS.slice(0,10).reverse();
+    var h='';
+    for(var i=0;i<10;i++){
+      var m=chrono[i],done=i<played&&!!m;
+      var cls=done?(m.result==='win'?'w done':'lo done'):'';
+      var d=done?((parseInt(m.elo_change)||0)>0?'+':'')+(parseInt(m.elo_change)||0):'';
+      h+='<div class="pfx-node '+cls+'"><span class="n">'+(i+1)+'</span>'+
+        '<span class="c">'+(done?(m.result==='win'?'W':'L'):'')+'</span><span class="d">'+d+'</span></div>';
+    }
+    H('pfxTrack').innerHTML=h;
+    var aggs='';
+    if((u.matches||0)<1){
+      H('pfxAggCard').innerHTML='<div class="pfx-nostats"><i class="fas fa-chart-simple"></i><b>Статистика недоступна</b>'+
+        '<span>Сыграй первые матчи — здесь появятся K/D, винрейт и динамика Elo</span></div>';
+    }else{
+      var kd=(u.deaths>0?(u.kills/u.deaths):(u.kills||0)).toFixed(2);
+      var ak=u.matches?(u.kills/u.matches).toFixed(1):'0.0';
+      var ad=u.matches?(u.deaths/u.matches).toFixed(1):'0.0';
+      aggs='<div class="pfx-head"><h3>Показатели сезона</h3><span class="meta">по всем сыгранным матчам</span></div><div class="pfx-aggs">'+
+        '<div class="pfx-agg o"><b>'+kd+'</b><span>K / D</span></div>'+
+        '<div class="pfx-agg g"><b>'+(u.matches?Math.round(u.wins/u.matches*100):0)+'%</b><span>Винрейт</span></div>'+
+        '<div class="pfx-agg"><b>'+ak+'</b><span>Убийств / матч</span></div>'+
+        '<div class="pfx-agg"><b>'+ad+'</b><span>Смертей / матч</span></div>'+
+        '<div class="pfx-agg c"><b>'+nf(u.streak)+'</b><span>Текущая серия</span></div>'+
+        '<div class="pfx-agg"><b>'+nf(u.wins)+' / '+nf(u.losses)+'</b><span>Победы / поражения</span></div>'+
+      '</div>';
+      H('pfxAggCard').innerHTML=aggs;
+    }
+  }catch(e){}
+}
+
+/* ═══ 7. ТАБЛИЦА МАТЧЕЙ ═══ */
+function paintRows(){
+  try{
+    var tb=H('pfxRows');if(!tb)return;
+    if(!MS.length){
+      tb.innerHTML='<tr><td colspan="5"><div class="pfx-nostats" style="padding:18px"><i class="fas fa-clock-rotate-left"></i><b>Матчей пока нет</b><span>Найди соперника во вкладке «Играть»</span></div></td></tr>';
+      return;
+    }
+    var run=profile.elo||1000;
+    var h='';
+    MS.slice(0,8).forEach(function(m){
+      var win=m.result==='win',d=parseInt(m.elo_change)||0;
+      var after=run;run=run-d;
+      var dt=new Date(m.created_at);
+      var ds=dt.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+      var ts=dt.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+      var mp=MAP(m.map),th=mp?THUMB(mp):'';
+      var kd=(m.stats_status==='pending')?'—':(nf(m.kills)+' / '+nf(m.deaths));
+      h+='<tr class="m '+(win?'w':'lo')+'">'+
+        '<td class="pfx-date"><b>'+E(ds)+'</b><span>'+E(ts)+'</span></td>'+
+        '<td><span class="pfx-res '+(win?'w':'lo')+'"><span class="sq">'+(win?'W':'L')+'</span>'+
+          '<span class="vs">'+(m.opponent?'vs '+E(m.opponent):(win?'Победа':'Поражение'))+'</span></span></td>'+
+        '<td><span class="pfx-elo">'+LV(after,20)+'<b>'+nf(after)+'</b>'+
+          '<span class="'+(d>=0?'up':'dn')+'">'+(d>=0?'↑':'↓')+Math.abs(d)+'</span></span></td>'+
+        '<td class="pfx-kd">'+kd+'</td>'+
+        '<td><span class="pfx-map">'+(th?'<img src="'+th+'" alt="">':'')+'<span>'+E(mp?mp.name:(m.map||'—'))+'</span></span></td>'+
+      '</tr>';
+    });
+    tb.innerHTML=h;
+  }catch(e){}
+}
+
+/* ═══ 8. СТАТИСТИКА-ВКЛАДКА ═══ */
+function paintStats(){
+  try{
+    var u=profile;
+    var kd=(u.deaths>0?(u.kills/u.deaths):(u.kills||0)).toFixed(2);
+    aggWrap.innerHTML='<div class="pfx-head"><h3>Эффективность игрока</h3><span class="meta">'+nf(u.matches)+' '+pl(u.matches,'матч','матча','матчей')+' всего</span></div>'+
+      '<div class="pfx-aggs">'+
+      '<div class="pfx-agg o"><b>'+kd+'</b><span>K / D</span></div>'+
+      '<div class="pfx-agg g"><b>'+(u.matches?Math.round(u.wins/u.matches*100):0)+'%</b><span>Винрейт</span></div>'+
+      '<div class="pfx-agg"><b>'+nf(u.kills)+'</b><span>Всего убийств</span></div>'+
+      '<div class="pfx-agg"><b>'+nf(u.deaths)+'</b><span>Всего смертей</span></div>'+
+      '<div class="pfx-agg c"><b>'+nf(u.elo)+'</b><span>Текущий Elo</span></div>'+
+      '<div class="pfx-agg"><b>'+nf(u.streak)+'</b><span>Серия</span></div></div>';
+  }catch(e){}
+}
+
+/* ═══ 9. ОБЩИЙ ПАINT + ДАННЫЕ ═══ */
+function paintAll(){paintSide();paintSeason();paintResults();paintRows();if(SUB==='stats')paintStats();}
+var loading=false;
+function loadMS(){
+  if(loading)return;loading=true;
+  try{
+    Promise.resolve(fetchMatches(TG_ID)).then(function(r){MS=r||[];loading=false;paintAll();})
+      .catch(function(){MS=[];loading=false;paintAll();});
+  }catch(e){MS=[];loading=false;paintAll();}
+}
+(function since(){
+  try{
+    if(ls('pfxSince'))return;
+    if(typeof sb==='undefined'||!sb)return;
+    sb.from('users').select('created_at').eq('id',TG_ID).single().then(function(r){
+      if(r&&r.data&&r.data.created_at){
+        ls('pfxSince',new Date(r.data.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}));
+        paintSide();
+      }
+    }).catch(function(){});
+  }catch(e){}
+})();
+
+var _rp=window.renderProfile;
+if(typeof _rp==='function'){
+  window.renderProfile=function(){
+    var r=_rp.apply(this,arguments);
+    try{paintAll();loadMS();}catch(e){}
+    return r;
+  };
+}
+var _ss=window.showSection;
+if(typeof _ss==='function'){
+  window.showSection=function(n){
+    var r=_ss.apply(this,arguments);
+    if(n==='profile'){try{paintAll();loadMS();}catch(e){}}
+    return r;
+  };
+}
+var gbEl=H('myCommentsCount');
+if(gbEl)new MutationObserver(function(){try{paintSide();}catch(e){}}).observe(gbEl,{childList:true,characterData:true,subtree:true});
+
+paintAll();loadMS();
+setTimeout(function(){try{paintAll();}catch(e){}},900);
+setTimeout(function(){try{loadMS();}catch(e){}},2200);
+})();
+</script>
 </body>
 </html>
