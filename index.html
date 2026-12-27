@@ -10619,5 +10619,372 @@ addEventListener('keydown',function(e){if(e.key==='Escape'&&S.on)stop('Поис�
 setTimeout(fixRate,900);setTimeout(fixRate,2400);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · MOBILE LOCK · нормальное разрешение и ровная вёрстка
+     Вставь ЦЕЛИКОМ самым последним блоком перед </body>. Ничего не удаляй.
+
+     • правит viewport: масштаб 1:1, без обрезки по краям, учёт «чёлки»
+     • убирает горизонтальный скролл и вылезание блоков за экран
+     • одна колонка везде, где две не влезают; таблицы и рельсы — свой скролл
+     • все нижние панели выстраиваются в один столбик без наложений:
+       навигация → панель «НАЙТИ МАТЧ» → новогодняя панель → кнопка возврата
+     • тач-цели ≥ 40px, поля ≥ 16px (iOS не зумит), safe-area снизу
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+/* ═════ 1. БАЗА: масштаб, переполнение, боксы ═════ */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden!important;max-width:100%!important}
+body{overflow-x:hidden!important;max-width:100vw!important;position:relative;
+  padding-left:env(safe-area-inset-left,0px)!important;padding-right:env(safe-area-inset-right,0px)!important}
+body>*{max-width:100%}
+main,.section,.card,.modal-card,.player-card{max-width:100%}
+.card,.player-card,.modal-card,.shop-hero,.prem-card,.case-card,.fc-card,.pfx-card,.phs-svc,.st2-sum,.st2-sup{min-width:0}
+img,canvas,video,iframe{max-width:100%}
+b,span,div,p,h1,h2,h3,code,li,td,th,button,label{overflow-wrap:anywhere;word-break:normal}
+code,.phst-user code,.st2-user code,.xms-sup code{word-break:break-all}
+table{max-width:100%}
+.section.active{min-width:0}
+::selection{background:rgba(255,85,0,.32);color:#fff}
+
+/* скроллбары в палитре приложения — везде, где есть прокрутка */
+*{scrollbar-width:thin;scrollbar-color:rgba(255,85,0,.6) rgba(255,255,255,.05)}
+*::-webkit-scrollbar{width:6px;height:6px}
+*::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px}
+*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff7a1a,#e84000);border-radius:99px}
+*::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#ff9a4d,#ffc800)}
+*::-webkit-scrollbar-corner{background:transparent}
+
+/* ═════ 2. ШАПКА: всё влезает, ничего не налезает ═════ */
+header{padding-left:max(10px,env(safe-area-inset-left,0px))!important;padding-right:max(10px,env(safe-area-inset-right,0px))!important}
+header .hdr-row,header .hdr-right,header .hdr-left{min-width:0}
+header .hdr-right{flex-wrap:nowrap;gap:6px;overflow:visible}
+.balance-chip,.stx-chip,.stw-chip,.sx-chip{white-space:nowrap;flex:0 0 auto}
+@media(max-width:900px){
+  header .hdr-row{gap:8px!important}
+  header .hdr-right{gap:5px!important}
+  .snd-btn,#fsBtn,#sndBtn,#nySnd{width:32px!important;height:32px!important;min-width:32px!important;font-size:12px!important}
+  .balance-chip{padding:6px 10px!important;font-size:11.5px!important;gap:5px!important}
+  .balance-chip i{font-size:11px!important}
+}
+@media(max-width:600px){
+  .logo-text,.hdr-title,.brand-name{display:none!important}
+  .logo-mark{width:30px!important;height:30px!important;font-size:11px!important;border-radius:9px!important}
+  .snd-btn,#fsBtn,#sndBtn,#nySnd{width:30px!important;height:30px!important;min-width:30px!important;font-size:11px!important;border-radius:9px!important}
+  .balance-chip{padding:5px 8px!important;font-size:11px!important}
+  header .hdr-right{gap:4px!important}
+}
+@media(max-width:380px){
+  #fsBtn{display:none!important}
+  .balance-chip{font-size:10.5px!important;padding:5px 7px!important}
+}
+
+/* ═════ 3. НИЖНИЕ ПАНЕЛИ: один столбик, без наложений ═════ */
+body>nav{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  z-index:80!important;display:block!important;visibility:visible!important;opacity:1!important;
+  transform:none!important;height:auto!important;max-height:none!important;overflow:visible!important;
+  padding:6px 4px calc(7px + env(safe-area-inset-bottom,0px))!important;
+}
+body>nav>div:first-child{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+body>nav>div:first-child::-webkit-scrollbar{height:0;display:none}
+body>nav .nav-btn{min-width:46px;flex:1 0 auto;padding:7px 2px 5px;font-size:8px;letter-spacing:.05em}
+body>nav .nav-btn i{font-size:16px}
+body>nav>div+div{display:none}
+#fcxBar{z-index:70!important;left:0!important;right:0!important;top:auto!important;transform:none!important;max-width:100vw!important}
+.fcx-barin{max-width:100%;padding:8px 10px 6px;gap:8px}
+.fcx-tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.fcx-tabs::-webkit-scrollbar{height:0;display:none}
+.fcx-tab{padding:8px 9px;font-size:11.5px;white-space:nowrap}
+.fcx-find{min-width:0!important;flex:1 1 auto;font-size:15px;padding:12px 14px;letter-spacing:.07em}
+.fcx-servers{padding:8px 11px;font-size:11px;white-space:nowrap}
+.fcx-stat{font-size:9.5px;padding:5px 6px}
+#nyPanel,#nyDock{z-index:66!important;left:8px!important;right:8px!important;max-width:calc(100vw - 16px)!important;margin:0 auto!important}
+#nyWake,#nyxWake,#phNyBar,#xmWake,#nyBackBtn,#nyChip{z-index:68!important;max-width:calc(100vw - 20px)}
+#fcRoot,#meWrap,#mmWrap{max-width:100%}
+.fc-rail,.me-rail,.mm-rail,.ny4rail,.xmrail,.nyRail{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.fc-acts,.me-acts,.mm-acts{gap:6px}
+.fc-btn,.me-btn,.mm-btn{min-width:88px;font-size:11.5px;padding:10px 10px}
+.fc-clock,.me-clock,.mm-clock{font-size:17px}
+.fc-tx,.me-tx,.mm-tx{min-width:120px}
+.fc-tests,.me-tests{max-height:210px}
+#fcLog,#meLog,#mmLog{max-height:140px;font-size:10px}
+
+/* ═════ 4. ХАБ «ИГРАТЬ»: слоты, ранг, промо ═════ */
+#fcxHub,#pfHub{max-width:100%;min-width:0}
+.fcx-rankrow,.fcx-rank{min-width:0}
+.fcx-rmeta{min-width:0}
+.fcx-slots{justify-content:flex-start;padding:6px 2px 10px;gap:10px;max-width:100%}
+.fcx-slot{flex:0 0 132px;height:190px}
+.fcx-promos{grid-template-columns:1fr!important}
+.fcx-shield{font-size:11.5px;padding:10px 12px;gap:8px}
+.fcx-modes{gap:6px}
+.fcx-mode{padding:6px 12px;font-size:11.5px}
+.fcx-plat{font-size:10px;padding:5px 9px}
+.fcx-dashes{max-width:100%}
+.fcx-rname{font-size:20px}
+@media(max-width:520px){
+  .fcx-slot{flex:0 0 118px;height:172px}
+  .fcx-slot .nm{font-size:11.5px}
+  .fcx-rname{font-size:18px}
+  .fcx-ring{width:62px!important;height:62px!important}
+  .fcx-chip{font-size:10px;padding:3px 9px}
+  .fcx-promo{padding:11px 12px;gap:10px}
+  .fcx-art{width:58px;height:46px}
+  .fcx-slogo{font-size:14px;padding:6px 8px}
+}
+
+/* ═════ 5. ПРОФИЛЬ: одна колонка, таблица со своим скроллом ═════ */
+@media(max-width:1000px){
+  #pfHub{grid-template-columns:1fr!important;gap:14px}
+  #pfSide{position:static!important;top:auto!important}
+}
+.pfx-tablewrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pfx-table{min-width:520px}
+.pfx-tabs,.pfx-subtabs{max-width:100%}
+.pfx-subbar{gap:8px}
+.pfx-rank{gap:12px}
+.pfx-rank .rt{font-size:19px}
+.pfx-aggs{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;padding:0 12px 12px}
+.pfx-agg b{font-size:17px}
+.pfx-head{padding:12px 12px 0}
+.pfx-calib{margin:0 12px 12px;padding:12px 8px}
+.pfx-node{min-width:40px}
+.pfx-fb .q{min-width:150px;font-size:11.5px}
+.pfx-promo{padding:12px}
+.pfx-promo .tx{min-width:150px}
+.pfx-hero .body{padding:0 12px 14px}
+.pfx-info{padding:12px}
+
+/* ═════ 6. МАГАЗИН / STARS / КЕЙС ═════ */
+.phs-row{padding:12px;gap:11px;border-radius:18px}
+.phs-pv{width:46px;height:46px;border-radius:13px}
+.phs-pv+.phs-pv{margin-left:-17px}
+.phs-name{font-size:15px}
+.phs-go{width:32px;height:32px;min-width:32px}
+.phs-badge{right:48px;font-size:7.5px}
+.phs-meta{font-size:11px}
+.phst-tiers,.st2-tiers,.xms-tiers{grid-template-columns:repeat(2,1fr)!important;max-height:none}
+.phst-body,.st2-body,.xms-body{grid-template-columns:1fr!important;padding:14px!important;gap:14px}
+.phst-top,.st2-top,.xms-top{padding:14px!important;gap:11px}
+.phst-ctrl,.st2-duo,.xms-ctrl{grid-template-columns:1fr!important}
+.phst-h h2,.st2-h h2,.xms-h h2{font-size:19px!important}
+.phst-total .v,.st2-tv,.xms-total .v{font-size:26px!important}
+.st2-big{font-size:27px!important}
+.phst-rate b,.st2-rate b,.xms-rate b{font-size:18px!important}
+.phs-sg{grid-template-columns:1fr!important}
+#stxPromo{padding:13px!important;gap:11px}
+.stx-tx{min-width:150px}
+.stx-tx b{font-size:13px!important}
+#stxPromo .btn{width:100%;justify-content:center}
+.reel-h,#reelViewport{max-width:100%;overflow:hidden}
+.case-card,.prem-card{padding:14px!important}
+.case-meta{min-width:0}
+#shopCategories{max-width:100%}
+.sx-panel{padding:10px 11px;gap:8px}
+.sx-btn{min-width:0;flex:1 1 130px}
+.sx-quick{flex-wrap:wrap}
+.sx-quick button{min-width:56px}
+
+/* ═════ 7. ФОРМЫ: без авто-зума iOS, тач-цели ═════ */
+input,select,textarea{font-size:16px!important;max-width:100%}
+input[type=range]{font-size:inherit!important}
+@media(min-width:900px){input,select,textarea{font-size:13px!important}}
+button,.btn,.nav-btn,.seg-btn,.edit-btn,.fc-icon,.me-icon,.mm-btn,.phst-mini,.st2-mini,.xms-mini,.wd-mini,.prc-ib{touch-action:manipulation}
+.btn{min-height:40px}
+.edit-btn{width:34px!important;height:34px!important;min-width:34px!important}
+.seg-btn{min-height:40px;padding:9px 8px!important;font-size:11.5px!important}
+.modal{padding:12px!important;align-items:flex-end}
+.modal-card,.modal-card.wide{max-width:100%!important;width:100%;max-height:86vh;max-height:86dvh;
+  border-radius:22px 22px 18px 18px;padding:18px!important;overflow-y:auto;-webkit-overflow-scrolling:touch}
+@media(min-width:700px){.modal{align-items:center}.modal-card,.modal-card.wide{max-width:440px!important;border-radius:24px}}
+.modal-card .btn{width:100%}
+.toast{max-width:calc(100vw - 20px)!important;left:10px!important;right:10px!important;transform:none!important;
+  margin:0 auto!important;font-size:12px!important;padding:11px 13px!important}
+.inv-banner,.bulk-bar{max-width:calc(100vw - 20px)!important;left:10px!important;right:10px!important;transform:none!important;margin:0 auto!important}
+
+/* ═════ 8. ЛАДДЕР / ДРУЗЬЯ / КОМАНДЫ / ТУРНИРЫ ═════ */
+.ladder-row,.friend-row,.team-row,.tour-row,.cm-row,.disp-row{min-width:0;flex-wrap:wrap}
+.ladder-name,.fn,.tn{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ladder-row .btn,.friend-row .btn,.team-row .btn{flex:0 0 auto}
+.chip{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hero-tags,.tour-tags,.team-tags{flex-wrap:wrap;max-width:100%}
+.bracket,.bracket-wrap,.tour-bracket{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.match-card,.lobby-card,#matchCard{max-width:100%;min-width:0}
+.vs-grid,.teams-grid{min-width:0}
+.vs-grid>*,.teams-grid>*{min-width:0}
+#serverOwnerBox input,#serverCopyBox input{font-size:16px!important}
+.stat-grid,.stats-grid{grid-template-columns:repeat(2,1fr)!important}
+.map-grid,#leagueMaps{grid-template-columns:repeat(2,1fr)!important}
+@media(min-width:560px){.map-grid,#leagueMaps{grid-template-columns:repeat(3,1fr)!important}}
+
+/* ═════ 9. МЕЛОЧИ, КОТОРЫЕ ЛОМАЮТ ШИРИНУ ═════ */
+.fcx-stats,.pfx-stats,.phst-row,.st2-row,.xms-row,.sx-line{min-width:0}
+.pfx-stats{gap:10px}
+.phst-row b,.st2-row b{max-width:60%;overflow:hidden;text-overflow:ellipsis}
+hr{max-width:100%}
+[style*="width:100vw"]{max-width:100%!important}
+[style*="min-width"]{max-width:100%}
+.ny4bar,.xmrail{flex-wrap:wrap}
+#nyGreet div,#xmGreet div,#meLobby .fc-lcard,#fcLobby .fc-lcard,#mmLobby .mm-card{max-width:calc(100vw - 24px)!important}
+.fc-lcard,.mm-card,.me-lcard{padding:15px!important;max-height:86dvh}
+.fc-maps,.me-maps,.mm-maps{grid-template-columns:1fr!important}
+.fc-vs,.me-vs,.mm-vs{gap:8px}
+.fc-side b,.me-side b,.mm-side b{font-size:11.5px}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__phMobileLock)return;window.__phMobileLock=1;
+
+/* ═══ 1. VIEWPORT: масштаб 1:1 + учёт выреза ═══ */
+(function(){
+  var content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+  var m=document.querySelector('meta[name="viewport"]');
+  if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}
+  m.setAttribute('content',content);
+  var cs=document.querySelector('meta[charset]');
+  if(!cs){cs=document.createElement('meta');cs.setAttribute('charset','utf-8');document.head.insertBefore(cs,document.head.firstChild);}
+})();
+
+function H(i){return document.getElementById(i);}
+function vis(el){
+  if(!el||!el.isConnected)return false;
+  var s=getComputedStyle(el);
+  if(s.display==='none'||s.visibility==='hidden'||parseFloat(s.opacity||'1')<.05)return false;
+  return el.getBoundingClientRect().height>1;
+}
+function nat(el){return el.style.setProperty.bind(el.style);}
+function put(el,name,val){try{nat(el)(name,val,'important');}catch(e){}}
+
+/* ═══ 2. ЕДИНАЯ РАСКЛАДКА НИЗА ═══ */
+var nav=null,bar=null,play=null,last='';
+function layout(){
+  nav=document.querySelector('body > nav');
+  bar=H('fcxBar');
+  play=H('playSection');
+  if(!nav)return;
+
+  put(nav,'display','block');put(nav,'visibility','visible');put(nav,'opacity','1');
+  put(nav,'bottom','0px');put(nav,'z-index','80');
+
+  var nh=Math.round(nav.getBoundingClientRect().height)||62;
+  var onPlay=!!play&&play.classList.contains('active');
+  if(bar){
+    put(bar,'display',onPlay?'block':'none');
+    put(bar,'bottom',nh+'px');
+    put(bar,'z-index','70');
+  }
+  var bh=(onPlay&&bar&&vis(bar))?Math.round(bar.getBoundingClientRect().height):0;
+
+  var ny=H('nyPanel')||H('nyDock');
+  var nyH=0;
+  if(ny&&vis(ny)){
+    put(ny,'bottom',(nh+bh+10)+'px');
+    put(ny,'z-index','66');
+    nyH=Math.round(ny.getBoundingClientRect().height)+12;
+  }
+  ['nyWake','nyxWake','phNyBar','xmWake','nyBackBtn','nyChip'].forEach(function(id){
+    var el=H(id);if(el&&vis(el)){put(el,'bottom',(nh+bh+10)+'px');put(el,'z-index','68');}
+  });
+
+  var pad=nh+bh+nyH+22;
+  var root=document.documentElement;
+  root.style.setProperty('--phNavH',nh+'px');
+  root.style.setProperty('--phDockH',bh+'px');
+  root.style.setProperty('--phBottom',pad+'px');
+  put(document.body,'padding-bottom',pad+'px');
+  if(play)put(play,'padding-bottom','0px');
+
+  var key=[nh,bh,nyH,onPlay].join('|');
+  if(key!==last){last=key;}
+}
+
+/* ═══ 3. ГОРИЗОНТАЛЬ: находим и лечим вылезание ═══ */
+function fixOverflow(){
+  var vw=document.documentElement.clientWidth||innerWidth;
+  if(document.documentElement.scrollWidth>vw+1){
+    var all=document.querySelectorAll('main *, header *, body > div *');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(!el.isConnected)continue;
+      var r=el.getBoundingClientRect();
+      if(r.width<1||r.right<=vw+1)continue;
+      var s=getComputedStyle(el);
+      if(s.position==='fixed')continue;
+      if(el.tagName==='CANVAS'||el.tagName==='IMG')continue;
+      if(el.scrollWidth>el.clientWidth+1&&s.overflowX==='visible'){
+        el.style.overflowX='auto';el.style.maxWidth='100%';
+        continue;
+      }
+      if(s.display==='flex'&&s.flexWrap==='nowrap'&&el.children.length>2){
+        el.style.flexWrap='wrap';el.style.minWidth='0';
+        continue;
+      }
+      el.style.maxWidth='100%';el.style.minWidth='0';
+    }
+    document.documentElement.style.overflowX='hidden';
+    document.body.style.overflowX='hidden';
+  }
+}
+
+/* ═══ 4. ПОЛЯ БЕЗ АВТО-ЗУМА iOS ═══ */
+function fixInputs(){
+  var small=innerWidth<900;
+  document.querySelectorAll('input:not([type=range]):not([type=checkbox]):not([type=color]),select,textarea').forEach(function(el){
+    if(el.dataset.mlFix)return;
+    el.dataset.mlFix='1';
+    if(small)el.style.fontSize='16px';
+    el.style.maxWidth='100%';
+  });
+}
+
+/* ═══ 5. ТАЧ: убираем 300ms и случайный зум ═══ */
+document.addEventListener('gesturestart',function(e){e.preventDefault();},{passive:false});
+var lastTouch=0;
+document.addEventListener('touchend',function(e){
+  var now=Date.now();
+  if(now-lastTouch<320&&e.cancelable)e.preventDefault();
+  lastTouch=now;
+},{passive:false});
+
+/* ═══ 6. ЖИЗНЕННЫЙ ЦИКЛ ═══ */
+function tick(){layout();}
+var rt=null;
+function soon(){clearTimeout(rt);rt=setTimeout(function(){layout();fixInputs();fixOverflow();},120);}
+addEventListener('resize',soon);
+addEventListener('orientationchange',function(){setTimeout(function(){layout();fixOverflow();},320);});
+if(window.visualViewport)visualViewport.addEventListener('resize',soon);
+
+var _ss=window.showSection;
+if(typeof _ss==='function'){
+  window.showSection=function(n){
+    var r=_ss.apply(this,arguments);
+    try{layout();setTimeout(layout,140);setTimeout(fixOverflow,260);}catch(e){}
+    return r;
+  };
+}
+if(window.MutationObserver){
+  var mo=new MutationObserver(function(){layout();});
+  ['playSection','shopSection','profileSection','ladderSection','tourSection','teamSection','friendsSection']
+    .forEach(function(id){var el=H(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['class','style']});});
+  mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+}
+if(window.ResizeObserver){
+  var ro=new ResizeObserver(function(){layout();});
+  var n=document.querySelector('body > nav');if(n)ro.observe(n);
+  var b=H('fcxBar');if(b)ro.observe(b);
+}
+
+function boot(){
+  if(!document.querySelector('body > nav'))return false;
+  layout();fixInputs();fixOverflow();
+  return true;
+}
+var tries=0;
+(function init(){if(boot())return;if(++tries<80)setTimeout(init,200);})();
+setInterval(tick,900);
+[200,700,1600,3200].forEach(function(ms){setTimeout(function(){layout();fixInputs();fixOverflow();},ms);});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')soon();});
+})();
+</script>
 </body>
 </html>
