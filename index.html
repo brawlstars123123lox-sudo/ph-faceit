@@ -4707,6 +4707,7 @@ watchT=setInterval(async function(){
 setTimeout(function(){try{if(sb)window.loadTournaments();}catch(e){}},900);
 setTimeout(function(){try{if(sb)window.subscribeTours();}catch(e){}},1600);
 })();
+</script>
 <!-- ═══════════════════════════════════════════════════════════════════════════
      PLACEHOLDER HUB · ❄ НОВОГОДНИЙ ИНТЕРФЕЙС v5 + ⭐ ПРАЙС TELEGRAM STARS
      ─────────────────────────────────────────────────────────────────────────
@@ -9567,6 +9568,43 @@ var tries=0;
   if(boot())return;
   if(++tries<80)setTimeout(init,200);
 })();
+})();
+</script>
+  <!-- ВОЗВРАТ ЧИСЛА КУРСА 1,55 ₽ везде, где оно стёрлось -->
+<script>
+(function(){
+'use strict';
+if(window.__rateFix)return;window.__rateFix=1;
+var R='1,55';
+function fix(){
+  try{
+    document.querySelectorAll('#phStars .phst-rate, #phStars .phst-row b, #phStars .phst-t span, #phStars .phst-tier .p, #phStarsTile .ct, #heroStarsChip, .stx-rate, .phs-badge').forEach(function(el){
+      var t=el.textContent||'';
+      if(/^\s*₽\s*\/\s*⭐\s*$/.test(t))el.textContent=R+' ₽ / ⭐';
+      if(/курс\s*₽/.test(t))el.textContent=t.replace(/курс\s*₽/,'курс '+R+' ₽');
+      if(/^\s*₽\s*$/.test(t))el.textContent=R+' ₽';
+    });
+    var w=document.getElementById('phStars');
+    if(w){
+      w.querySelectorAll('.phst-row').forEach(function(row){
+        var s=row.querySelector('span'),b=row.querySelector('b');
+        if(s&&b&&/Курс/.test(s.textContent)&&!/[\d]/.test(b.textContent))b.textContent=R+' ₽ / ⭐';
+      });
+      var badge=w.querySelector('.phst-rate');
+      if(badge&&!/[\d]/.test(badge.textContent))badge.innerHTML='<b>'+R+' ₽</b><span>за 1 ⭐<br>фикс. курс</span>';
+      var rate=w.querySelector('.phst-h .phst-rate');
+      if(rate&&!/[\d]/.test(rate.textContent))rate.textContent=R+' ₽ / ⭐';
+    }
+    var tile=document.getElementById('phStarsTile');
+    if(tile){var ct=tile.querySelector('.ct');if(ct&&!/[\d]/.test(ct.textContent))ct.textContent='курс '+R+' ₽ · от 50 ⭐';}
+  }catch(e){}
+}
+fix();
+[300,900,1800,3200,5000].forEach(function(ms){setTimeout(fix,ms);});
+try{
+  var shop=document.getElementById('shopSection');
+  if(shop)new MutationObserver(fix).observe(shop,{childList:true,subtree:true,characterData:true});
+}catch(e){}
 })();
 </script>
 </body>
