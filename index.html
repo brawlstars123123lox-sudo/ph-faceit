@@ -7924,5 +7924,418 @@ if(typeof _rp==='function'){window.renderProfile=function(){var r=_rp.apply(this
 setTimeout(seed,1800);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · FACEIT-STYLE QUEUE HUB «FCX»
+     Вставь ЦЕЛИКОМ перед </body>. НИЧЕГО выше не удаляй.
+     • Вкладка «Играть» переодевается в FACEIT-хаб: очередь, ранг, сезонные
+       баннеры, слоты пати, щит-баннер, нижняя панель «НАЙТИ МАТЧ».
+     • ВСЕ системные ID и функции сохранены: поиск, лобби, вето, пати,
+       турниры, магазин, профиль работают ровно как раньше.
+     • Карточки «Тип матча / Пати / Карты» не удалены — они переехали
+       внутрь вкладок нижней панели и открываются по тапу.
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── палитра FCX: карбон + оранжевый FACEIT ── */
+body.fcx{--fxO:#ff5500;--fxO2:#ff7a1a;--fxEmber:#e84000;--fxGreen:#1ce400;--fxCyan:#22d3ee;
+--fxGold:#ffc800;--fxMag:#ff3d81;--fxOk:#4ade80;--fxWarn:#ffb020;--fxBad:#ff4d4d;--fxInfo:#38bdf8;
+--fxBg:#060607;--fxS1:#141415;--fxS2:#1b1b1d;--fxS3:#232326;--fxLine:rgba(255,255,255,.07);
+background:var(--fxBg);scrollbar-color:rgba(255,85,0,.55) rgba(255,255,255,.04)}
+body.fcx::before{background:
+repeating-linear-gradient(115deg,rgba(255,255,255,.014) 0 2px,transparent 2px 16px),
+radial-gradient(52% 34% at 12% -6%,rgba(255,85,0,.07),transparent 60%),
+radial-gradient(46% 30% at 92% 0%,rgba(34,211,238,.05),transparent 60%),
+radial-gradient(70% 44% at 50% 112%,rgba(255,61,129,.04),transparent 62%),
+linear-gradient(180deg,#050506,#0c0c0e)}
+body.fcx ::-webkit-scrollbar{width:7px;height:7px}
+body.fcx ::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:99px}
+body.fcx ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff7a1a,#e84000);border-radius:99px}
+body.fcx ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#ff9a4d,#ff5500)}
+body.fcx header{border-top:3px solid var(--fxO);background:rgba(7,7,8,.82)}
+body.fcx .card{background:linear-gradient(180deg,var(--fxS2),var(--fxS1));border-color:var(--fxLine)}
+body.fcx .btn-primary{background:linear-gradient(180deg,#ff6a1a,#ff4d00);color:#fff;
+box-shadow:0 0 26px rgba(255,85,0,.32),0 4px 16px rgba(0,0,0,.5)}
+body.fcx .btn-primary:hover{box-shadow:0 0 38px rgba(255,85,0,.5),0 6px 20px rgba(0,0,0,.55)}
+body.fcx .nav-btn.active{color:var(--fxO2)}
+body.fcx .nav-btn.active i{text-shadow:0 0 16px rgba(255,85,0,.65)}
+body.fcx .seg-btn.active{background:rgba(255,85,0,.16);color:#ffb27a;box-shadow:inset 0 0 0 1px rgba(255,85,0,.4)}
+body.fcx .section-label{color:#8a8a90}
+body.fcx .chip.warn{color:var(--fxWarn);border-color:rgba(255,176,32,.35);background:rgba(255,176,32,.08)}
+/* ── хаб ── */
+#fcxHub{display:flex;flex-direction:column;gap:14px;font-family:Inter,sans-serif}
+.fcx-top{display:flex;justify-content:center}
+.fcx-queue{font-family:Oswald,Inter,sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;
+color:#ffb27a;background:rgba(255,85,0,.12);border:1px solid rgba(255,85,0,.4);padding:6px 16px;border-radius:8px;cursor:pointer;
+transition:.2s;display:inline-flex;align-items:center;gap:8px}
+.fcx-queue:hover{background:rgba(255,85,0,.22);color:#fff}
+.fcx-queue .dot{width:7px;height:7px;border-radius:99px;background:var(--fxGreen);box-shadow:0 0 10px var(--fxGreen);animation:fcxPing 2s infinite}
+@keyframes fcxPing{0%{box-shadow:0 0 0 0 rgba(28,228,0,.5)}70%{box-shadow:0 0 0 7px rgba(28,228,0,0)}100%{box-shadow:0 0 0 0 rgba(28,228,0,0)}}
+.fcx-rankrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.fcx-rank{display:flex;align-items:center;gap:16px;flex:1;min-width:260px}
+.fcx-ring{width:76px;height:76px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+background:conic-gradient(var(--fxO) 0 var(--p,0%),rgba(255,255,255,.08) var(--p,0%) 100%);position:relative}
+.fcx-ring::before{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--fxS1)}
+.fcx-ring>*{position:relative;z-index:1}
+.fcx-ring .q{font-family:Oswald;font-size:30px;font-weight:700;color:#e8e8ec}
+.fcx-rmeta{min-width:0;flex:1}
+.fcx-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+.fcx-chip{font-size:11px;font-weight:700;color:#c9c9cf;background:rgba(255,255,255,.06);border:1px solid var(--fxLine);
+padding:4px 11px;border-radius:8px;cursor:pointer;transition:.18s;font-family:inherit}
+.fcx-chip:hover{border-color:rgba(255,85,0,.5);color:#ffb27a}
+.fcx-rname{font-family:Oswald;font-size:24px;font-weight:700;letter-spacing:.01em;color:#f2f2f5;display:flex;align-items:center;gap:10px}
+.fcx-info{width:22px;height:22px;border-radius:50%;border:1px solid var(--fxLine);background:none;color:#8a8a90;cursor:pointer;font-size:11px;transition:.18s}
+.fcx-info:hover{color:var(--fxO2);border-color:rgba(255,85,0,.5)}
+.fcx-dashes{display:flex;gap:5px;margin:9px 0 6px}
+.fcx-dash{flex:1;max-width:34px;height:4px;border-radius:99px;background:rgba(255,255,255,.1)}
+.fcx-dash.on{background:linear-gradient(90deg,var(--fxO),var(--fxO2));box-shadow:0 0 8px rgba(255,85,0,.5)}
+.fcx-rsub{font-size:11px;color:#8a8a90}
+.fcx-rsub b{color:#e8e8ec}
+.fcx-promos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fcx-promo{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--fxLine);cursor:pointer;
+display:flex;align-items:center;gap:13px;padding:12px 14px;transition:.2s;text-align:left;font-family:inherit;color:#f2f2f5}
+.fcx-promo:hover{transform:translateY(-2px)}
+.fcx-promo.season{background:linear-gradient(100deg,#04140a,#0a2412 55%,#04140a);border-color:rgba(28,228,0,.35)}
+.fcx-promo.season:hover{box-shadow:0 10px 28px rgba(28,228,0,.14)}
+.fcx-promo.season .tag{position:absolute;top:0;left:0;right:0;font-size:8.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+color:#9fffa0;background:rgba(28,228,0,.12);padding:3px 12px}
+.fcx-slogo{font-family:Oswald;font-weight:700;font-size:17px;line-height:1;color:#fff;background:#0a0a0b;border:2px solid var(--fxGreen);
+border-radius:8px;padding:7px 10px;display:flex;align-items:center;gap:7px;margin-top:10px;flex-shrink:0}
+.fcx-slogo em{font-style:normal;color:var(--fxGreen);border:2px solid var(--fxGreen);border-radius:50%;width:26px;height:26px;
+display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.fcx-ptx{flex:1;min-width:0;margin-top:8px}
+.fcx-ptx b{display:block;font-size:13.5px;font-weight:800}
+.fcx-ptx span{display:block;font-size:10.5px;color:#9a9aa0;margin-top:3px}
+.fcx-promo.mission{background:linear-gradient(100deg,#141416,#1c1c20)}
+.fcx-promo.mission:hover{box-shadow:0 10px 28px rgba(255,61,129,.14);border-color:rgba(255,61,129,.4)}
+.fcx-art{width:74px;height:58px;border-radius:8px;flex-shrink:0;position:relative;overflow:hidden;
+background:linear-gradient(125deg,#2AABEE,#7c3aed 45%,#ff3d81 80%);display:flex;align-items:center;justify-content:center}
+.fcx-art i{font-size:24px;color:#fff;filter:drop-shadow(0 0 12px rgba(255,255,255,.7));transform:rotate(-18deg)}
+.fcx-art::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.12) 0 2px,transparent 2px 8px)}
+.fcx-prize{display:flex;gap:10px;font-size:11px;font-weight:800;margin-top:4px}
+.fcx-prize .p{color:var(--fxO2)}.fcx-prize .s{color:var(--fxGold)}
+.fcx-filters{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.fcx-filter{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#c9c9cf;
+background:rgba(255,255,255,.05);border:1px solid var(--fxLine);border-radius:99px;padding:7px 15px;cursor:pointer;transition:.18s;font-family:inherit}
+.fcx-filter:hover{border-color:rgba(255,85,0,.5);color:#fff}
+.fcx-filter .n{background:rgba(255,255,255,.1);border-radius:99px;padding:1px 8px;font-size:10.5px;color:#ffb27a}
+/* слоты */
+.fcx-slots{display:flex;gap:12px;justify-content:center;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x proximity;
+scrollbar-width:thin;scrollbar-color:rgba(255,85,0,.5) rgba(255,255,255,.04)}
+.fcx-slot{flex:0 0 148px;height:212px;border-radius:12px;border:1px solid var(--fxLine);background:linear-gradient(180deg,#1a1a1c,#121214);
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:.22s;scroll-snap-align:center;
+position:relative;overflow:hidden;font-family:inherit;color:#f2f2f5;padding:10px}
+.fcx-slot:hover{transform:translateY(-3px);border-color:rgba(255,85,0,.45);box-shadow:0 14px 32px rgba(0,0,0,.55)}
+.fcx-slot.empty .plus{font-size:34px;color:#5a5a62;font-weight:300;transition:.2s}
+.fcx-slot.empty:hover .plus{color:var(--fxO2);transform:scale(1.15)}
+.fcx-slot.me{border-color:rgba(255,85,0,.55);background:radial-gradient(120% 90% at 50% -20%,rgba(255,85,0,.12),transparent 60%),linear-gradient(180deg,#1e1e21,#141416);
+box-shadow:0 0 30px rgba(255,85,0,.12)}
+.fcx-slot .nm{font-size:12.5px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcx-slot .rk{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:#c9c9cf;
+background:rgba(255,255,255,.06);border:1px solid var(--fxLine);border-radius:99px;padding:3px 10px}
+.fcx-slot .cap{position:absolute;top:8px;left:8px;font-size:8px;font-weight:900;letter-spacing:.1em;color:#ffb27a;
+background:rgba(255,85,0,.14);border:1px solid rgba(255,85,0,.4);border-radius:99px;padding:2px 7px}
+/* щит */
+.fcx-shield{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;border-radius:10px;padding:10px 16px;
+border:1px solid rgba(255,85,0,.5);background:rgba(255,85,0,.06);font-size:12.5px;font-weight:700;color:#e8e8ec}
+.fcx-shield.ok{border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.06)}
+.fcx-shield i.sh{color:var(--fxO);font-size:15px}
+.fcx-shield.ok i.sh{color:var(--fxOk)}
+.fcx-shield button{background:none;border:none;cursor:pointer;font-family:Oswald,Inter;font-weight:600;font-size:12.5px;
+letter-spacing:.08em;color:var(--fxO2);padding:4px 8px;transition:.15s}
+.fcx-shield button:hover{color:#fff;text-shadow:0 0 12px rgba(255,85,0,.6)}
+.fcx-shield.ok button{color:var(--fxOk)}
+/* панели вкладок */
+.fcx-panel{display:none;animation:fcxIn .3s cubic-bezier(.22,1,.36,1)}
+.fcx-panel.open{display:block}
+@keyframes fcxIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fcx-panel .card{margin:0}
+/* нижняя панель */
+#fcxBar{position:fixed;left:0;right:0;z-index:55;background:rgba(10,10,11,.92);backdrop-filter:blur(20px);
+border-top:1px solid var(--fxLine);display:none;font-family:Inter,sans-serif}
+body.fcx-play #fcxBar{display:block}
+.fcx-barin{max-width:var(--shell);margin:0 auto;padding:10px 14px 8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fcx-tabs{display:flex;gap:4px;flex:0 0 auto}
+.fcx-tab{position:relative;background:none;border:none;cursor:pointer;font-family:Oswald,Inter;font-weight:600;font-size:13px;
+letter-spacing:.07em;text-transform:uppercase;color:#8a8a90;padding:10px 12px;display:flex;align-items:center;gap:8px;transition:.18s}
+.fcx-tab i{font-size:13px}
+.fcx-tab:hover{color:#e8e8ec}
+.fcx-tab.on{color:var(--fxO2)}
+.fcx-tab.on::after{content:'';position:absolute;left:10px;right:10px;bottom:2px;height:2px;background:var(--fxO);box-shadow:0 0 10px var(--fxO)}
+.fcx-tab .new{font-size:8px;font-weight:900;letter-spacing:.08em;background:var(--fxO);color:#fff;border-radius:99px;padding:2px 7px;font-family:Inter}
+.fcx-find{flex:1;min-width:200px;font-family:Oswald,Inter;font-weight:700;font-size:17px;letter-spacing:.1em;text-transform:uppercase;
+padding:13px 20px;border:none;border-radius:8px;cursor:pointer;color:#fff;background:linear-gradient(180deg,#ff6a1a,#ff4d00);
+box-shadow:0 0 30px rgba(255,85,0,.35),0 6px 18px rgba(0,0,0,.5);transition:.2s;display:flex;align-items:center;justify-content:center;gap:10px}
+.fcx-find:hover{box-shadow:0 0 44px rgba(255,85,0,.55)}
+.fcx-find:active{transform:scale(.98)}
+.fcx-find:disabled{opacity:.5;cursor:not-allowed}
+.fcx-find.searching{background:linear-gradient(180deg,#2c2c2e,#1c1c1e);color:#ffb27a;box-shadow:inset 0 0 0 1px rgba(255,85,0,.4)}
+.fcx-find.inlobby{background:linear-gradient(180deg,#1ce400,#0f9b00);color:#04140a;box-shadow:0 0 30px rgba(28,228,0,.3)}
+.fcx-servers{display:flex;align-items:center;gap:9px;flex-shrink:0;background:rgba(255,255,255,.05);border:1px solid var(--fxLine);
+border-radius:99px;padding:8px 14px;cursor:pointer;font-size:12px;font-weight:700;color:#c9c9cf;transition:.18s;font-family:inherit}
+.fcx-servers:hover{border-color:rgba(255,85,0,.5);color:#fff}
+.fcx-servers .cnt{background:var(--fxWarn);color:#160b00;border-radius:99px;font-size:9.5px;font-weight:900;padding:1px 7px}
+.fcx-servers .lock{color:var(--fxGreen);font-size:12px}
+.fcx-servers .lock.off{color:#5a5a62}
+.fcx-stats{max-width:var(--shell);margin:0 auto;display:flex;border-top:1px solid var(--fxLine)}
+.fcx-stat{flex:1;text-align:center;font-size:10.5px;color:#8a8a90;padding:6px 8px}
+.fcx-stat+.fcx-stat{border-left:1px solid var(--fxLine)}
+.fcx-stat b{color:#e8e8ec}
+@media(max-width:860px){
+.fcx-promos{grid-template-columns:1fr}
+.fcx-rankrow{gap:12px}
+.fcx-slot{flex:0 0 128px;height:188px}
+.fcx-barin{gap:8px;padding:8px 10px 6px}
+.fcx-tabs{order:1;flex:1 1 100%;overflow-x:auto;scrollbar-width:none}
+.fcx-tabs::-webkit-scrollbar{display:none}
+.fcx-find{order:2;flex:1 1 auto;min-width:150px;font-size:15px;padding:12px 14px}
+.fcx-servers{order:3}
+}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__fcx)return;window.__fcx=1;
+function H(i){return document.getElementById(i);}
+function E(s){try{return esc(s);}catch(e){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}}
+function bl(f){try{if(typeof blip==='function')blip(f||900,.05,'sine',.035);}catch(e){}}
+function hap(t){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+function say(m,g){try{toast(m,false,null,null,!!g);}catch(e){}}
+function AV(u,s,x){try{return avatarHTML(u,s,x);}catch(e){return '<span class="av" style="width:'+s+'px;height:'+s+'px"></span>';}}
+function LV(e,s){try{return renderLevelBadge(e,s);}catch(x){return '';}}
+document.body.classList.add('fcx');
+
+/* ═══ 1. ХАБ ═══ */
+var play=H('playSection');if(!play)return;
+var hub=document.createElement('div');hub.id='fcxHub';
+hub.innerHTML=
+'<div class="fcx-top"><button class="fcx-queue" id="fcxQueue" type="button"><span class="dot"></span><span id="fcxQueueTx">Europe 5v5 Queue</span></button></div>'+
+'<div class="fcx-rankrow"><div class="fcx-rank"><div class="fcx-ring" id="fcxRing"><span class="q">?</span></div>'+
+'<div class="fcx-rmeta"><div class="fcx-chips">'+
+'<button class="fcx-chip" type="button" data-go="ladder">Replay 2026</button>'+
+'<button class="fcx-chip" type="button" data-go="tour">Сезон 10</button>'+
+'<button class="fcx-chip" type="button" data-go="profile">S10 Prestige Path</button></div>'+
+'<div class="fcx-rname"><span id="fcxRankName">Нет ранга</span><button class="fcx-info" id="fcxInfo" type="button" title="Как играть"><i class="fas fa-info"></i></button></div>'+
+'<div class="fcx-dashes" id="fcxDashes"></div><div class="fcx-rsub" id="fcxRankSub"></div></div></div>'+
+'<div class="fcx-promos">'+
+'<button class="fcx-promo season" id="fcxSeason" type="button"><span class="tag" id="fcxSeasonTag">Регистрация открыта</span>'+
+'<span class="fcx-slogo">СЕЗОН<em>60</em></span><span class="fcx-ptx"><b>Зарегистрируйся сейчас</b><span id="fcxSeasonSub">Турниры лиги · призы в ⭐</span></span></button>'+
+'<button class="fcx-promo mission" id="fcxMission" type="button"><span class="fcx-ptx"><b>Monthly Mission: Neo-Noir</b>'+
+'<span class="fcx-prize"><span class="p"><i class="fas fa-flag"></i> <span id="fcxPrize">63 660</span></span><span class="s"><i class="fas fa-star"></i> 3 приза</span></span>'+
+'<span id="fcxMissionSub">Заканчивается через 40д</span></span><span class="fcx-art"><i class="fas fa-gun"></i></span></button>'+
+'</div></div>'+
+'<div class="fcx-filters">'+
+'<button class="fcx-filter" id="fcxGroup" type="button"><i class="fas fa-user-group"></i> Поиск группы <span class="n" id="fcxOnline">0</span></button>'+
+'<button class="fcx-filter" id="fcxInviteOnly" type="button"><i class="fas fa-user-plus"></i> Только по приглашениям</button></div>'+
+'<div class="fcx-slots" id="fcxSlots"></div>'+
+'<div class="fcx-shield" id="fcxShield"></div>'+
+'<div class="fcx-panel" id="fcxPanelMatch"></div>'+
+'<div class="fcx-panel" id="fcxPanelParty"></div>'+
+'<div class="fcx-panel" id="fcxPanelMaps"></div>';
+play.insertBefore(hub,play.firstChild);
+
+/* ═══ 2. ПЕРЕЕЗД ОРИГИНАЛЬНЫХ КАРТОЧЕК (ID и обработчики целы) ═══ */
+var leagueCard=H('findBtn').closest('.card');
+var partyCard=H('partyCode').closest('.card');
+var mapsCard=H('leagueMaps').closest('.card');
+H('fcxPanelMatch').appendChild(leagueCard);
+H('fcxPanelParty').appendChild(partyCard);
+H('fcxPanelMaps').appendChild(mapsCard);
+
+/* ═══ 3. НИЖНЯЯ ПАНЕЛЬ ═══ */
+var bar=document.createElement('div');bar.id='fcxBar';
+bar.innerHTML='<div class="fcx-barin">'+
+'<div class="fcx-tabs">'+
+'<button class="fcx-tab" data-p="Match" type="button"><i class="fas fa-crosshairs"></i> Тип матча</button>'+
+'<button class="fcx-tab" data-p="Maps" type="button"><i class="fas fa-map"></i> Карты <span id="fcxMapCount">8/8</span><span class="new" id="fcxNewMap">НОВАЯ КАРТА</span></button>'+
+'<button class="fcx-tab" data-p="Party" type="button"><i class="fas fa-users"></i> Пати</button></div>'+
+'<button class="fcx-find" id="fcxFind" type="button">НАЙТИ МАТЧ</button>'+
+'<button class="fcx-servers" id="fcxServers" type="button"><i class="fas fa-server"></i> Серверы <span class="cnt" id="fcxSrvCnt" style="display:none">1</span><i class="fas fa-lock lock off" id="fcxLock"></i></button></div>'+
+'<div class="fcx-stats"><div class="fcx-stat">Текущие матчи: <b id="fcxMatches">0</b></div>'+
+'<div class="fcx-stat">Игроки в очереди: <b id="fcxQueueN">0</b></div></div>';
+document.body.appendChild(bar);
+
+/* ═══ 4. ВКЛАДКИ ═══ */
+var curTab=null;
+function setTab(p){
+  curTab=(curTab===p)?null:p;
+  ['Match','Party','Maps'].forEach(function(k){
+    H('fcxPanel'+k).classList.toggle('open',curTab===k);
+  });
+  Array.prototype.forEach.call(bar.querySelectorAll('.fcx-tab'),function(t){t.classList.toggle('on',t.dataset.p===curTab);});
+  if(curTab){bl(980);hap('light');setTimeout(function(){H('fcxPanel'+curTab).scrollIntoView({behavior:'smooth',block:'nearest'});},80);}
+  lift();
+}
+Array.prototype.forEach.call(bar.querySelectorAll('.fcx-tab'),function(t){t.onclick=function(){setTab(t.dataset.p);};});
+H('fcxQueue').onclick=function(){setTab('Match');};
+H('fcxNewMap').onclick=function(e){e.stopPropagation();try{openMapInfo('winter_duel');}catch(x){setTab('Maps');}};
+
+/* ═══ 5. РАНГ / ОЧЕРЕДЬ / ЩИТ ═══ */
+function renderRank(){
+  var m=profile.matches||0,ring=H('fcxRing'),nm=H('fcxRankName'),sub=H('fcxRankSub'),d=H('fcxDashes');
+  var h='';for(var i=0;i<10;i++)h+='<span class="fcx-dash'+(i<Math.min(m,10)?' on':'')+'"></span>';
+  d.innerHTML=h;
+  if(m<10){
+    ring.style.setProperty('--p',(m*10)+'%');
+    ring.innerHTML='<span class="q">?</span>';
+    nm.textContent='Нет ранга';
+    sub.innerHTML='<b>'+(10-m)+'</b> '+plural(10-m,'матч остался','матча осталось','матчей осталось')+', чтобы узнать уровень скилла';
+  }else{
+    var L=levelInfo(profile.elo);
+    ring.style.setProperty('--p',Math.round(L.pct*100)+'%');
+    ring.innerHTML=LV(profile.elo,44);
+    nm.textContent='Уровень '+L.lvl;
+    sub.innerHTML='<b>'+profile.elo+'</b> ELO · W/R '+(m?Math.round(profile.wins/m*100):0)+'% · серия '+profile.streak;
+  }
+}
+function renderQueue(){
+  var plat={pc:'Europe',mobile:'Mobile',cross:'Crossplay'}[profile.platform]||'Europe';
+  H('fcxQueueTx').textContent=plat+' '+String(profile.league||'1v1').toUpperCase()+' Queue';
+  var pool=0;try{pool=mapsForLeague(profile.league).length;}catch(e){}
+  var tot=0;try{tot=PH_MAPS.length;}catch(e){}
+  H('fcxMapCount').textContent=pool+'/'+tot;
+}
+function renderShield(){
+  var s=H('fcxShield'),nick=profile.gameNick;
+  if(!nick){
+    s.className='fcx-shield';
+    s.innerHTML='<i class="fas fa-shield-halved sh"></i> Пожалуйста, укажи игровой ID для лобби'+
+    '<button type="button" id="fcxSetId">УКАЗАТЬ</button><button type="button" id="fcxHow">КАК ИГРАТЬ</button>';
+    H('fcxSetId').onclick=function(){showSection('profile');setTimeout(function(){var i=H('gameNickInput');if(i){i.focus();i.scrollIntoView({behavior:'smooth',block:'center'});}},350);};
+    H('fcxHow').onclick=function(){try{openHowTo();}catch(e){}};
+  }else{
+    s.className='fcx-shield ok';
+    s.innerHTML='<i class="fas fa-shield-halved sh"></i> Профиль готов · ID: <b>'+E(nick)+'</b>'+
+    '<button type="button" id="fcxEditId">ИЗМЕНИТЬ</button>';
+    H('fcxEditId').onclick=function(){showSection('profile');setTimeout(function(){var i=H('gameNickInput');if(i)i.focus();},350);};
+  }
+}
+H('fcxInfo').onclick=function(){try{openHowTo();}catch(e){}};
+Array.prototype.forEach.call(hub.querySelectorAll('.fcx-chip'),function(c){
+  c.onclick=function(){bl(880);showSection(c.dataset.go);};
+});
+H('fcxSeason').onclick=function(){bl(1100);showSection('tour');};
+H('fcxMission').onclick=function(){bl(1100);showSection('shop');};
+H('fcxGroup').onclick=function(){bl(900);showSection('team');};
+H('fcxInviteOnly').onclick=function(){bl(900);try{openInvitePicker();}catch(e){showSection('friends');}};
+
+/* ═══ 6. СЛОТЫ ПАТИ ═══ */
+function renderSlots(){
+  var box=H('fcxSlots');if(!box)return;
+  var self={id:TG_ID,username:profile.username,photo_url:profile.photo,custom_avatar:profile.customAvatar,equipped_frame:profile.equippedFrame,elo:profile.elo};
+  var others=(profile.partyMembers||[]).filter(function(m){return String(m.id)!==String(TG_ID);});
+  var order=[null,null,self,null,null],oi=0;
+  [0,1,3,4].forEach(function(i){if(others[oi])order[i]=others[oi++];});
+  var h='';
+  order.forEach(function(m,i){
+    if(!m){h+='<button class="fcx-slot empty" type="button" data-inv="1" title="Пригласить друга"><span class="plus">+</span></button>';return;}
+    var me=String(m.id)===String(TG_ID);
+    var L=null;try{L=levelInfo(m.elo||1000);}catch(e){}
+    h+='<button class="fcx-slot'+(me?' me':'')+'" type="button" data-id="'+E(m.id)+'">'+
+    (i===0?'<span class="cap">КАПИТАН</span>':'')+
+    AV(m,64,'border-radius:50%;')+
+    '<span class="nm">'+E(m.username||'Игрок')+'</span>'+
+    '<span class="rk">'+(L?LV(m.elo||1000,16):'')+(L?'Ур. '+L.lvl:'Нет ранга')+'</span></button>';
+  });
+  box.innerHTML=h;
+  Array.prototype.forEach.call(box.querySelectorAll('.fcx-slot'),function(s){
+    s.onclick=function(){
+      bl(950);hap('light');
+      if(s.dataset.inv){try{openInvitePicker();}catch(e){showSection('friends');}}
+      else{try{openPlayerProfile(s.dataset.id);}catch(e){}}
+    };
+  });
+}
+
+/* ═══ 7. БОЛЬШАЯ КНОПКА = ЗЕРКАЛО findBtn ═══ */
+var big=H('fcxFind'),find=H('findBtn');
+function inLobby(){var mc=H('matchCard');return mc&&mc.style.display!=='none';}
+function syncBig(){
+  if(inLobby()){
+    big.className='fcx-find inlobby';big.disabled=false;
+    big.innerHTML='<i class="fas fa-door-open"></i> ОТКРЫТЬ ЛОББИ';return;
+  }
+  var searching=(typeof searching!=='undefined'&&searching);
+  big.className='fcx-find'+(searching?' searching':'');
+  big.disabled=find.disabled;
+  big.innerHTML=find.innerHTML.replace('Найти матч','НАЙТИ МАТЧ');
+}
+big.onclick=function(){
+  hap('medium');
+  if(inLobby()){H('matchCard').scrollIntoView({behavior:'smooth',block:'start'});return;}
+  find.click();
+};
+new MutationObserver(syncBig).observe(find,{childList:true,attributes:true,subtree:true,characterData:true});
+new MutationObserver(function(){syncBig();renderServers();}).observe(H('matchCard'),{attributes:true,attributeFilter:['style']});
+
+/* ═══ 8. СЕРВЕРЫ / СТАТИСТИКА ═══ */
+function renderServers(){
+  var has=inLobby()&&lobby&&lobby.serverData;
+  var cnt=H('fcxSrvCnt'),lock=H('fcxLock');
+  cnt.style.display=has?'inline-flex':'none';
+  lock.className='fas fa-'+(has?'lock':'lock-open')+' lock'+(has?'':' off');
+}
+H('fcxServers').onclick=function(){
+  bl(880);
+  if(inLobby()){
+    var box=H('serverOwnerBox').style.display!=='none'?H('serverOwnerBox'):H('serverCopyBox');
+    box.scrollIntoView({behavior:'smooth',block:'center'});
+    if(lobby&&lobby.serverData){try{copyServerData();}catch(e){}}
+    else say('Капитан A ещё не ввёл код комнаты');
+  }else say('Код комнаты появится после нахождения матча и выбора карты');
+};
+function syncStats(){
+  var a=H('inGameCount'),b=H('searchingCount'),o=H('onlineCount');
+  if(a)H('fcxMatches').textContent=a.textContent;
+  if(b)H('fcxQueueN').textContent=b.textContent;
+  if(o)H('fcxOnline').textContent=o.textContent;
+}
+['inGameCount','searchingCount','onlineCount'].forEach(function(id){
+  var el=H(id);if(el)new MutationObserver(syncStats).observe(el,{childList:true,characterData:true,subtree:true});
+});
+
+/* ═══ 9. СИНХРОНИЗАЦИЯ С ПРИЛОЖЕНИЕМ ═══ */
+new MutationObserver(renderSlots).observe(H('partyAvatars'),{childList:true});
+new MutationObserver(function(){renderRank();renderShield();}).observe(H('plElo'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(renderQueue).observe(H('duelTitle'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(function(){
+  var t=H('tourTotalStars');if(t&&+t.textContent>0)H('fcxPrize').textContent=(+t.textContent).toLocaleString('ru-RU');
+  var live=H('tourLiveCount');
+  if(live)H('fcxSeasonSub').textContent=(+live.textContent>0)?(+live.textContent+' активных турниров · призы в ⭐'):'Турниры лиги · призы в ⭐';
+}).observe(H('tourTotalStars'),{childList:true,characterData:true,subtree:true});
+
+var _ss=window.showSection;
+window.showSection=function(n){
+  var r=_ss.apply(this,arguments);
+  document.body.classList.toggle('fcx-play',n==='play');
+  if(n==='play'){renderRank();renderQueue();renderShield();renderSlots();syncBig();renderServers();syncStats();}
+  lift();
+  return r;
+};
+var _rh=window.renderHeader;
+if(typeof _rh==='function')window.renderHeader=function(){var r=_rh.apply(this,arguments);try{renderRank();renderQueue();renderShield();renderSlots();}catch(e){}return r;};
+
+/* ═══ 10. ОТСТУП ПАНЕЛИ (не перекрывает навигацию и NY-док) ═══ */
+function lift(){
+  var nav=document.querySelector('nav'),nh=nav?nav.offsetHeight:72;
+  var ny=H('nyPanel'),extra=0;
+  if(ny&&document.body.classList.contains('nyF')&&getComputedStyle(ny).display!=='none')extra=ny.offsetHeight+16;
+  bar.style.bottom=(nh+extra)+'px';
+  play.style.paddingBottom=document.body.classList.contains('fcx-play')?(bar.offsetHeight+18)+'px':'';
+}
+addEventListener('resize',lift);
+setInterval(lift,1500);
+
+/* ═══ 11. СТАРТ ═══ */
+function boot(){
+  if(!H('fcxSlots'))return false;
+  renderRank();renderQueue();renderShield();renderSlots();syncBig();renderServers();syncStats();
+  document.body.classList.toggle('fcx-play',play.classList.contains('active'));
+  lift();
+  return true;
+}
+var tries=0;(function init(){if(boot())return;if(++tries<40)setTimeout(init,250);})();
+setTimeout(function(){try{boot();}catch(e){}},1200);
+})();
+</script>
 </body>
 </html>
