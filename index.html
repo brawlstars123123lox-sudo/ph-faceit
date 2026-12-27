@@ -3046,8 +3046,8 @@ toast(action==='verify'?'Отчёт подтверждён':'Отчёт откл
 function openReports(){
 if(!sb){alert('Supabase не подключён');return;}
 sb.from('reports').select('target,reason').eq('status','open').then(function(res){
-var n=(res.data||[]).length;
-alert(n?('ЖАЛОБЫ:\n'+res.data.map(function(r){return '→ '+r.target+': '+r.reason;}).join('\n')):'Жалоб нет');
+var rows=res.data||[];
+alert(rows.length?('ЖАЛОБЫ:\n'+rows.map(function(r){return '→ '+r.target+': '+r.reason;}).join('\n')):'Жалоб нет');
 });
 }
 function openReportModal(){openModal('reportModal');}
@@ -6214,12 +6214,7 @@ document.addEventListener('keydown',function(e){
   paint();
   g.addEventListener('click',function(e){var b=e.target.closest('.phst-t');if(!b)return;amt=+b.dataset.a;paint();hap('light');});
   w.querySelector('#phstW').addEventListener('click',function(){
-    var txt='⭐ TELEGRAM STARS · PLACEHOLDER HUB\nКоличество: '+amt+' ⭐\nКурс:  ₽\nИтого: '+Math.round(amt*RATE)+' ₽\n\nПодскажите реквизиты 🙌';
-    try{copyText(txt,'Заявка скопирована');}catch(e){}
-    setTimeout(function(){try{if(window.tg&&tg.openTelegramLink){tg.openTelegramLink('https://t.me/'+SUP);return;}}catch(e){}window.open('https://t.me/'+SUP,'_blank');},400);
-  });
-})();
-
+  var txt='⭐ TELEGRAM STARS · PLACEHOLDER HUB\nКоличество: '+amt+' ⭐\nКурс: 1,55 ₽\nИтого: '+Math.round(amt*RATE)+' ₽\nПодскажите реквизиты 🙌';
 /* ═════ 16. СТАРТ ═════ */
 function boot(){
   try{buildControls();apply(false);return true;}
@@ -6524,8 +6519,17 @@ function paintStars(skipNum){
 }
 function setStars(v,skip){st.amount=clamp(snap(clamp(v)));paintStars(skip);}
 function orderText(){
- var id='';try{id=String(TG_ID);}catch(e){}
- return '⭐ ПОКУПКА TELEGRAM STARS · PLACEHOLDER HUB\nКоличество: '+nf(st.amount,0)+' ⭐\nКурс: 1,55 ₽ за 1 ⭐\nИтого: '+rub(cost())+'\nОплата: '+st.pay+'\nПолучатель: '+(st.nick||'укажу в чате')+(id?'\nTelegram ID: '+id:'')+(st.note.trim()?'\nКомментарий: '+st.note.trim():'')+'\n\nПодскажите реквизиты для оплаты 🙌';
+var id='';try{id=String(TG_ID);}catch(e){}
+var L=['⭐ ПОКУПКА TELEGRAM STARS · PLACEHOLDER HUB',
+'Количество: '+nf(st.amount,0)+' ⭐',
+'Курс: 1,55 ₽ за 1 ⭐',
+'Итого: '+rub(cost()),
+'Оплата: '+st.pay,
+'Получатель: '+(st.nick||'укажу в чате')];
+if(id)L.push('Telegram ID: '+id);
+if(st.note.trim())L.push('Комментарий: '+st.note.trim());
+L.push('','Подскажите реквизиты для оплаты 🙌');
+return L.join('\n');
 }
 function initStars(){
  var w=H('phStars');if(!w||w.dataset.ready)return;w.dataset.ready='1';
@@ -6904,8 +6908,17 @@ function paintStars(skipNum){
 }
 function setStars(v,skip){st.amount=clampV(snapV(clampV(v)));paintStars(skip);bumpTotal();}
 function orderText(){
- var id='';try{id=String(TG_ID);}catch(e){}
- return '⭐ ПОКУПКА TELEGRAM STARS · PLACEHOLDER HUB\nКоличество: '+nf(st.amount,0)+' ⭐\nКурс: 1,55 ₽ за 1 ⭐\nИтого: '+rub(cost())+'\nОплата: '+st.pay+'\nПолучатель: '+(st.nick||'укажу в чате')+(id?'\nTelegram ID: '+id:'')+(st.note.trim()?'\nКомментарий: '+st.note.trim():'')+'\n\nПодскажите реквизиты для оплаты 🙌';
+var id='';try{id=String(TG_ID);}catch(e){}
+var L=['⭐ ПОКУПКА TELEGRAM STARS · PLACEHOLDER HUB',
+'Количество: '+nf(st.amount,0)+' ⭐',
+'Курс: 1,55 ₽ за 1 ⭐',
+'Итого: '+rub(cost()),
+'Оплата: '+st.pay,
+'Получатель: '+(st.nick||'укажу в чате')];
+if(id)L.push('Telegram ID: '+id);
+if(st.note.trim())L.push('Комментарий: '+st.note.trim());
+L.push('','Подскажите реквизиты для оплаты 🙌');
+return L.join('\n');
 }
 function initStars(){
  var w=H('phStars2');if(!w||w.dataset.ready)return;w.dataset.ready='1';
@@ -9605,6 +9618,157 @@ try{
   var shop=document.getElementById('shopSection');
   if(shop)new MutationObserver(fix).observe(shop,{childList:true,subtree:true,characterData:true});
 }catch(e){}
+})();
+</script>
+  <!-- ═══ REPAIR · кнопка поиска, модалка Stars, бейджи PRO, синхронизация ═══ -->
+<style>
+.modal.on{display:flex}
+#fcxFind.dk-busy{background:linear-gradient(180deg,#2c2c30,#1b1b1f);color:#ffb27a;box-shadow:inset 0 0 0 1px rgba(255,85,0,.42)}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__phRepair)return;window.__phRepair=1;
+function H(i){return document.getElementById(i);}
+function nf(n){return Number(n||0).toLocaleString('ru-RU');}
+function bl(f){try{if(typeof blip==='function')blip(f||900,.05,'sine',.035);}catch(e){}}
+function hap(t){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+
+/* ── 1. модалки, которые открываются классом .on ── */
+var _cm=window.closeModal;
+if(typeof _cm==='function'){
+  window.closeModal=function(id){
+    var r=_cm.apply(this,arguments);
+    try{var m=H(id);if(m)m.classList.remove('on');}catch(e){}
+    return r;
+  };
+}
+
+/* ── 2. отдаём лексические searching/lobby наружу для старых патчей ── */
+try{Object.defineProperty(window,'searching',{configurable:true,get:function(){try{return !!searching;}catch(e){return false;}}});}catch(e){}
+try{Object.defineProperty(window,'lobbyRef',{configurable:true,get:function(){try{return lobby;}catch(e){return null;}}});}catch(e){}
+
+/* ── 3. заглушка nyWake, чтобы DOCK LOCK смог стартовать ── */
+if(!H('nyWake')&&!H('nyPanel')){
+  var stub=document.createElement('button');
+  stub.id='nyWake';stub.type='button';stub.style.display='none';
+  document.body.appendChild(stub);
+}
+
+/* ── 4. ОДИН обработчик на большой кнопке (клон снимает все старые) ── */
+function inLobby(){var mc=H('matchCard');return !!mc&&mc.style.display!=='none';}
+function bindBig(){
+  var big=H('fcxFind');if(!big||big.dataset.repair)return;
+  var fresh=big.cloneNode(true);
+  big.parentNode.replaceChild(fresh,big);
+  fresh.dataset.repair='1';
+  fresh.addEventListener('click',function(e){
+    e.preventDefault();hap('medium');
+    if(inLobby()){var mc=H('matchCard');if(mc)mc.scrollIntoView({behavior:'smooth',block:'start'});return;}
+    var src=H('findBtn');if(src)src.click();
+  });
+}
+function syncBig(){
+  var big=H('fcxFind'),src=H('findBtn');if(!big||!src)return;
+  var srch=false;try{srch=!!searching;}catch(e){}
+  if(inLobby()){
+    big.className='fcx-find inlobby';big.disabled=false;
+    big.innerHTML='<i class="fas fa-door-open"></i> ОТКРЫТЬ ЛОББИ';
+  }else{
+    big.className='fcx-find'+(srch?' searching dk-busy':'');
+    big.disabled=src.disabled;
+    big.innerHTML=String(src.innerHTML||'').replace('Найти матч','НАЙТИ МАТЧ')||'<i class="fas fa-play"></i> НАЙТИ МАТЧ';
+  }
+  var cnt=H('fcxSrvCnt'),lock=H('fcxLock'),has=false;
+  try{has=inLobby()&&!!lobby&&!!lobby.serverData;}catch(e){}
+  if(cnt)cnt.style.display=has?'inline-flex':'none';
+  if(lock)lock.className='fas fa-'+(has?'lock':'lock-open')+' lock'+(has?'':' off');
+  var a=H('inGameCount'),q=H('searchingCount'),m1=H('fcxMatches'),m2=H('fcxQueueN');
+  if(a&&m1)m1.textContent=a.textContent;
+  if(q&&m2)m2.textContent=q.textContent;
+}
+
+/* ── 5. бейджи PRO: правильные имена переменных ── */
+function pro(){return '<span class="stw-pro">PRO</span>';}
+function inject(el){if(el&&!el.querySelector('.stw-pro'))el.insertAdjacentHTML('beforeend',pro());}
+var _als=window.applyLadderSearch;
+if(typeof _als==='function'){
+  window.applyLadderSearch=function(q){
+    var r=_als.apply(this,arguments);
+    try{
+      var rows=allLadderRows.slice(),f=null;
+      try{f=ladderLvl;}catch(e){}
+      if(f!==null&&f!==undefined)rows=rows.filter(function(x){try{return levelInfo(x.elo||0).lvl===f;}catch(e){return false;}});
+      var text=(q||'').trim().toLowerCase();
+      if(text)rows=rows.filter(function(x){
+        var tm=teamByUser[String(x.id)];
+        return ((x.username||'')+' '+(x.first_name||'')+' '+(x.game_nick||'')+' '+(tm?(tm.tag||'')+' '+(tm.name||''):'')).toLowerCase().indexOf(text)>=0;
+      });
+      var els=H('ladderList').querySelectorAll('.ladder-row');
+      for(var i=0;i<els.length&&i<rows.length;i++){
+        if(rows[i].premium)inject(els[i].querySelector('.ladder-name'));
+      }
+    }catch(e){}
+    return r;
+  };
+}
+var _opp=window.openPlayerProfile;
+if(typeof _opp==='function'){
+  window.openPlayerProfile=async function(){
+    var r=await _opp.apply(this,arguments);
+    try{
+      if(typeof ppUser!=='undefined'&&ppUser&&ppUser.premium){
+        inject(H('ppName'));
+        var star=H('ppPremium');if(star)star.style.display='inline';
+      }
+    }catch(e){}
+    return r;
+  };
+}
+
+/* ── 6. после кейса обновляем витрину и баланс ── */
+var _fs=window.finishSpin;
+if(typeof _fs==='function'){
+  window.finishSpin=async function(){
+    var r=await _fs.apply(this,arguments);
+    try{window.renderShopHero();window.renderShopCounts();}catch(e){}
+    try{window.renderStarsChip();}catch(e){}
+    return r;
+  };
+}
+
+/* ── 7. баланс Stars: читаем из базы и держим чипы в актуальном виде ── */
+function stars(){try{return Math.max(0,Math.round(Number(profile.stars)||0));}catch(e){return 0;}}
+function paintStars(){
+  var v=nf(stars());
+  ['stwVal','starsVal','spcBal'].forEach(function(id){var e=H(id);if(e)e.textContent=v;});
+  var wd=H('spcWdBtn');
+  if(wd){wd.disabled=stars()<150;
+    wd.innerHTML='<i class="fas fa-money-bill-transfer"></i> '+(stars()<150?('Нужно ещё '+nf(150-stars())+' ⭐'):'Вывести Stars · '+v+' ⭐');}
+  var hc=H('spcHeroChip');if(hc)hc.innerHTML='<i class="fas fa-star"></i> Твои Stars: '+v;
+}
+async function pullStars(){
+  try{
+    if(typeof sb==='undefined'||!sb)return;
+    var u=await sb.from('users').select('stars').eq('id',TG_ID).single();
+    if(u.data){profile.stars=Number(u.data.stars)||0;saveLocal();}
+  }catch(e){}
+  paintStars();
+}
+
+/* ── 8. цикл жизни ── */
+function tick(){bindBig();syncBig();paintStars();}
+var tries=0;
+(function boot(){
+  if(H('findBtn')){tick();pullStars();return;}
+  if(++tries<80)setTimeout(boot,200);
+})();
+setInterval(tick,700);
+var _ss=window.showSection;
+if(typeof _ss==='function'){
+  window.showSection=function(n){var r=_ss.apply(this,arguments);try{tick();if(n==='shop')pullStars();}catch(e){}return r;};
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){tick();pullStars();}});
 })();
 </script>
 </body>
