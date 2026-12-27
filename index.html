@@ -9008,5 +9008,204 @@ setTimeout(function(){try{paintAll();}catch(e){}},900);
 setTimeout(function(){try{loadMS();}catch(e){}},2200);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · НИЖНЯЯ НАВИГАЦИЯ «PH-NAV»  (возврат + FACEIT-стиль)
+     Вставь ЦЕЛИКОМ перед </body>. Ничего выше не удаляй.
+     • Возвращает и закрепляет внизу вкладки: Ладдер · Друзья · Играть · Турнир ·
+       Команды · Магазин · Профиль (если nav был удалён — строит его заново)
+     • Панель «НАЙТИ МАТЧ» поднимается ровно над навигацией, ничего не перекрывает
+     • Отступ страницы, новогодняя панель и кнопка «Новый год» синхронизированы
+     • Активная вкладка, бейджи друзей/команд и все переходы работают как раньше
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+body>nav{
+  display:block!important;visibility:visible!important;opacity:1!important;transform:none!important;
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  z-index:70!important;height:auto!important;max-height:none!important;overflow:visible!important;
+  background:linear-gradient(180deg,rgba(14,14,16,.96),rgba(6,6,7,.99))!important;
+  backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);
+  border-top:1px solid rgba(255,255,255,.09)!important;
+  box-shadow:0 -12px 34px rgba(0,0,0,.6);
+  padding:7px 6px calc(9px + env(safe-area-inset-bottom,0px))!important;
+}
+body>nav::before{content:'';position:absolute;left:0;right:0;top:-1px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,85,0,.55) 22%,rgba(255,200,0,.4) 50%,rgba(34,211,238,.35) 78%,transparent)}
+body>nav>div:first-child{
+  display:flex!important;align-items:stretch;gap:2px;max-width:var(--shell,1160px);margin:0 auto;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;
+  scrollbar-color:rgba(255,85,0,.6) rgba(255,255,255,.05);-webkit-overflow-scrolling:touch;
+}
+body>nav>div:first-child::-webkit-scrollbar{height:3px}
+body>nav>div:first-child::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px}
+body>nav>div:first-child::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#ff7a1a,#ffc800);border-radius:99px}
+body>nav>div:first-child::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#ff9a4d,#ffd76a)}
+body>nav .nav-btn{
+  position:relative;flex:1 0 auto;min-width:52px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:8px 4px 6px;background:none;border:0;cursor:pointer;font-family:Inter,-apple-system,sans-serif;
+  font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#71717a;
+  border-radius:12px;transition:color .2s,background .2s,transform .18s;
+}
+body>nav .nav-btn i{font-size:17px;transition:transform .22s cubic-bezier(.22,1,.36,1),filter .22s,color .2s}
+body>nav .nav-btn:hover{color:#d4d4d8;background:rgba(255,255,255,.045)}
+body>nav .nav-btn:hover i{transform:translateY(-2px)}
+body>nav .nav-btn:active{transform:scale(.94)}
+body>nav .nav-btn:focus-visible{outline:2px solid #ff7a1a;outline-offset:-2px}
+body>nav .nav-btn.active{color:#ff8a3d;background:radial-gradient(120% 100% at 50% 0%,rgba(255,85,0,.16),transparent 70%)}
+body>nav .nav-btn.active i{transform:translateY(-3px);filter:drop-shadow(0 0 12px rgba(255,85,0,.75))}
+body>nav .nav-btn.active::before{content:'';position:absolute;left:22%;right:22%;top:0;height:2px;border-radius:99px;
+  background:linear-gradient(90deg,#ff5500,#ffc800);box-shadow:0 0 12px rgba(255,85,0,.85)}
+body>nav .nav-btn.active[data-nav="tour"]{color:#ffc83d}
+body>nav .nav-btn.active[data-nav="tour"]::before{background:linear-gradient(90deg,#ffc800,#ff6309)}
+body>nav .nav-btn.active[data-nav="team"]{color:#3ddbf0}
+body>nav .nav-btn.active[data-nav="team"]::before{background:linear-gradient(90deg,#22d3ee,#0e7490);box-shadow:0 0 12px rgba(34,211,238,.8)}
+body>nav .nav-btn.active[data-nav="shop"]{color:#ff7ab0}
+body>nav .nav-btn.active[data-nav="shop"]::before{background:linear-gradient(90deg,#ff3d81,#ffc800);box-shadow:0 0 12px rgba(255,61,129,.7)}
+body>nav .fr-badge{
+  position:absolute;top:2px;right:calc(50% - 20px);min-width:16px;height:16px;padding:0 4px;border-radius:99px;
+  background:linear-gradient(135deg,#ff5500,#ffc800);color:#1a0a00;font-size:9px;font-weight:900;
+  display:none;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(255,85,0,.6);letter-spacing:0;
+}
+body>nav .fr-badge.show{display:flex;animation:phNavPop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes phNavPop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+body>nav>div+div{
+  text-align:center;font-size:9px!important;color:#52525b!important;margin-top:5px!important;
+  letter-spacing:.1em;text-transform:uppercase;font-weight:700;
+}
+#fcxBar{border-bottom:1px solid rgba(255,255,255,.05)}
+@media(max-width:560px){
+  body>nav{padding:6px 3px calc(7px + env(safe-area-inset-bottom,0px))!important}
+  body>nav .nav-btn{min-width:46px;font-size:8px;padding:7px 2px 5px;gap:3px}
+  body>nav .nav-btn i{font-size:16px}
+  body>nav>div+div{display:none}
+  body>nav .fr-badge{right:calc(50% - 18px);min-width:15px;height:15px;font-size:8.5px}
+}
+@media(max-width:360px){body>nav .nav-btn{min-width:42px;font-size:7.5px}}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__phNav)return;window.__phNav=1;
+
+var ITEMS=[
+  {k:'ladder', i:'fa-chart-simple',   t:'Ладдер'},
+  {k:'friends',i:'fa-user-group',     t:'Друзья', b:'frBadge'},
+  {k:'play',   i:'fa-khanda',         t:'Играть'},
+  {k:'tour',   i:'fa-star',           t:'Турнир'},
+  {k:'team',   i:'fa-shield-halved',  t:'Команды',b:'teamBadge'},
+  {k:'shop',   i:'fa-bag-shopping',   t:'Магазин'},
+  {k:'profile',i:'fa-user',           t:'Профиль'}
+];
+var nav=null,bar=null,play=null;
+
+function bl(f){try{if(typeof blip==='function')blip(f||900,.05,'sine',.035);}catch(e){}}
+function hap(){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');}catch(e){}}
+
+/* ── 1. Навигация: находим или строим заново ── */
+function ensureNav(){
+  nav=document.querySelector('body > nav');
+  if(!nav){nav=document.createElement('nav');document.body.appendChild(nav);}
+  if(!nav.querySelector('.nav-btn')){
+    var row=document.createElement('div');
+    row.innerHTML=ITEMS.map(function(it){
+      return '<button class="nav-btn" type="button" data-nav="'+it.k+'" onclick="showSection(\''+it.k+'\')">'+
+        '<i class="fas '+it.i+'"></i>'+it.t+
+        (it.b?'<span id="'+it.b+'" class="fr-badge">0</span>':'')+'</button>';
+    }).join('');
+    var foot=document.createElement('div');foot.textContent='@ph_faceit_bot';
+    nav.innerHTML='';nav.appendChild(row);nav.appendChild(foot);
+  }else{
+    ITEMS.forEach(function(it){
+      if(!it.b)return;
+      var btn=nav.querySelector('.nav-btn[data-nav="'+it.k+'"]');
+      if(btn&&!document.getElementById(it.b)){
+        var s=document.createElement('span');s.id=it.b;s.className='fr-badge';s.textContent='0';btn.appendChild(s);
+      }
+    });
+    Array.prototype.forEach.call(nav.querySelectorAll('.nav-btn'),function(b){
+      if(b.dataset.nav&&!b.getAttribute('onclick')){
+        b.setAttribute('onclick','showSection(\''+b.dataset.nav+'\')');
+      }
+      b.addEventListener('click',function(){bl(940);hap();});
+    });
+  }
+  nav.style.setProperty('display','block','important');
+  nav.style.setProperty('visibility','visible','important');
+  nav.style.setProperty('opacity','1','important');
+  return nav;
+}
+
+/* ── 2. Активная вкладка ── */
+function syncActive(){
+  if(!nav)return;
+  var cur='play';
+  ITEMS.forEach(function(it){
+    var sec=document.getElementById(it.k+'Section');
+    if(sec&&sec.classList.contains('active'))cur=it.k;
+  });
+  Array.prototype.forEach.call(nav.querySelectorAll('.nav-btn'),function(b){
+    b.classList.toggle('active',b.dataset.nav===cur);
+  });
+}
+
+/* ── 3. Раскладка: nav снизу, панель действий над ней ── */
+function vis(el){if(!el)return false;var s=getComputedStyle(el);return s.display!=='none'&&s.visibility!=='hidden'&&el.getBoundingClientRect().height>0;}
+function layout(){
+  if(!nav)return;
+  var nh=Math.round(nav.getBoundingClientRect().height)||76;
+  bar=document.getElementById('fcxBar');
+  play=document.getElementById('playSection');
+  var bh=(bar&&vis(bar))?Math.round(bar.getBoundingClientRect().height):0;
+  var root=document.documentElement;
+  root.style.setProperty('--phNavH',nh+'px');
+  root.style.setProperty('--phDockH',bh+'px');
+  if(bar)bar.style.setProperty('bottom',nh+'px','important');
+  document.body.style.setProperty('padding-bottom',(nh+bh+24)+'px','important');
+  if(play)play.style.setProperty('padding-bottom','0px','important');
+  var lift=nh+bh+12;
+  var np=document.getElementById('nyPanel');
+  if(np&&vis(np))np.style.setProperty('bottom',lift+'px','important');
+  var nw=document.getElementById('nyWake');
+  if(nw)nw.style.setProperty('bottom',lift+'px','important');
+  var nb=document.getElementById('phNyBar');
+  if(nb)nb.style.setProperty('bottom',lift+'px','important');
+}
+
+/* ── 4. Жизненный цикл ── */
+function boot(){
+  if(!document.body)return false;
+  ensureNav();syncActive();layout();
+  return true;
+}
+var tries=0;
+(function init(){if(boot())return;if(++tries<60)setTimeout(init,200);})();
+
+var _ss=window.showSection;
+if(typeof _ss==='function'){
+  window.showSection=function(n){
+    var r=_ss.apply(this,arguments);
+    try{syncActive();layout();setTimeout(layout,120);}catch(e){}
+    return r;
+  };
+}
+if(window.MutationObserver){
+  var mo=new MutationObserver(function(){syncActive();layout();});
+  ITEMS.forEach(function(it){
+    var s=document.getElementById(it.k+'Section');
+    if(s)mo.observe(s,{attributes:true,attributeFilter:['class']});
+  });
+  new MutationObserver(function(){layout();}).observe(document.body,{attributes:true,attributeFilter:['class','style']});
+  if(window.ResizeObserver){
+    var ro=new ResizeObserver(function(){layout();});
+    if(nav)ro.observe(nav);
+    var b=document.getElementById('fcxBar');if(b)ro.observe(b);
+  }
+}
+var t=null;
+addEventListener('resize',function(){clearTimeout(t);t=setTimeout(layout,120);});
+addEventListener('orientationchange',function(){clearTimeout(t);t=setTimeout(layout,300);});
+setInterval(function(){if(nav){syncActive();layout();}},1200);
+setTimeout(layout,400);setTimeout(layout,1400);setTimeout(layout,3200);
+})();
+</script>
 </body>
 </html>
