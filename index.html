@@ -8337,5 +8337,123 @@ var tries=0;(function init(){if(boot())return;if(++tries<40)setTimeout(init,250)
 setTimeout(function(){try{boot();}catch(e){}},1200);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · FCX-ХАБ: СЕЗОН 1 + МАГАЗИН ВМЕСТО МИССИИ + 1V1/2V2/5V5
+     Вставь ЦЕЛИКОМ перед </body>. Ничего выше не удаляй.
+     • Сезонные чипы и зелёный баннер теперь «Сезон 1 / S1 / СЕЗОН 1»
+     • Карточка «Monthly Mission» заменена на вход в Магазин
+     • Рядом с платформой — три живые кнопки 1V1 / 2V2 / 5V5 (переключают лигу)
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+.fcx-modes{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.fcx-plat{font-family:Oswald,Inter,sans-serif;font-weight:600;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+color:#9aa0a8;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);padding:6px 12px;border-radius:8px}
+.fcx-mode{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-family:Oswald,Inter,sans-serif;font-weight:600;
+font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#c9c9cf;
+background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:6px 15px;border-radius:8px;transition:.2s}
+.fcx-mode .dot{width:7px;height:7px;border-radius:99px;background:#5a5a62;transition:.2s}
+.fcx-mode:hover{border-color:rgba(255,85,0,.5);color:#fff;transform:translateY(-1px)}
+.fcx-mode.on{color:#ffb27a;background:rgba(255,85,0,.14);border-color:rgba(255,85,0,.55);box-shadow:0 0 18px rgba(255,85,0,.18)}
+.fcx-mode.on .dot{background:var(--fxGreen,#1ce400);box-shadow:0 0 10px var(--fxGreen,#1ce400);animation:fcxPing 2s infinite}
+.fcx-promo.shop{border-color:rgba(255,200,0,.4)!important;background:linear-gradient(100deg,#171310,#221a10 55%,#171310)!important}
+.fcx-promo.shop:hover{box-shadow:0 10px 28px rgba(255,200,0,.16)!important;border-color:rgba(255,200,0,.6)!important}
+.fcx-promo.shop .fcx-art{background:linear-gradient(125deg,#ffc800,#ff6309 55%,#ff3d81)!important}
+.fcx-promo.shop .fcx-art i{transform:rotate(0deg)!important}
+.fcx-shopline{display:flex;gap:10px;font-size:11px;font-weight:800;margin-top:4px;flex-wrap:wrap}
+.fcx-shopline .p{color:#ffb27a}.fcx-shopline .s{color:var(--fxGold,#ffc800)}
+@media(max-width:520px){.fcx-mode{padding:5px 11px;font-size:11.5px}.fcx-plat{font-size:10px;padding:5px 9px}}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__fcxModes)return;window.__fcxModes=1;
+function H(i){return document.getElementById(i);}
+function snd(f){try{if(typeof window[f]==='function')window[f]();}catch(e){}}
+function hap(t){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+function plat(){return {pc:'Europe',mobile:'Mobile',cross:'Crossplay'}[profile.platform]||'Crossplay';}
+
+/* ── ряд режимов: платформа + 1V1 / 2V2 / 5V5 ── */
+function buildModes(host){
+  host.className='fcx-modes';host.id='fcxModes';
+  host.innerHTML='<span class="fcx-plat" id="fcxPlat"></span>'+
+   ['1v1','2v2','5v5'].map(function(l){
+     return '<button type="button" class="fcx-mode" data-l="'+l+'"><span class="dot"></span>'+l.toUpperCase()+'</button>';
+   }).join('');
+  Array.prototype.forEach.call(host.querySelectorAll('.fcx-mode'),function(b){
+    b.addEventListener('click',function(){
+      try{setLeague(b.dataset.l);}catch(e){}
+      syncModes();snd('blip');hap('light');
+    });
+  });
+  syncModes();
+}
+function syncModes(){
+  var p=H('fcxPlat');if(p)p.textContent=plat();
+  var row=H('fcxModes');if(!row)return;
+  Array.prototype.forEach.call(row.querySelectorAll('.fcx-mode'),function(b){
+    b.classList.toggle('on',b.dataset.l===profile.league);
+  });
+}
+
+/* ── сезон 1 ── */
+function fixSeason(){
+  Array.prototype.forEach.call(document.querySelectorAll('.fcx-chip'),function(c){
+    var t=c.textContent||'';
+    if(/Сезон/i.test(t))c.textContent='Сезон 1';
+    else if(/Prestige/i.test(t))c.textContent='S1 Prestige Path';
+  });
+  var logo=document.querySelector('.fcx-slogo');
+  if(logo)logo.innerHTML='СЕЗОН<em>1</em>';
+}
+
+/* ── миссия → магазин ── */
+function shopCard(){
+  var m=H('fcxMission');if(!m)return;
+  m.className='fcx-promo shop';m.id='fcxShop';
+  m.innerHTML='<span class="fcx-ptx"><b>Магазин лиги</b>'+
+   '<span class="fcx-shopline"><span class="p"><i class="fas fa-bag-shopping"></i> Рамки · баннеры</span>'+
+   '<span class="s"><i class="fas fa-star"></i> Stars 1,55 ₽</span></span>'+
+   '<span>Кейс дропа · премиум · инвентарь</span></span>'+
+   '<span class="fcx-art"><i class="fas fa-bag-shopping"></i></span>';
+  m.onclick=function(){try{showSection('shop');}catch(e){}snd('starSound');hap('light');};
+}
+
+/* ── обёртки, чтобы ряд жил при смене лиги/платформы из карточки ── */
+var _sl=window.setLeague;
+if(typeof _sl==='function')window.setLeague=function(){var r=_sl.apply(this,arguments);try{syncModes();}catch(e){}return r;};
+var _sp=window.setPlatform;
+if(typeof _sp==='function')window.setPlatform=function(){var r=_sp.apply(this,arguments);try{syncModes();}catch(e){}return r;};
+
+/* ── сборка ── */
+function apply(){
+  var hub=H('fcxHub');
+  if(hub){
+    var q=H('fcxQueue');
+    if(q){var row=document.createElement('div');q.parentNode.replaceChild(row,q);buildModes(row);}
+    else if(!H('fcxModes')){var r2=document.createElement('div');hub.insertBefore(r2,hub.firstChild);buildModes(r2);}
+    fixSeason();shopCard();
+    return true;
+  }
+  /* фолбэк, если FCX-хаб ещё не создан */
+  var play=H('playSection');if(!play)return false;
+  if(!H('fcxModes')){
+    var r3=document.createElement('div');play.insertBefore(r3,play.firstChild);buildModes(r3);
+    var sc=document.createElement('button');sc.type='button';sc.className='fcx-promo shop';sc.id='fcxShop';
+    sc.style.cssText='width:100%;margin-top:10px';
+    sc.innerHTML='<span class="fcx-ptx"><b>Магазин лиги</b><span class="fcx-shopline"><span class="p"><i class="fas fa-bag-shopping"></i> Рамки · баннеры</span><span class="s"><i class="fas fa-star"></i> Stars 1,55 ₽</span></span><span>Кейс дропа · премиум · инвентарь</span></span><span class="fcx-art"><i class="fas fa-bag-shopping"></i></span>';
+    sc.onclick=function(){try{showSection('shop');}catch(e){}snd('starSound');hap('light');};
+    play.insertBefore(sc,r3.nextSibling);
+  }
+  return true;
+}
+var tries=0;
+(function boot(){
+  if(H('fcxHub')){apply();return;}
+  if(++tries<40){setTimeout(boot,250);return;}
+  apply();
+})();
+setTimeout(function(){try{if(H('fcxHub'))apply();else syncModes();}catch(e){}},1500);
+})();
+</script>
 </body>
 </html>
