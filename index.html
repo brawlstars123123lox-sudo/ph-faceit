@@ -13140,5 +13140,446 @@ setInterval(diag,1800);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')soon();});
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · COMPACT NY · только новогодние настройки, компактно и ясно
+     Вставь ЦЕЛИКОМ самым последним блоком перед </body>. Ничего не удаляй.
+
+     • Панель «Вид и читаемость» и все её клоны убраны навсегда — вместе с
+       вкладкой «Вид» в нижней панели. Праздничная панель остаётся единственной.
+     • Она стала тонкой: одна строка на ПК, две на телефоне, счётчик с подписью
+       «до 2027», подписи регуляторов с иконками и понятными словами.
+     • Добавлены три готовых режима в один тап: Тихо · Обычно · Метель.
+     • Вся механика прежняя: ползунки, тумблеры, палитра, салют, открытка, ⏻.
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+:root{
+  --cn-bg:#08090a;--cn-s0:#0d0e10;--cn-s1:#141518;--cn-s2:#1b1d21;--cn-s3:#23262b;--cn-s4:#2e3238;
+  --cn-ln:rgba(255,255,255,.10);--cn-ln2:rgba(255,255,255,.20);
+  --cn-tx:#f3f5f7;--cn-t2:#a8afb8;--cn-t3:#7b838d;
+  --cn-gold:#e6b93f;--cn-ok:#57d98a;--cn-bad:#f0616a;--cn-info:#5fa8e0;
+}
+/* ═══ 1. ЧУЖИЕ ПАНЕЛИ СКРЫТЫ НАВСЕГДА ═══ */
+#grPanel,#lrDock,#rcDock,#mvView,#lrPanel,#rcPanel,#mvRail,
+#grGo,#mvGo,#lrToggle,#rcToggle,#mvToggle,#grSteps,#mvMini + #grGo{display:none!important}
+
+/* ═══ 2. КОМПАКТНАЯ ПРАЗДНИЧНАЯ ПАНЕЛЬ ═══ */
+#nyPanel,#nyDock{
+  position:fixed!important;left:10px!important;right:10px!important;top:auto!important;
+  max-width:1160px!important;margin:0 auto!important;z-index:66!important;
+  border-radius:14px!important;border:1px solid var(--cn-ln2)!important;
+  background:linear-gradient(180deg,rgba(24,26,30,.94),rgba(11,12,14,.97))!important;
+  backdrop-filter:blur(22px) saturate(150%)!important;-webkit-backdrop-filter:blur(22px) saturate(150%)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05)!important;
+  overflow:hidden!important;font-family:Inter,-apple-system,sans-serif!important;color:var(--cn-tx)!important;padding:0!important}
+#nyPanel::before,#nyDock::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.4) 25%,var(--cn-gold) 50%,rgba(255,255,255,.4) 75%,transparent)!important;
+  opacity:.7!important;animation:none!important}
+.nyfBar,.ny4bar,.nyBar,.nyIn{display:flex!important;align-items:center!important;gap:9px!important;
+  padding:7px 9px!important;flex-wrap:nowrap!important}
+.nyfCd,.ny4cd,.nyCd,.nyCount{display:flex!important;align-items:center!important;gap:6px!important;
+  flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;font-weight:800!important;color:var(--cn-tx)!important}
+.nyfCd i,.ny4cd i,.nyCd i{color:var(--cn-gold)!important;font-size:12px!important}
+.nyfCd b,.ny4cd b,#nyCd{color:var(--cn-tx)!important;font-variant-numeric:tabular-nums!important;font-size:12.5px!important;letter-spacing:.01em!important}
+#cnUntil{font-style:normal;font-size:8.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--cn-t3);margin-left:2px}
+.nyClock,.nyUnit{display:none!important}
+
+/* рельс регуляторов */
+#nyRail,.nyfRail,.ny4rail,.nyRail{
+  flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;gap:11px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;padding:2px 1px 4px!important;
+  scrollbar-width:thin!important;scrollbar-color:rgba(255,255,255,.34) rgba(255,255,255,.06)!important;-webkit-overflow-scrolling:touch}
+#nyRail::-webkit-scrollbar,.nyfRail::-webkit-scrollbar,.ny4rail::-webkit-scrollbar{height:4px!important}
+#nyRail::-webkit-scrollbar-track,.nyfRail::-webkit-scrollbar-track,.ny4rail::-webkit-scrollbar-track{background:rgba(255,255,255,.06)!important;border-radius:99px!important}
+#nyRail::-webkit-scrollbar-thumb,.nyfRail::-webkit-scrollbar-thumb,.ny4rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#e7ebf0,#9aa2ab)!important;border-radius:99px!important}
+#nyRail::-webkit-scrollbar-thumb:hover{background:#fff!important}
+.nyfC,.ny4c,.nyC,.nyCtl{flex:0 0 auto!important;display:flex!important;flex-direction:column!important;gap:3px!important;
+  padding:0!important;background:none!important;border:0!important;border-radius:0!important}
+.nyfC>span,.ny4c>span,.nyC>span,.nyCtl>span{
+  display:flex!important;align-items:center!important;gap:4px!important;
+  font-size:8.5px!important;font-weight:800!important;letter-spacing:.6px!important;text-transform:uppercase!important;
+  color:var(--cn-t3)!important;white-space:nowrap!important;line-height:1.2!important}
+.nyfC>span b,.ny4c>span b,.nyC>span b{color:var(--cn-tx)!important;font-variant-numeric:tabular-nums!important;letter-spacing:0!important}
+.cn-ico{font-size:9px!important;color:var(--cn-t2)!important;width:11px;text-align:center;flex:0 0 11px}
+
+/* ползунки — тонкие, белые */
+#nyPanel input[type=range],#nyDock input[type=range]{
+  -webkit-appearance:none!important;appearance:none!important;width:88px!important;height:15px!important;
+  background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;cursor:pointer!important;--f:50%;--fill:50%}
+#nyPanel input[type=range]::-webkit-slider-runnable-track,#nyDock input[type=range]::-webkit-slider-runnable-track{
+  height:3px!important;border-radius:99px!important;
+  background:linear-gradient(90deg,#fff,#c3cad2 var(--f),rgba(255,255,255,.15) var(--f))!important}
+#nyPanel input[type=range]::-webkit-slider-thumb,#nyDock input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none!important;width:12px!important;height:12px!important;border-radius:50%!important;margin-top:-4.5px!important;border:0!important;
+  background:radial-gradient(circle at 34% 30%,#fff,#e3e8ed 60%,#b7bfc8)!important;box-shadow:0 0 0 3px rgba(255,255,255,.12),0 2px 5px rgba(0,0,0,.6)!important}
+#nyPanel input[type=range]::-moz-range-track{height:3px!important;border-radius:99px!important;background:rgba(255,255,255,.15)!important}
+#nyPanel input[type=range]::-moz-range-progress{height:3px!important;border-radius:99px!important;background:#fff!important}
+#nyPanel input[type=range]::-moz-range-thumb{width:12px!important;height:12px!important;border:0!important;border-radius:50%!important;background:#fff!important}
+
+/* тумблеры */
+.nyfSw,.ny4sw,.nySw{display:flex!important;align-items:center!important;gap:6px!important;font-size:10.5px!important;color:var(--cn-t2)!important;white-space:nowrap!important;cursor:pointer}
+.nyfSw em,.ny4sw em,.nySw em{font-style:normal!important;font-size:9.5px!important;color:var(--cn-t3)!important}
+#nyPanel input[type=checkbox],#nyDock input[type=checkbox]{
+  appearance:none!important;-webkit-appearance:none!important;width:30px!important;height:17px!important;border-radius:99px!important;
+  padding:0!important;flex:0 0 auto!important;background:var(--cn-s4)!important;border:1px solid var(--cn-ln2)!important;
+  position:relative!important;cursor:pointer!important;transition:.2s!important;box-shadow:none!important}
+#nyPanel input[type=checkbox]::after,#nyDock input[type=checkbox]::after{
+  content:''!important;position:absolute!important;top:2px!important;left:2px!important;width:11px!important;height:11px!important;
+  border-radius:50%!important;background:var(--cn-t3)!important;transition:.2s!important}
+#nyPanel input[type=checkbox]:checked,#nyDock input[type=checkbox]:checked{background:#fff!important;border-color:#fff!important}
+#nyPanel input[type=checkbox]:checked::after,#nyDock input[type=checkbox]:checked::after{left:15px!important;background:#0b0c0e!important}
+
+/* степпер и селект */
+.nyfSt,.ny4st,.nyStep{display:flex!important;align-items:center!important;gap:5px!important}
+.nyfSt button,.ny4st button,.nyStep button{
+  width:20px!important;height:20px!important;border-radius:6px!important;border:1px solid var(--cn-ln2)!important;
+  background:var(--cn-s3)!important;color:var(--cn-tx)!important;font-size:12px!important;font-weight:900!important;cursor:pointer!important;line-height:1!important;padding:0!important}
+.nyfSt button:hover,.ny4st button:hover{background:var(--cn-s4)!important;border-color:rgba(255,255,255,.4)!important}
+.nyfSt b,.ny4st b,.nyStep b{min-width:20px!important;text-align:center!important;font-size:11px!important;color:var(--cn-tx)!important}
+#nyPanel select,#nyDock select{
+  width:104px!important;padding:4px 7px!important;font-size:10.5px!important;border-radius:8px!important;
+  background:var(--cn-s2)!important;border:1px solid var(--cn-ln2)!important;color:var(--cn-tx)!important;font-family:inherit!important}
+#nyPanel input[type=color]{width:28px!important;height:20px!important;padding:1px!important;border-radius:6px!important;border:1px solid var(--cn-ln2)!important;background:none!important}
+
+/* кнопки справа */
+.nyfIco,.ny4ico,.nyIc,.nyAct button{
+  flex:0 0 auto!important;width:30px!important;height:30px!important;min-width:30px!important;border-radius:9px!important;
+  border:1px solid var(--cn-ln2)!important;background:var(--cn-s3)!important;color:var(--cn-t2)!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;font-size:12px!important;cursor:pointer!important;
+  transition:.18s!important;padding:0!important;margin:0!important}
+.nyfIco:hover,.ny4ico:hover,.nyAct button:hover{background:var(--cn-s4)!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important;transform:none!important}
+.nyfIco.pow,.ny4ico.pow,.nyIc.pow{background:#fff!important;border-color:#fff!important;color:#0b0c0e!important;box-shadow:0 0 14px rgba(255,255,255,.2)!important}
+body:not(.ny4):not(.nyF):not(.ny-on) .nyfIco.pow,body:not(.ny4):not(.nyF):not(.ny-on) .ny4ico.pow{background:var(--cn-s4)!important;color:var(--cn-t3)!important;border-color:var(--cn-ln2)!important;box-shadow:none!important}
+.nyAct{display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important}
+#nySnd,#nySndBtn,#nyMute{position:static!important;top:auto!important;right:auto!important;transform:none!important;
+  width:30px!important;height:30px!important;padding:0!important;border-radius:9px!important;font-size:12px!important;
+  background:var(--cn-s3)!important;border:1px solid var(--cn-ln2)!important;color:var(--cn-t2)!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;opacity:1!important;visibility:visible!important}
+#nySnd.off,#nyMute.off{color:var(--cn-t3)!important}
+
+/* ═══ 3. РАЗВЁРНУТАЯ ЧАСТЬ — АККУРАТНАЯ СЕТКА ═══ */
+.nyfBody,.ny4body,.nyBody{
+  display:none;border-top:1px solid var(--cn-ln)!important;padding:10px!important;
+  max-height:min(46vh,340px)!important;overflow-y:auto!important;
+  scrollbar-width:thin!important;scrollbar-color:rgba(255,255,255,.34) rgba(255,255,255,.06)!important}
+#nyPanel.open .nyfBody,#nyPanel.open .ny4body,#nyPanel.open .nyBody{display:block!important}
+.nyfBody::-webkit-scrollbar,.ny4body::-webkit-scrollbar,.nyBody::-webkit-scrollbar{width:6px!important}
+.nyfBody::-webkit-scrollbar-track,.ny4body::-webkit-scrollbar-track{background:rgba(255,255,255,.06)!important;border-radius:99px!important}
+.nyfBody::-webkit-scrollbar-thumb,.ny4body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#e7ebf0,#9aa2ab)!important;border-radius:99px!important}
+.nyfGrid,.ny4grid,.nyGrid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(146px,1fr))!important;gap:8px!important}
+.nyfGrid .nyfC,.ny4grid .ny4c,.nyGrid .nyC{
+  padding:8px 10px!important;border-radius:11px!important;background:var(--cn-s1)!important;border:1px solid var(--cn-ln)!important;gap:5px!important}
+.nyfGrid input[type=range],.ny4grid input[type=range],.nyGrid input[type=range]{width:100%!important}
+.nyfGrid select,.ny4grid select,.nyGrid select{width:100%!important}
+.nyOff{font-size:11px!important;color:var(--cn-t2)!important;padding:10px!important;text-align:center!important}
+.nyfActs,.ny4acts,.nyActs{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:7px!important;margin-top:9px!important}
+.nyfActs button,.ny4acts button,.nyActs button{
+  width:auto!important;height:auto!important;min-width:0!important;padding:9px 6px!important;border-radius:10px!important;
+  border:1px solid var(--cn-ln2)!important;background:var(--cn-s3)!important;color:var(--cn-tx)!important;
+  font-family:inherit!important;font-size:10.5px!important;font-weight:800!important;cursor:pointer!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important}
+.nyfActs button:hover,.ny4acts button:hover{background:var(--cn-s4)!important;border-color:rgba(255,255,255,.4)!important}
+.nyfActs button.hot,.ny4acts button.hot{background:#fff!important;color:#0b0c0e!important;border-color:#fff!important}
+
+/* подсказка и пресеты */
+#cnHint{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--cn-t2);line-height:1.45;
+  padding:8px 10px;border-radius:10px;background:var(--cn-s1);border:1px solid var(--cn-ln);margin-bottom:9px}
+#cnHint i{color:var(--cn-gold);flex:0 0 auto}
+#cnPresets{display:flex;gap:7px;margin-bottom:9px;flex-wrap:wrap}
+.cn-pre{flex:1 1 90px;min-width:88px;padding:9px 8px;border-radius:10px;border:1px solid var(--cn-ln2);background:var(--cn-s2);
+  color:var(--cn-tx);font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;transition:.18s;
+  display:flex;align-items:center;justify-content:center;gap:6px}
+.cn-pre:hover{background:var(--cn-s4);border-color:rgba(255,255,255,.4)}
+.cn-pre:active{transform:scale(.97)}
+.cn-pre.on{background:#fff;color:#0b0c0e;border-color:#fff}
+.cn-pre i{font-size:11px}
+
+/* ═══ 4. КНОПКА ВОЗВРАТА ═══ */
+#nyWake,#nyxWake,#xmWake,#nyChip,#nyBackBtn,#phNyBar{
+  z-index:68!important;padding:0!important;width:36px!important;height:36px!important;border-radius:11px!important;
+  background:var(--cn-s3)!important;border:1px solid var(--cn-ln2)!important;color:var(--cn-t2)!important;
+  display:none;align-items:center!important;justify-content:center!important;font-size:14px!important;box-shadow:0 8px 22px rgba(0,0,0,.5)!important}
+#nyWake span,#nyxWake span,#nyChip span,#nyChip b{display:none!important}
+#nyWake:hover,#nyxWake:hover{color:#fff!important;border-color:rgba(255,255,255,.42)!important}
+body:not(.ny4):not(.nyF):not(.ny-on) #nyWake{display:flex!important}
+
+/* ═══ 5. ТЕЛЕФОН: ДВЕ СТРОКИ, КРУПНЫЕ ЦЕЛИ ═══ */
+@media(max-width:900px){
+  #nyPanel,#nyDock{left:8px!important;right:8px!important;border-radius:13px!important}
+  .nyfBar,.ny4bar,.nyBar{flex-wrap:wrap!important;gap:7px!important;padding:7px 8px!important}
+  .nyfCd,.ny4cd,.nyCd{order:1!important;flex:1 1 auto!important;font-size:11.5px!important}
+  .nyAct,.nyfIco,.ny4ico,.nyIc{order:2!important}
+  #nyRail,.nyfRail,.ny4rail{order:3!important;flex:1 1 100%!important;gap:12px!important;padding:3px 1px 5px!important}
+  #nyPanel input[type=range]{width:84px!important;height:18px!important}
+  #nyPanel input[type=range]::-webkit-slider-thumb{width:14px!important;height:14px!important;margin-top:-5.5px!important}
+  #nyPanel input[type=checkbox]{width:34px!important;height:19px!important}
+  #nyPanel input[type=checkbox]::after{width:13px!important;height:13px!important}
+  #nyPanel input[type=checkbox]:checked::after{left:17px!important}
+  .nyfIco,.ny4ico,.nyIc,.nyAct button,#nySnd{width:32px!important;height:32px!important;min-width:32px!important}
+  .nyfGrid,.ny4grid,.nyGrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))!important;gap:7px!important}
+  .nyfActs,.ny4acts,.nyActs{grid-template-columns:repeat(2,1fr)!important}
+  #cnUntil{display:none}
+}
+@media(min-width:901px){
+  .nyfBar,.ny4bar,.nyBar{flex-wrap:nowrap!important}
+}
+/* прочее в графите */
+#nyGreet div{background:rgba(13,14,16,.95)!important;border-color:var(--cn-ln2)!important}
+#nyGreet h2{background:linear-gradient(90deg,#fff,#dfe4ea 45%,#aeb6bf)!important;-webkit-background-clip:text!important;background-clip:text!important}
+body.gr-mono #nyBack,body.gr-mono #nyFront,body.gr-mono #nyGar,body.gr-mono #nyDeco,body.gr-mono #nyFrost{filter:grayscale(.92) brightness(1.05)!important}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__cnCompact)return;window.__cnCompact=1;
+function H(i){return document.getElementById(i);}
+function put(el,n,v){if(el)try{el.style.setProperty(n,v,'important');}catch(e){}}
+function tone(f){try{if(typeof blip==='function')blip(f||880,.05,'sine',.03);}catch(e){}}
+function hap(){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');}catch(e){}}
+
+/* ═══ 1. ГАСИМ ЧУЖИЕ ПАНЕЛИ НАВСЕГДА ═══ */
+/* их построители выходят, если элемент с таким id уже есть — оставляем пустышки */
+var STOP=['grPanel','lrDock','rcDock','mvView','grGo','mvGo','grSteps'];
+function stubs(){
+  STOP.forEach(function(id){
+    var el=H(id);
+    if(!el){
+      el=document.createElement('div');el.id=id;el.setAttribute('aria-hidden','true');
+      document.body.appendChild(el);
+    }
+    el.style.setProperty('display','none','important');
+    el.style.setProperty('visibility','hidden','important');
+    el.style.setProperty('pointer-events','none','important');
+    if(el.parentNode&&el.parentNode!==document.body&&id!=='mvView')document.body.appendChild(el);
+  });
+  ['lrToggle','rcToggle','mvToggle','lrPanel','rcPanel'].forEach(function(id){
+    var el=H(id);if(el)el.style.setProperty('display','none','important');
+  });
+}
+
+/* ═══ 2. ПОНЯТНЫЕ ПОДПИСИ ═══ */
+var MAP=[
+  {re:/количество/i,      tx:'Снежинок',   ic:'fa-snowflake',  tip:'Сколько снежинок летит на экране'},
+  {re:/скорость/i,        tx:'Скорость',   ic:'fa-gauge-high', tip:'Как быстро падает снег'},
+  {re:/ветер|ветер/i,     tx:'Ветер',      ic:'fa-wind',       tip:'Снос снега вбок: минус — влево, плюс — вправо'},
+  {re:/размер/i,          tx:'Размер',     ic:'fa-up-right-and-down-left-from-center',tip:'Крупность снежинок'},
+  {re:/свечени/i,         tx:'Свечение',   ic:'fa-sun',        tip:'Мягкое сияние фона и блёсток'},
+  {re:/глубина|резкост/i, tx:'Резкость',   ic:'fa-circle-half-stroke',tip:'Размытие дальнего снега для глубины'},
+  {re:/мерцан/i,          tx:'Мерцание',   ic:'fa-wave-square',tip:'Период мигания лампочек гирлянды'},
+  {re:/лампоч/i,          tx:'Лампочки',   ic:'fa-lightbulb',  tip:'Сколько лампочек на гирлянде'},
+  {re:/палитр|цвета/i,    tx:'Цвета',      ic:'fa-palette',    tip:'Готовая цветовая схема праздника'},
+  {re:/^снег/i,           tx:'Снег',       ic:'fa-snowflake',  tip:'Включить или выключить снег'},
+  {re:/гирлянд/i,         tx:'Гирлянда',   ic:'fa-lightbulb',  tip:'Гирлянда под шапкой'},
+  {re:/сияни/i,           tx:'Сияние',     ic:'fa-star',       tip:'Полярное сияние на фоне'},
+  {re:/иней|мороз/i,      tx:'Иней',       ic:'fa-asterisk',   tip:'Морозные узоры по краям экрана'},
+  {re:/ветк/i,            tx:'Ветки',      ic:'fa-tree',       tip:'Еловые ветки с шарами по углам'},
+  {re:/акцент/i,          tx:'Акцент',     ic:'fa-droplet',    tip:'Главный цвет гирлянды'},
+  {re:/тепло/i,           tx:'Тепло',      ic:'fa-fire',       tip:'Второй, тёплый цвет гирлянды'}
+];
+function blocks(){
+  var p=H('nyPanel')||H('nyDock');if(!p)return [];
+  return Array.prototype.filter.call(p.querySelectorAll('div'),function(d){
+    var s=d.querySelector(':scope > span');
+    if(!s)return false;
+    return !!d.querySelector('input,select,.nyfSt,.ny4st,.nyStep');
+  });
+}
+function decorate(){
+  var p=H('nyPanel')||H('nyDock');if(!p)return;
+  blocks().forEach(function(d){
+    var s=d.querySelector(':scope > span');if(!s)return;
+    var raw=(s.textContent||'').replace(/\s+/g,' ').trim();
+    var val=s.querySelector('b');
+    var name=raw.replace(val?(val.textContent||''):'','').trim();
+    var m=null;
+    for(var i=0;i<MAP.length;i++){if(MAP[i].re.test(name)){m=MAP[i];break;}}
+    if(!m)return;
+    if(d.dataset.cnLabel===m.tx&&s.querySelector('.cn-ico'))return;
+    d.dataset.cnLabel=m.tx;
+    d.title=m.tip;
+    s.innerHTML='<i class="fas '+m.ic+' cn-ico"></i>'+m.tx+(val?' <b>'+val.textContent+'</b>':'');
+    var inp=d.querySelector('input[type=range]');
+    if(inp)fill(inp);
+  });
+  var cd=p.querySelector('#nyCd');
+  if(cd&&!H('cnUntil')){
+    var em=document.createElement('em');em.id='cnUntil';em.textContent='до 2027';
+    cd.parentNode.appendChild(em);
+  }
+  presets();hint();
+}
+function fill(i){
+  var a=+i.min||0,b=+i.max||100,v=+i.value||0;
+  var f=((v-a)/(b-a)*100).toFixed(1)+'%';
+  i.style.setProperty('--f',f);i.style.setProperty('--fill',f);
+}
+
+/* ═══ 3. ПОДСКАЗКА И ГОТОВЫЕ РЕЖИМЫ ═══ */
+function body(){
+  var p=H('nyPanel')||H('nyDock');if(!p)return null;
+  return p.querySelector('.nyfBody,.ny4body,.nyBody');
+}
+function hint(){
+  var b=body();if(!b||H('cnHint'))return;
+  var h=document.createElement('div');h.id='cnHint';
+  h.innerHTML='<i class="fas fa-circle-info"></i><div>Двигай ползунки — картинка меняется сразу. Кнопка <b>⏻</b> справа выключает весь праздник и возвращает обычный вид.</div>';
+  b.insertBefore(h,b.firstChild);
+}
+var PRE={
+  calm:{n:'Тихо',ic:'fa-feather',v:{count:90,speed:40,wind:0,size:85,glow:28,dof:60,tw:3.4,bulbs:22},on:{snow:1,garland:1,aurora:1,frost:1,deco:0}},
+  normal:{n:'Обычно',ic:'fa-snowflake',v:{count:200,speed:65,wind:8,size:100,glow:55,dof:45,tw:2.6,bulbs:30},on:{snow:1,garland:1,aurora:1,frost:1,deco:1}},
+  storm:{n:'Метель',ic:'fa-wind',v:{count:420,speed:150,wind:55,size:130,glow:82,dof:22,tw:1.2,bulbs:44},on:{snow:1,garland:1,aurora:1,frost:1,deco:1}}
+};
+function presets(){
+  var b=body();if(!b||H('cnPresets'))return;
+  var w=document.createElement('div');w.id='cnPresets';
+  Object.keys(PRE).forEach(function(k){
+    var p=PRE[k],btn=document.createElement('button');
+    btn.type='button';btn.className='cn-pre';btn.dataset.p=k;
+    btn.innerHTML='<i class="fas '+p.ic+'"></i> '+p.n;
+    btn.title='Готовый режим «'+p.n+'» — настройки применяются сразу';
+    btn.addEventListener('click',function(){
+      applyPreset(k);
+      Array.prototype.forEach.call(w.children,function(x){x.classList.toggle('on',x===btn);});
+      tone(1040);hap();
+    });
+    w.appendChild(btn);
+  });
+  var h=H('cnHint');
+  if(h&&h.nextSibling)b.insertBefore(w,h.nextSibling);else b.insertBefore(w,b.firstChild);
+}
+function ctlByKey(k){
+  var p=H('nyPanel')||H('nyDock');if(!p)return null;
+  var d=p.querySelector('[data-k="'+k+'"]');
+  return d?d.querySelector('input'):null;
+}
+function ctlByName(re){
+  var found=null;
+  blocks().forEach(function(d){
+    if(found)return;
+    var s=d.querySelector(':scope > span');if(!s)return;
+    if(re.test(s.textContent||'')){
+      var i=d.querySelector('input[type=checkbox],input[type=range],select');
+      if(i)found=i;
+    }
+  });
+  return found;
+}
+function fire(el,type){try{el.dispatchEvent(new Event(type,{bubbles:true}));}catch(e){}}
+function applyPreset(k){
+  var p=PRE[k];if(!p)return;
+  var power=H('nyPow');
+  var on=document.body.classList.contains('ny4')||document.body.classList.contains('nyF')||document.body.classList.contains('ny-on');
+  if(!on&&power)try{power.click();}catch(e){}
+  Object.keys(p.v).forEach(function(key){
+    var el=ctlByKey(key);
+    if(!el)return;
+    el.value=p.v[key];fill(el);fire(el,'input');fire(el,'change');
+  });
+  var names={snow:/^снег|Снег/i,garland:/Гирлянда/i,aurora:/Сияние/i,frost:/Иней/i,deco:/Ветки/i};
+  Object.keys(p.on).forEach(function(key){
+    var el=ctlByName(names[key]);
+    if(el&&el.type==='checkbox'&&el.checked!==!!p.on[key]){el.checked=!!p.on[key];fire(el,'change');}
+  });
+  var bulbCtl=null;
+  blocks().forEach(function(d){
+    var s=d.querySelector(':scope > span');
+    if(s&&/Лампочки/i.test(s.textContent||''))bulbCtl=d;
+  });
+  if(bulbCtl){
+    var b=bulbCtl.querySelector('b'),minus=bulbCtl.querySelector('button[data-d="-2"],button');
+    var btns=bulbCtl.querySelectorAll('button');
+    if(b&&btns.length>=2){
+      var cur=parseInt(b.textContent,10)||30,diff=p.v.bulbs-cur,steps=Math.round(Math.abs(diff)/2);
+      var btn=diff>0?btns[1]:btns[0];
+      for(var i=0;i<steps;i++)try{btn.click();}catch(e){}
+    }
+  }
+  setTimeout(decorate,60);
+}
+
+/* ═══ 4. ГЕОМЕТРИЯ: НАВИГАЦИЯ → ПОИСК → ПРАЗДНИК ═══ */
+var busy=false;
+function layout(){
+  if(busy)return;busy=true;
+  try{
+    var nav=document.querySelector('body > nav'),bar=H('fcxBar'),play=H('playSection');
+    var panel=H('nyPanel')||H('nyDock');
+    var nh=0,bh=0,ph=0;
+    if(nav){
+      put(nav,'display','block');put(nav,'visibility','visible');put(nav,'opacity','1');
+      put(nav,'bottom','0px');put(nav,'z-index','80');
+      nh=Math.round(nav.getBoundingClientRect().height)||56;
+    }
+    var onPlay=!!play&&play.classList.contains('active');
+    if(bar){
+      put(bar,'display',onPlay?'block':'none');
+      put(bar,'bottom',nh+'px');put(bar,'z-index','70');
+      if(onPlay&&bar.getBoundingClientRect().height>1)bh=Math.round(bar.getBoundingClientRect().height);
+    }
+    var lift=nh+bh+8;
+    if(panel){
+      var visible=getComputedStyle(panel).display!=='none'&&panel.getBoundingClientRect().height>1;
+      put(panel,'bottom',lift+'px');put(panel,'z-index','66');
+      if(visible)ph=Math.round(panel.getBoundingClientRect().height)+10;
+    }
+    ['nyWake','nyxWake','xmWake','nyChip','nyBackBtn','phNyBar'].forEach(function(id){
+      var el=H(id);
+      if(el&&getComputedStyle(el).display!=='none')put(el,'bottom',lift+'px');
+    });
+    put(document.body,'padding-bottom',(nh+bh+ph+22)+'px');
+    if(play)put(play,'padding-bottom','0px');
+    document.documentElement.style.setProperty('--nyDock',ph+'px');
+    document.documentElement.style.setProperty('--phNavH',nh+'px');
+    document.documentElement.style.setProperty('--phDockH',bh+'px');
+  }catch(e){}
+  busy=false;
+}
+
+/* ═══ 5. ЖИЗНЕННЫЙ ЦИКЛ ═══ */
+var decorating=false;
+function safeDecorate(){
+  if(decorating)return;decorating=true;
+  try{stubs();decorate();}catch(e){}
+  decorating=false;
+}
+function boot(){
+  var p=H('nyPanel')||H('nyDock');
+  if(!p||!document.querySelector('body > nav'))return false;
+  stubs();safeDecorate();layout();
+  if(window.MutationObserver&&!p.__cnObs){
+    p.__cnObs=true;
+    new MutationObserver(function(){safeDecorate();layout();}).observe(p,{childList:true,subtree:true});
+  }
+  p.addEventListener('input',function(e){
+    if(e.target&&e.target.type==='range')fill(e.target);
+  });
+  return true;
+}
+var tries=0;
+(function init(){if(boot())return;if(++tries<90)setTimeout(init,200);})();
+
+var rt=null;
+function soon(){clearTimeout(rt);rt=setTimeout(function(){stubs();safeDecorate();layout();},110);}
+addEventListener('resize',soon);
+addEventListener('orientationchange',function(){setTimeout(function(){safeDecorate();layout();},320);});
+var _ss=window.showSection;
+if(typeof _ss==='function'){
+  window.showSection=function(n){
+    var r=_ss.apply(this,arguments);
+    try{stubs();safeDecorate();layout();setTimeout(layout,150);}catch(e){}
+    return r;
+  };
+}
+if(window.ResizeObserver){
+  var ro=new ResizeObserver(function(){layout();});
+  var nav=document.querySelector('body > nav');if(nav)ro.observe(nav);
+  var bar=H('fcxBar');if(bar)ro.observe(bar);
+  var p=H('nyPanel')||H('nyDock');if(p)ro.observe(p);
+}
+setInterval(function(){stubs();safeDecorate();layout();},800);
+[250,900,2000,4000].forEach(function(ms){setTimeout(function(){stubs();safeDecorate();layout();},ms);});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')soon();});
+})();
+</script>
 </body>
 </html>
