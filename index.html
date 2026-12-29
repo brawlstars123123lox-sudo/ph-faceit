@@ -14739,5 +14739,1647 @@ if(typeof _lt==='function'){
 setTimeout(function(){try{if(curTour&&H('tourDetailView')&&H('tourDetailView').style.display!=='none')render();}catch(e){}},900);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · ТУРНИРНАЯ АРЕНА «TOURNAMENT ARENA»
+     Вставь ЦЕЛИКОМ самым последним блоком перед </body>. Ничего не удаляй.
+
+     • Сетка стала деревом: SVG-соединители, раунды с прогрессом, сеялки,
+       аватары, уровни, ELO, счёт, карта, статус и подсветка твоего пути.
+     • ЛОББИ: кнопка «Создать лобби» в матче создаёт настоящее лобби в БД,
+       зовёт соперника, открывает вкладку «Играть» и ведёт матч до результата.
+       Результат из лобби сам возвращается в сетку и двигает победителя дальше.
+     • «С кем я играл»: карточка моих встреч + журнал всех матчей турнира
+       с соперниками, счётом, картой, временем и профилями в один тап.
+     • Карточка матча открывает подробную панель: составы, код комнаты,
+       счёт, история, выбор победителя и откат для админа.
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+:root{
+  --ta-bg:#07080a;--ta-s0:#0b0d10;--ta-s1:#12151a;--ta-s2:#181c22;--ta-s3:#20252c;--ta-s4:#2b323b;
+  --ta-ln:rgba(255,255,255,.085);--ta-ln2:rgba(255,255,255,.18);
+  --ta-tx:#f2f5f8;--ta-t2:#a8b1bb;--ta-t3:#7a838e;
+  --ta-gold:#ffc247;--ta-gold2:#ffe6a3;--ta-live:#22d3ee;--ta-win:#2fe07a;--ta-loss:#ff4d5e;
+  --ta-me:#ff6a1f;--ta-bye:#a78bfa;--ta-info:#5aa9e6;--ta-warn:#f5b544;
+  --taTop:62px;
+}
+#taRoot{font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ta-tx);display:flex;flex-direction:column;gap:14px;min-width:0}
+#taRoot *{box-sizing:border-box}
+#taRoot button,#taRoot input,#taRoot select{font-family:inherit}
+.ta-card{background:linear-gradient(180deg,var(--ta-s2),var(--ta-s1));border:1px solid var(--ta-ln);border-radius:16px;position:relative;overflow:hidden}
+.ta-cap{font-size:9.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--ta-t3);display:flex;align-items:center;gap:7px}
+.ta-cap i{color:var(--ta-gold);font-size:11px}
+.ta-sp{flex:1 1 auto;min-width:4px}
+
+/* ── шапка ── */
+.ta-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ta-back{width:40px;height:40px;flex:0 0 40px;border-radius:12px;border:1px solid var(--ta-ln2);background:var(--ta-s3);color:var(--ta-t2);cursor:pointer;font-size:14px;transition:.18s;display:flex;align-items:center;justify-content:center}
+.ta-back:hover{background:var(--ta-s4);color:#fff;border-color:rgba(255,194,71,.5)}
+.ta-ttl{flex:1;min-width:190px}
+.ta-ttl h2{font-size:21px;font-weight:900;letter-spacing:-.025em;line-height:1.15;overflow:hidden;text-overflow:ellipsis}
+.ta-ttl .sub{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.ta-chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:99px;border:1px solid var(--ta-ln);background:rgba(255,255,255,.05);color:var(--ta-t2);white-space:nowrap}
+.ta-chip.reg{color:var(--ta-warn);border-color:rgba(245,181,68,.42);background:rgba(245,181,68,.1)}
+.ta-chip.live{color:var(--ta-live);border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.1)}
+.ta-chip.fin{color:var(--ta-win);border-color:rgba(47,224,122,.42);background:rgba(47,224,122,.1)}
+.ta-chip.can{color:var(--ta-loss);border-color:rgba(255,77,94,.42);background:rgba(255,77,94,.1)}
+.ta-chip.team{color:var(--ta-live);border-color:rgba(34,211,238,.35)}
+.ta-chip.gold{color:var(--ta-gold);border-color:rgba(255,194,71,.45);background:rgba(255,194,71,.1)}
+.ta-prize{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:15px;flex-shrink:0;border:1px solid rgba(255,194,71,.45);
+  background:radial-gradient(120% 140% at 0% 0%,rgba(255,194,71,.2),transparent 60%),linear-gradient(135deg,rgba(255,194,71,.1),rgba(255,106,31,.08))}
+.ta-prize i{color:var(--ta-gold);font-size:15px;filter:drop-shadow(0 0 10px rgba(255,194,71,.7))}
+.ta-prize b{font-size:22px;font-weight:900;color:var(--ta-gold2);letter-spacing:-.02em;line-height:1}
+.ta-prize span{font-size:9px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:#c2a878;line-height:1.3}
+
+/* ── вызов в лобби ── */
+.ta-call{display:flex;align-items:center;gap:13px;padding:14px 16px;flex-wrap:wrap;border-color:rgba(34,211,238,.5)!important;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(34,211,238,.16),transparent 58%),linear-gradient(180deg,var(--ta-s2),var(--ta-s1))!important;
+  animation:taCall 2.6s ease-in-out infinite}
+@keyframes taCall{0%,100%{box-shadow:0 0 0 0 rgba(34,211,238,.28)}50%{box-shadow:0 0 0 8px rgba(34,211,238,0)}}
+.ta-call .ic{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#032430;
+  background:linear-gradient(145deg,#9beeff,#22d3ee 55%,#0e7490);box-shadow:0 0 22px rgba(34,211,238,.45)}
+.ta-call .tx{flex:1;min-width:180px}
+.ta-call .tx b{display:block;font-size:14px;font-weight:900}
+.ta-call .tx span{display:block;font-size:11.5px;color:var(--ta-t2);margin-top:3px;line-height:1.45}
+
+/* ── прогресс ── */
+.ta-prog{padding:14px 16px}
+.ta-prog .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.ta-prog .row b{font-size:13px;font-weight:800}
+.ta-prog .row span{font-size:11.5px;color:var(--ta-t3)}
+.ta-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.ta-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff6a1f,var(--ta-gold),var(--ta-win));box-shadow:0 0 12px rgba(255,194,71,.45);transition:width .55s cubic-bezier(.22,1,.36,1)}
+.ta-steps{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}
+.ta-step{flex:1 1 92px;min-width:82px;padding:8px 10px;border-radius:11px;border:1px solid var(--ta-ln);background:rgba(255,255,255,.03);text-align:center}
+.ta-step b{display:block;font-size:10.5px;font-weight:800;color:var(--ta-t2)}
+.ta-step span{display:block;font-size:9.5px;color:var(--ta-t3);margin-top:2px;font-variant-numeric:tabular-nums}
+.ta-step.done{border-color:rgba(47,224,122,.38);background:rgba(47,224,122,.07)}
+.ta-step.done b{color:var(--ta-win)}
+.ta-step.now{border-color:rgba(34,211,238,.48);background:rgba(34,211,238,.08)}
+.ta-step.now b{color:var(--ta-live)}
+
+/* ── тулбар ── */
+.ta-toolbar{position:sticky;top:var(--taTop);z-index:26;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 11px;border-radius:14px;
+  border:1px solid var(--ta-ln2);background:linear-gradient(180deg,rgba(24,28,34,.97),rgba(11,13,16,.98));
+  backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);box-shadow:0 12px 30px rgba(0,0,0,.55)}
+.ta-seg{display:flex;gap:2px;padding:3px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid var(--ta-ln)}
+.ta-seg button{padding:7px 12px;border-radius:8px;border:0;background:none;color:var(--ta-t3);font-size:11px;font-weight:800;cursor:pointer;transition:.18s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ta-seg button:hover{color:var(--ta-tx)}
+.ta-seg button.on{background:var(--ta-s4);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.ta-seg button.on i{color:var(--ta-gold)}
+.ta-zoom{display:flex;align-items:center;gap:7px;padding:4px 9px;border-radius:11px;border:1px solid var(--ta-ln);background:rgba(255,255,255,.04)}
+.ta-zoom button{width:25px;height:25px;border-radius:7px;border:1px solid var(--ta-ln);background:var(--ta-s3);color:var(--ta-tx);font-size:13px;font-weight:900;cursor:pointer;line-height:1;padding:0;transition:.16s}
+.ta-zoom button:hover{background:var(--ta-s4);border-color:rgba(255,194,71,.5)}
+.ta-zoom b{font-size:10.5px;font-weight:800;color:var(--ta-gold);min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
+#taRoot input[type=range]{-webkit-appearance:none;appearance:none;width:88px;height:18px;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;cursor:pointer;--f:50%}
+#taRoot input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:linear-gradient(90deg,#ff6a1f,var(--ta-gold) var(--f),rgba(255,255,255,.14) var(--f))}
+#taRoot input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;margin-top:-5px;border:0;background:radial-gradient(circle at 34% 30%,#fff,#ffd76a 62%,#ffab2e);box-shadow:0 0 0 3px rgba(255,194,71,.16),0 2px 5px rgba(0,0,0,.6)}
+#taRoot input[type=range]::-moz-range-track{height:4px;border-radius:99px;background:rgba(255,255,255,.14)}
+#taRoot input[type=range]::-moz-range-progress{height:4px;border-radius:99px;background:linear-gradient(90deg,#ff6a1f,var(--ta-gold))}
+#taRoot input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#ffd76a}
+.ta-tg{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:var(--ta-t2);cursor:pointer;white-space:nowrap;padding:5px 9px;border-radius:10px;border:1px solid transparent;transition:.16s}
+.ta-tg:hover{background:rgba(255,255,255,.045);color:var(--ta-tx)}
+.ta-tg input{appearance:none;-webkit-appearance:none;width:32px;height:18px;border-radius:99px;padding:0!important;flex:0 0 auto;background:var(--ta-s4)!important;border:1px solid var(--ta-ln2)!important;position:relative;cursor:pointer;transition:.2s;box-shadow:none!important}
+.ta-tg input::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--ta-t3);transition:.2s}
+.ta-tg input:checked{background:linear-gradient(90deg,#ff6a1f,var(--ta-gold))!important;border-color:transparent!important}
+.ta-tg input:checked::after{left:16px;background:#fff}
+.ta-act{padding:8px 12px;border-radius:10px;border:1px solid var(--ta-ln2);background:var(--ta-s3);color:var(--ta-tx);font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.16s;white-space:nowrap}
+.ta-act:hover{background:var(--ta-s4);border-color:rgba(255,194,71,.5)}
+.ta-act:active{transform:scale(.96)}
+.ta-act.hot{background:linear-gradient(135deg,#ff7a2f,#e84000);border-color:transparent;color:#fff;box-shadow:0 0 18px rgba(255,106,31,.3)}
+.ta-act.gold{background:linear-gradient(135deg,#ffd071,var(--ta-gold));border-color:transparent;color:#2a1a02}
+.ta-act.cyan{background:linear-gradient(135deg,#7ee8ff,#22d3ee);border-color:transparent;color:#032430;box-shadow:0 0 18px rgba(34,211,238,.3)}
+.ta-act.bad{background:rgba(255,77,94,.14);border-color:rgba(255,77,94,.45);color:#ffb9bd}
+.ta-act:disabled{opacity:.42;cursor:not-allowed}
+.ta-snd{width:34px;height:34px;flex:0 0 34px;border-radius:10px;border:1px solid rgba(255,194,71,.4);background:rgba(255,194,71,.12);color:var(--ta-gold);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:.18s;padding:0}
+.ta-snd.off{border-color:var(--ta-ln2);background:var(--ta-s3);color:var(--ta-t3)}
+
+/* ── легенда ── */
+.ta-legend{display:flex;gap:7px;flex-wrap:wrap;padding:0 2px}
+.ta-lg{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:var(--ta-t3);padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.035);border:1px solid var(--ta-ln)}
+.ta-lg i{width:8px;height:8px;border-radius:3px;flex:0 0 8px}
+.ta-lg.f i{background:var(--ta-win)}.ta-lg.l i{background:var(--ta-live);box-shadow:0 0 8px var(--ta-live)}
+.ta-lg.r i{background:var(--ta-t3)}.ta-lg.w i{background:transparent;border:1.5px dashed var(--ta-t3)}
+.ta-lg.b i{background:var(--ta-bye)}.ta-lg.m i{background:var(--ta-me);box-shadow:0 0 8px var(--ta-me)}
+
+/* ── полотно ── */
+.ta-vp{overflow:auto;max-height:min(74vh,760px);border-radius:16px;border:1px solid var(--ta-ln);
+  background:radial-gradient(70% 60% at 10% 0%,rgba(255,194,71,.06),transparent 60%),
+  radial-gradient(60% 55% at 92% 8%,rgba(34,211,238,.05),transparent 60%),
+  repeating-linear-gradient(115deg,rgba(255,255,255,.014) 0 2px,transparent 2px 16px),
+  linear-gradient(180deg,var(--ta-s1),var(--ta-s0));
+  scrollbar-width:thin;scrollbar-color:rgba(255,194,71,.6) rgba(255,255,255,.05);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ta-vp::-webkit-scrollbar{width:9px;height:9px}
+.ta-vp::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px}
+.ta-vp::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--ta-gold),#ff6a1f);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+.ta-vp::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#ffe6a3,#ff8a3d);background-clip:padding-box}
+.ta-vp::-webkit-scrollbar-corner{background:transparent}
+.ta-size{position:relative}
+.ta-stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.ta-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.ta-cn{fill:none;stroke:rgba(255,255,255,.16);stroke-width:1.6}
+.ta-cn.won{stroke:url(#taWin);stroke-width:2.4}
+.ta-cn.mine{stroke:url(#taMine);stroke-width:2.6}
+.ta-cn.gold{stroke:rgba(255,194,71,.7);stroke-width:2.4}
+.ta-rh{position:absolute;text-align:center;padding:8px 6px;border-radius:11px;border:1px solid var(--ta-ln);background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015))}
+.ta-rh b{display:block;font-size:12.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--ta-tx)}
+.ta-rh span{display:block;font-size:9.5px;color:var(--ta-t3);margin-top:3px;font-weight:700;font-variant-numeric:tabular-nums}
+.ta-rh.now{border-color:rgba(34,211,238,.45);background:linear-gradient(180deg,rgba(34,211,238,.14),rgba(34,211,238,.03))}
+.ta-rh.now b{color:var(--ta-live)}
+.ta-rh.fin{border-color:rgba(255,194,71,.45);background:linear-gradient(180deg,rgba(255,194,71,.14),rgba(255,194,71,.03))}
+.ta-rh.fin b{color:var(--ta-gold)}
+.ta-rh u{display:block;height:3px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden;position:relative;text-decoration:none}
+.ta-rh u s{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--ta-win),#9ff5c4);text-decoration:none}
+
+/* ── карточка матча ── */
+.ta-m{position:absolute;border-radius:12px;border:1px solid var(--ta-ln);overflow:hidden;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,var(--ta-s2),var(--ta-s1));box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;
+  transition:box-shadow .22s,border-color .22s,opacity .25s,transform .2s;animation:taIn .42s cubic-bezier(.22,1,.36,1) both}
+@keyframes taIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ta-m::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ta-s4);transition:.22s}
+.ta-m:hover{border-color:var(--ta-ln2);box-shadow:0 14px 30px rgba(0,0,0,.6);z-index:4;transform:translateY(-2px)}
+.ta-m.fin::before{background:linear-gradient(180deg,var(--ta-win),#12833f)}
+.ta-m.ready::before{background:linear-gradient(180deg,var(--ta-gold),#ff6a1f)}
+.ta-m.live::before{background:linear-gradient(180deg,var(--ta-live),#0e7490);box-shadow:0 0 12px rgba(34,211,238,.6)}
+.ta-m.live{border-color:rgba(34,211,238,.45);animation:taIn .42s cubic-bezier(.22,1,.36,1) both,taLive 2.4s ease-in-out infinite}
+@keyframes taLive{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 0 rgba(34,211,238,.3)}50%{box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 7px rgba(34,211,238,0)}}
+.ta-m.bye::before{background:linear-gradient(180deg,var(--ta-bye),#5b3fb8)}
+.ta-m.mine{border-color:rgba(255,106,31,.62);box-shadow:0 0 0 1px rgba(255,106,31,.26),0 8px 24px rgba(255,106,31,.14)}
+.ta-m.mine::before{background:linear-gradient(180deg,var(--ta-me),#e84000)}
+.ta-m.dim{opacity:.34}
+.ta-m.dim:hover{opacity:1}
+.ta-m.flash{animation:taFlash 1s ease-out}
+@keyframes taFlash{0%{box-shadow:0 0 0 0 rgba(47,224,122,.6)}100%{box-shadow:0 0 0 18px rgba(47,224,122,0)}}
+.ta-mh{display:flex;align-items:center;gap:6px;padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.055);background:rgba(0,0,0,.24);flex:0 0 auto}
+.ta-no{font-family:ui-monospace,SFMono-Regular,monospace;font-size:9.5px;font-weight:800;color:var(--ta-t3)}
+.ta-you{font-size:7.5px;font-weight:900;letter-spacing:.1em;padding:2px 6px;border-radius:99px;background:linear-gradient(135deg,var(--ta-me),#e84000);color:#fff}
+.ta-st{margin-left:auto;font-size:8px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--ta-t3);white-space:nowrap}
+.ta-st.fin{background:rgba(47,224,122,.16);color:#8df3b6}
+.ta-st.live{background:rgba(34,211,238,.18);color:#9beeff}
+.ta-st.ready{background:rgba(255,194,71,.16);color:#ffdf9c}
+.ta-st.bye{background:rgba(167,139,250,.18);color:#cdbdff}
+.ta-row{display:flex;align-items:center;gap:7px;padding:5px 8px;position:relative;transition:background .18s;min-width:0;flex:1 1 auto}
+.ta-row+.ta-row{border-top:1px solid rgba(255,255,255,.05)}
+.ta-seed{width:18px;height:18px;flex:0 0 18px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid var(--ta-ln);font-size:8.5px;font-weight:900;color:var(--ta-t3);display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.ta-av{flex:0 0 auto;display:inline-flex;line-height:0}
+.ta-av .av{border-radius:7px!important}
+.ta-nm{flex:1;min-width:0;font-size:11.5px;font-weight:700;color:var(--ta-t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.ta-nm .tag{font-family:ui-monospace,monospace;font-size:9px;font-weight:800;color:var(--ta-live);flex:0 0 auto}
+.ta-nm .lv{flex:0 0 auto;display:inline-flex;line-height:0}
+.ta-nm .elo{font-size:9px;color:var(--ta-t3);font-weight:700;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.ta-row.win{background:linear-gradient(90deg,rgba(47,224,122,.14),rgba(47,224,122,.02))}
+.ta-row.win .ta-nm{color:#fff;font-weight:800}
+.ta-row.win .ta-seed{background:rgba(47,224,122,.2);border-color:rgba(47,224,122,.45);color:#8df3b6}
+.ta-row.lose{opacity:.48}
+.ta-row.lose .ta-nm{text-decoration:line-through;text-decoration-color:rgba(255,77,94,.6)}
+.ta-row.me .ta-nm{color:#ffb27a}
+.ta-row.tbd .ta-nm{color:var(--ta-t3);font-style:italic;font-weight:600}
+.ta-row.tbd .ta-seed{border-style:dashed;background:none}
+.ta-res{width:19px;height:19px;flex:0 0 19px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;background:rgba(255,255,255,.05);color:var(--ta-t3)}
+.ta-res.w{background:var(--ta-win);color:#04220f}
+.ta-res.l{background:rgba(255,77,94,.2);color:#ff9aa4}
+.ta-pick{flex:0 0 auto;width:22px;height:19px;border-radius:6px;border:1px solid rgba(47,224,122,.45);background:rgba(47,224,122,.12);color:#8df3b6;font-size:9px;cursor:pointer;transition:.16s;padding:0;display:flex;align-items:center;justify-content:center}
+.ta-pick:hover{background:var(--ta-win);color:#04220f;border-color:transparent;box-shadow:0 0 12px rgba(47,224,122,.5)}
+.ta-stack{display:flex;flex:0 0 auto}
+.ta-stack .av{margin-left:-5px;border:1.5px solid var(--ta-s2)}
+.ta-stack .av:first-child{margin-left:0}
+.ta-mf{display:flex;align-items:center;gap:5px;padding:4px 7px;border-top:1px solid rgba(255,255,255,.055);background:rgba(0,0,0,.2);flex:0 0 auto}
+.ta-mb{flex:1;min-width:0;padding:5px 7px;border-radius:7px;border:1px solid var(--ta-ln2);background:rgba(255,255,255,.05);color:var(--ta-t2);font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:.16s;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden}
+.ta-mb:hover{background:rgba(255,255,255,.11);color:#fff;border-color:var(--ta-ln2)}
+.ta-mb.lobby{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.14);color:#9beeff}
+.ta-mb.lobby:hover{background:var(--ta-live);color:#032430;border-color:transparent;box-shadow:0 0 14px rgba(34,211,238,.45)}
+.ta-mb.open{border-color:rgba(47,224,122,.45);background:rgba(47,224,122,.12);color:#8df3b6}
+.ta-mb.open:hover{background:var(--ta-win);color:#04220f;border-color:transparent}
+.ta-mi{width:24px;height:22px;flex:0 0 24px;border-radius:7px;border:1px solid var(--ta-ln);background:rgba(255,255,255,.04);color:var(--ta-t3);font-size:9.5px;cursor:pointer;padding:0;transition:.16s}
+.ta-mi:hover{color:#fff;border-color:var(--ta-ln2)}
+.ta-mmeta{flex:1;min-width:0;font-size:9px;color:var(--ta-t3);display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap}
+.ta-mmeta b{color:var(--ta-t2);font-variant-numeric:tabular-nums}
+.ta-m.compact .ta-nm{font-size:10.5px}
+.ta-m.compact .ta-row{padding:3px 7px}
+.ta-m.compact .ta-mh{padding:3px 7px}
+.ta-m.compact .ta-mf{padding:3px 6px}
+
+/* ── чемпион ── */
+.ta-champ{position:absolute;border-radius:14px;overflow:hidden;border:1px solid rgba(255,194,71,.55);
+  background:radial-gradient(120% 130% at 0% 0%,rgba(255,194,71,.22),transparent 60%),linear-gradient(180deg,#221a0c,#14100a);
+  box-shadow:0 0 34px rgba(255,194,71,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px;text-align:center}
+.ta-champ::after{content:'';position:absolute;top:0;bottom:0;width:44px;left:-60px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.3),transparent);transform:skewX(-18deg);animation:taShine 3.8s ease-in-out infinite}
+@keyframes taShine{0%,58%{left:-60px}88%,100%{left:130%}}
+.ta-champ .cup{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#ffe9a3,var(--ta-gold) 48%,#ff6a1f);display:flex;align-items:center;justify-content:center;font-size:18px;color:#2a1500;box-shadow:0 0 22px rgba(255,194,71,.5)}
+.ta-champ .lb{font-size:8px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:#c2a878}
+.ta-champ .nm{font-size:13.5px;font-weight:900;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px;justify-content:center}
+.ta-champ .pz{font-size:12px;font-weight:900;color:var(--ta-gold);display:flex;align-items:center;gap:5px}
+.ta-champ.empty{border-style:dashed;border-color:var(--ta-ln2);background:rgba(255,255,255,.02);box-shadow:none}
+.ta-champ.empty::after{display:none}
+.ta-champ.empty .cup{background:var(--ta-s3);color:var(--ta-t3);box-shadow:none}
+.ta-champ.empty .nm{color:var(--ta-t3);font-size:11px;font-weight:700}
+
+/* ── раунды / список ── */
+.ta-rnav{display:flex;gap:8px;flex-wrap:wrap}
+.ta-rchip{padding:8px 13px;border-radius:11px;border:1px solid var(--ta-ln);background:rgba(255,255,255,.04);color:var(--ta-t2);font-size:11.5px;font-weight:800;cursor:pointer;transition:.18s;display:flex;align-items:center;gap:7px}
+.ta-rchip:hover{border-color:var(--ta-ln2);color:#fff}
+.ta-rchip.on{background:linear-gradient(135deg,rgba(255,194,71,.2),rgba(255,106,31,.07));border-color:rgba(255,194,71,.55);color:var(--ta-gold2)}
+.ta-rchip u{text-decoration:none;font-size:9.5px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.09);color:var(--ta-t3);font-variant-numeric:tabular-nums}
+.ta-rchip.on u{background:rgba(255,194,71,.26);color:#ffe6a3}
+.ta-nav{display:flex;align-items:center;gap:9px}
+.ta-nav button{width:38px;height:38px;border-radius:11px;border:1px solid var(--ta-ln2);background:var(--ta-s3);color:var(--ta-tx);cursor:pointer;font-size:13px;transition:.16s}
+.ta-nav button:hover:not(:disabled){background:var(--ta-s4);border-color:rgba(255,194,71,.5)}
+.ta-nav button:disabled{opacity:.35;cursor:not-allowed}
+.ta-nav .lbl{flex:1;text-align:center;font-size:15px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.ta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:11px}
+.ta-grid .ta-m,.ta-list .ta-m{position:relative;left:auto!important;top:auto!important;width:auto!important;height:auto!important;min-height:112px;animation-delay:0ms!important}
+.ta-list{display:flex;flex-direction:column;gap:14px}
+.ta-lgroup .h{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.ta-lgroup .h b{font-size:13px;font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+.ta-lgroup .h span{font-size:10.5px;color:var(--ta-t3);font-weight:700}
+.ta-lgroup .h:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(255,194,71,.35),transparent)}
+
+/* ── мои встречи ── */
+.ta-sec{padding:15px}
+.ta-sec .h{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+.ta-sec .h b{font-size:14px;font-weight:800}
+.ta-my{border-color:rgba(255,106,31,.42)!important;background:radial-gradient(120% 140% at 0% 0%,rgba(255,106,31,.13),transparent 58%),linear-gradient(180deg,var(--ta-s2),var(--ta-s1))!important}
+.ta-vs{display:flex;align-items:stretch;gap:11px;flex-wrap:wrap}
+.ta-side{flex:1 1 190px;min-width:0;display:flex;align-items:center;gap:10px;padding:11px;border-radius:13px;border:1px solid var(--ta-ln);background:rgba(255,255,255,.035)}
+.ta-side.me{border-color:rgba(255,106,31,.5);background:rgba(255,106,31,.08)}
+.ta-side .nm{font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ta-side .sb{font-size:10.5px;color:var(--ta-t3);margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ta-mid{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--ta-t3);flex:0 0 auto;padding:0 2px}
+.ta-myacts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.ta-myacts .ta-act{flex:1 1 150px;justify-content:center;padding:11px 12px;font-size:12px}
+.ta-hist{display:flex;flex-direction:column;gap:8px}
+.ta-hrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:13px;border:1px solid var(--ta-ln);background:rgba(255,255,255,.035);flex-wrap:wrap;transition:.18s}
+.ta-hrow:hover{border-color:var(--ta-ln2);background:rgba(255,255,255,.06)}
+.ta-hrow.w{border-left:3px solid var(--ta-win)}
+.ta-hrow.l{border-left:3px solid var(--ta-loss)}
+.ta-hrow.p{border-left:3px solid var(--ta-gold)}
+.ta-hbadge{width:26px;height:26px;flex:0 0 26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900}
+.ta-hbadge.w{background:var(--ta-win);color:#04220f}
+.ta-hbadge.l{background:rgba(255,77,94,.2);color:#ff9aa4}
+.ta-hbadge.p{background:rgba(255,194,71,.18);color:#ffdf9c}
+.ta-hmain{flex:1;min-width:150px}
+.ta-hmain .t{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ta-hmain .s{font-size:10.5px;color:var(--ta-t3);margin-top:3px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ta-hmain .s b{color:var(--ta-t2);font-variant-numeric:tabular-nums}
+.ta-hacts{display:flex;gap:6px;flex-wrap:wrap}
+.ta-hb{padding:6px 10px;border-radius:9px;border:1px solid var(--ta-ln);background:rgba(255,255,255,.05);color:var(--ta-t2);font-size:10px;font-weight:800;cursor:pointer;transition:.16s;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ta-hb:hover{background:rgba(255,255,255,.11);color:#fff;border-color:var(--ta-ln2)}
+.ta-hb.cy{border-color:rgba(34,211,238,.42);background:rgba(34,211,238,.12);color:#9beeff}
+.ta-filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ta-f{padding:6px 12px;border-radius:99px;border:1px solid var(--ta-ln);background:rgba(255,255,255,.04);color:var(--ta-t2);font-size:10.5px;font-weight:800;cursor:pointer;transition:.16s}
+.ta-f:hover{color:#fff;border-color:var(--ta-ln2)}
+.ta-f.on{background:rgba(255,194,71,.16);border-color:rgba(255,194,71,.5);color:var(--ta-gold2)}
+.ta-search{position:relative;flex:1 1 170px;min-width:140px}
+.ta-search input{width:100%;padding:8px 10px 8px 30px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--ta-ln);color:var(--ta-tx);font-size:11.5px;outline:none}
+.ta-search input:focus{border-color:rgba(255,194,71,.5);box-shadow:0 0 0 3px rgba(255,194,71,.08)}
+.ta-search i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ta-t3);font-size:11px;pointer-events:none}
+.ta-parts{display:flex;flex-wrap:wrap;gap:8px}
+.ta-part{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:99px;border:1px solid var(--ta-ln);background:rgba(255,255,255,.04);font-size:11.5px;font-weight:700;cursor:pointer;transition:.18s;color:var(--ta-t2)}
+.ta-part:hover{border-color:var(--ta-ln2);background:rgba(255,255,255,.08);color:#fff}
+.ta-part.me{border-color:rgba(255,106,31,.55);color:#ffb27a}
+.ta-part .sd{width:18px;height:18px;border-radius:6px;background:rgba(255,255,255,.07);font-size:9px;font-weight:900;color:var(--ta-t3);display:flex;align-items:center;justify-content:center}
+.ta-prizes{display:flex;flex-direction:column;gap:8px}
+.ta-pz{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:13px;border:1px solid var(--ta-ln);background:rgba(255,255,255,.035);flex-wrap:wrap}
+.ta-pz.p1{border-color:rgba(255,194,71,.45);background:linear-gradient(100deg,rgba(255,194,71,.13),rgba(255,255,255,.02))}
+.ta-pz.p2{border-color:rgba(199,205,214,.3)}
+.ta-pz.p3{border-color:rgba(255,138,61,.3)}
+.ta-pz .md{width:32px;height:32px;flex:0 0 32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;background:rgba(255,255,255,.06)}
+.ta-pz .nm{flex:1;min-width:110px;font-size:12.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ta-pz .nm em{font-style:normal;font-size:10px;color:var(--ta-t3);font-weight:700;margin-left:6px}
+.ta-pz .st{font-size:14px;font-weight:900;color:var(--ta-gold);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ta-admin{display:flex;gap:8px;flex-wrap:wrap}
+.ta-note{display:flex;gap:9px;font-size:11.5px;color:var(--ta-t2);line-height:1.55;padding:11px 13px;border-radius:12px;border:1px solid rgba(90,169,230,.28);background:rgba(90,169,230,.07)}
+.ta-note i{color:var(--ta-info);margin-top:2px}
+.ta-empty{text-align:center;padding:24px 16px}
+.ta-empty i{display:block;font-size:26px;color:var(--ta-t3);opacity:.5;margin-bottom:10px}
+.ta-empty b{display:block;font-size:14.5px;font-weight:800;margin-bottom:5px}
+.ta-empty span{display:block;font-size:11.5px;color:var(--ta-t3);line-height:1.55;max-width:46ch;margin:0 auto}
+.ta-hint{font-size:10.5px;color:var(--ta-t3);display:flex;align-items:center;gap:7px;padding:0 3px;line-height:1.5}
+.ta-hint i{color:var(--ta-gold)}
+.ta-reg{display:flex;gap:8px;flex-wrap:wrap}
+.ta-reg .ta-act{flex:1 1 170px;justify-content:center;padding:12px}
+.ta-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
+
+/* ── панель матча ── */
+#taScrim{position:fixed;inset:0;z-index:94;background:rgba(4,5,7,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none}
+#taScrim.on{display:block}
+#taDrawer{position:fixed;right:0;top:0;width:min(400px,100vw);z-index:95;display:none;flex-direction:column;
+  background:linear-gradient(180deg,var(--ta-s2),var(--ta-s0));border-left:1px solid var(--ta-ln2);box-shadow:-20px 0 60px rgba(0,0,0,.65);
+  font-family:Inter,-apple-system,sans-serif;color:var(--ta-tx)}
+#taDrawer.on{display:flex;animation:taSlide .32s cubic-bezier(.22,1,.36,1)}
+@keyframes taSlide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.ta-dh{display:flex;align-items:center;gap:9px;padding:14px 16px;border-bottom:1px solid var(--ta-ln);flex:0 0 auto}
+.ta-dh b{flex:1;font-size:14px;font-weight:900}
+.ta-dh .x{width:32px;height:32px;border-radius:10px;border:1px solid var(--ta-ln2);background:var(--ta-s3);color:var(--ta-t2);cursor:pointer;font-size:13px;padding:0}
+.ta-dh .x:hover{color:#fff;background:var(--ta-s4)}
+.ta-db{flex:1;overflow-y:auto;padding:14px 16px 20px;display:flex;flex-direction:column;gap:13px;
+  scrollbar-width:thin;scrollbar-color:rgba(255,194,71,.6) rgba(255,255,255,.05)}
+.ta-db::-webkit-scrollbar{width:7px}
+.ta-db::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px}
+.ta-db::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--ta-gold),#ff6a1f);border-radius:99px}
+.ta-dsec{font-size:9.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--ta-t3);display:flex;align-items:center;gap:7px}
+.ta-dsec i{color:var(--ta-gold)}
+.ta-dp{display:flex;align-items:center;gap:11px;padding:12px;border-radius:13px;border:1px solid var(--ta-ln);background:rgba(255,255,255,.035)}
+.ta-dp.win{border-color:rgba(47,224,122,.45);background:rgba(47,224,122,.08)}
+.ta-dp.me{border-color:rgba(255,106,31,.5);background:rgba(255,106,31,.07)}
+.ta-dp .i{flex:1;min-width:0}
+.ta-dp .n{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ta-dp .s{font-size:10.5px;color:var(--ta-t3);margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ta-dp .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.ta-roster{display:flex;flex-direction:column;gap:6px}
+.ta-rm{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid var(--ta-ln);font-size:11.5px;font-weight:700;color:var(--ta-t2)}
+.ta-code{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(34,211,238,.3)}
+.ta-code code{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,monospace;font-size:14px;font-weight:800;color:#bfe6ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ta-score{display:flex;align-items:center;gap:9px}
+.ta-score input{width:64px;padding:9px;text-align:center;font-size:15px;font-weight:900;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--ta-ln2);color:var(--ta-tx);outline:none}
+.ta-score input:focus{border-color:rgba(255,194,71,.5)}
+.ta-score span{font-size:14px;font-weight:900;color:var(--ta-t3)}
+.ta-tl{display:flex;flex-direction:column;gap:8px}
+.ta-tli{display:flex;gap:9px;font-size:11.5px;color:var(--ta-t2);line-height:1.45}
+.ta-tli i{width:16px;text-align:center;color:var(--ta-t3);margin-top:2px;flex:0 0 16px}
+.ta-tli.ok i{color:var(--ta-win)}
+.ta-tli.now i{color:var(--ta-live)}
+.ta-dacts{display:flex;flex-direction:column;gap:8px}
+.ta-dacts .ta-act{justify-content:center;padding:12px}
+.ta-map{display:flex;align-items:center;gap:10px;padding:9px;border-radius:12px;border:1px solid var(--ta-ln);background:rgba(255,255,255,.035)}
+.ta-map img{width:64px;height:42px;border-radius:8px;object-fit:cover;border:1px solid var(--ta-ln);flex:0 0 64px}
+.ta-map .n{font-size:12.5px;font-weight:800}
+.ta-map .m{font-size:10.5px;color:var(--ta-t3);margin-top:2px}
+
+@media(max-width:1000px){
+  .ta-vp{max-height:min(66vh,600px)}
+  .ta-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+}
+@media(max-width:700px){
+  .ta-toolbar{gap:7px;padding:8px 9px}
+  .ta-seg button{padding:7px 10px;font-size:10.5px}
+  .ta-tg{font-size:10.5px;padding:4px 6px}
+  .ta-ttl h2{font-size:18px}
+  .ta-prize b{font-size:19px}
+  .ta-grid{grid-template-columns:1fr}
+  .ta-mid{display:none}
+  .ta-side{flex:1 1 100%}
+  #taDrawer{width:100vw;border-left:0;border-top:1px solid var(--ta-ln2)}
+}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__tourArena)return;window.__tourArena=1;
+
+/* ═════ 1. СОСТОЯНИЕ ═════ */
+var DEF={view:'bracket',zoom:1,compact:false,path:true,lines:true,avatars:true,elo:true,round:0,filter:'all',q:''};
+var V=Object.assign({},DEF);
+try{var s0=localStorage.getItem('taCfg');if(s0)Object.assign(V,JSON.parse(s0));}catch(e){}
+V.zoom=Math.max(.5,Math.min(1.6,+V.zoom||1));
+var M=null,LAY=null,USERS={},BUSY=false,FLASH=null,DRAW=null,SEEN={},POLL=null,CH=null;
+function saveV(){try{localStorage.setItem('taCfg',JSON.stringify(V));}catch(e){}}
+
+/* ═════ 2. УТИЛИТЫ ═════ */
+function H(i){return document.getElementById(i);}
+function E(s){try{return esc(s);}catch(e){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}}
+function nf(n){return Number(n||0).toLocaleString('ru-RU');}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function sndOn(){try{return typeof soundOn==='undefined'?true:!!soundOn;}catch(e){return true;}}
+function bl(f){try{if(sndOn()&&typeof blip==='function')blip(f||900,.05,'sine',.035);}catch(e){}}
+function sfx(n){try{if(sndOn()&&typeof window[n]==='function')window[n]();}catch(e){}}
+function hap(t){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+function say(m,err,label,fn,gold){try{toast(m,!!err,label||null,fn||null,!!gold);}catch(e){}}
+function AV(u,s,x){try{return avatarHTML(u,s,x);}catch(e){return '<span class="av" style="width:'+s+'px;height:'+s+'px;border-radius:7px"></span>';}}
+function LV(e,s){try{return renderLevelBadge(e,s);}catch(x){return '';}}
+function LI(e){try{return levelInfo(e);}catch(x){return{lvl:1,color:'#ffc247'};}}
+function PL(n,a,b,c){try{return plural(n,a,b,c);}catch(e){var m=n%100;if(m>=11&&m<=14)return c;var k=n%10;return k===1?a:(k>=2&&k<=4?b:c);}}
+function adm(){try{return typeof isAdmin!=='undefined'&&isAdmin;}catch(e){return false;}}
+function meId(){try{return String(TG_ID);}catch(e){return '';}}
+function myTeamId(){try{return myTeam&&myTeam.id?String(myTeam.id):null;}catch(e){return null;}}
+function isMine(id){if(!id)return false;id=String(id);return id===meId()||(myTeamId()&&id===myTeamId());}
+function pkey(a,b){return [String(a),String(b)].sort().join('|');}
+function need(f){return f==='5v5'?5:f==='2v2'?2:1;}
+function fmtDT(ts){if(!ts)return '—';try{return new Date(ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '—';}}
+function fmtT(ts){if(!ts)return '';try{return new Date(ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function U(id){return USERS[String(id)]||null;}
+function px(p){
+  if(!p)return null;
+  var u=U(p.id)||{};
+  return {id:String(p.id),username:p.username||u.username||'Игрок',isTeam:!!p.isTeam,tag:p.tag||'',
+    logo:p.logo||u.custom_avatar||null,photo_url:u.photo_url||null,custom_avatar:p.logo||u.custom_avatar||null,
+    equipped_frame:u.equipped_frame||null,elo:p.elo||u.elo||1000,premium:!!u.premium,members:p.members||[]};
+}
+function roundLabel(ri,total){
+  var left=total-ri;
+  if(left===1)return 'Финал';
+  if(left===2)return 'Полуфинал';
+  if(left===3)return '1/4 финала';
+  if(left===4)return '1/8 финала';
+  if(left===5)return '1/16 финала';
+  return 'Раунд '+(ri+1);
+}
+function stateOf(m){if(m.w)return 'fin';if(m.a&&m.b)return 'ready';if(m.a||m.b)return 'bye';return 'wait';}
+function stateLabel(s){return {fin:'Сыгран',ready:'Готов',bye:'Проход',wait:'Ожидание'}[s]||'—';}
+
+/* ═════ 3. МОДЕЛЬ ═════ */
+function build(t){
+  var b=t.bracket;
+  if(!b||!b.rounds||!b.rounds.length)return null;
+  var rounds=b.rounds.map(function(r){return r.map(function(m){
+    return {a:m.a||null,b:m.b||null,w:m.w||null,lobby:m.lobby||null,map:m.map||null,score:m.score||null,at:m.at||null};
+  });});
+  var log=Array.isArray(b.log)?b.log.slice():deriveLog(rounds);
+  var seeds={},n=0;
+  rounds[0].forEach(function(m){[m.a,m.b].forEach(function(p){if(p){n++;seeds[String(p.id)]=n;}});});
+  var num=0,list=[],byId={},lobbyIds=[];
+  rounds.forEach(function(r,ri){
+    r.forEach(function(m,mi){
+      num++;
+      var st=stateOf(m);
+      var live=st==='ready'&&!!m.lobby;
+      var o={ri:ri,mi:mi,no:num,a:m.a,b:m.b,w:m.w,lobby:m.lobby,map:m.map,score:m.score,at:m.at,
+        state:st,live:live,mine:(m.a&&isMine(m.a.id))||(m.b&&isMine(m.b.id)),
+        key:(m.a&&m.b)?pkey(m.a.id,m.b.id):null,id:ri+':'+mi};
+      list.push(o);byId[o.id]=o;
+      if(m.lobby&&m.lobby.id)lobbyIds.push(m.lobby.id);
+    });
+  });
+  var real=list.filter(function(m){return m.a&&m.b;});
+  var done=real.filter(function(m){return !!m.w;});
+  var path={};
+  list.forEach(function(m){if(m.mine)path[m.id]=1;});
+  Object.keys(path).slice().forEach(function(k){
+    var p=k.split(':'),ri=+p[0],mi=+p[1];
+    for(var r=ri+1;r<rounds.length;r++){mi=Math.floor(mi/2);path[r+':'+mi]=1;}
+  });
+  var champ=null;
+  if(b.champion){
+    var fin=rounds[rounds.length-1][0];
+    champ=(fin.a&&String(fin.a.id)===String(b.champion))?fin.a:(fin.b&&String(fin.b.id)===String(b.champion))?fin.b:null;
+  }
+  var mine=list.filter(function(m){return m.mine&&(m.a||m.b);});
+  var next=mine.find(function(m){return !m.w;})||null;
+  return {t:t,rounds:rounds,list:list,byId:byId,seeds:seeds,log:log,lobbyIds:lobbyIds,
+    total:real.length,done:done.length,path:path,champ:champ,places:Array.isArray(b.places)?b.places:[],
+    mine:mine,next:next,status:t.status};
+}
+function deriveLog(rounds){
+  var log=[];
+  rounds.forEach(function(r){r.forEach(function(m){if(m.w&&m.a&&m.b)log.push({k:pkey(m.a.id,m.b.id),w:String(m.w)});});});
+  return log;
+}
+function matchByLobby(lid){if(!M)return null;return M.list.find(function(m){return m.lobby&&String(m.lobby.id)===String(lid);})||null;}
+
+/* ═════ 4. ОБОГАЩЕНИЕ ДАННЫМИ ═════ */
+async function enrich(){
+  if(!M||typeof sb==='undefined'||!sb)return;
+  var ids=[];
+  M.list.forEach(function(m){[m.a,m.b].forEach(function(p){
+    if(!p)return;
+    if(!p.isTeam&&ids.indexOf(String(p.id))<0)ids.push(String(p.id));
+    (p.members||[]).forEach(function(x){var i=String(x.user_id||x.id);if(i&&ids.indexOf(i)<0)ids.push(i);});
+  });});
+  (curTourEntries||[]).forEach(function(e){
+    if(e.user_id&&ids.indexOf(String(e.user_id))<0)ids.push(String(e.user_id));
+    (e.roster||[]).forEach(function(x){var i=String(x.user_id||x.id);if(i&&ids.indexOf(i)<0)ids.push(i);});
+  });
+  var miss=ids.filter(function(i){return !USERS[i];});
+  if(!miss.length)return;
+  try{
+    var r=await sb.from('users').select('id,username,elo,photo_url,custom_avatar,equipped_frame,premium,wins,matches,game_nick').in('id',miss.slice(0,300));
+    (r.data||[]).forEach(function(u){USERS[String(u.id)]=u;});
+  }catch(e){}
+}
+async function rosterOf(p){
+  p=px(p);if(!p)return [];
+  if(!p.isTeam){
+    var u=U(p.id)||{};
+    return [{id:String(p.id),username:p.username,elo:u.elo||p.elo||1000,photo_url:u.photo_url||null,custom_avatar:u.custom_avatar||null,equipped_frame:u.equipped_frame||null}];
+  }
+  var ms=(p.members||[]).slice();
+  if(!ms.length&&typeof sb!=='undefined'&&sb){
+    try{
+      var r=await sb.from('team_members').select('*').eq('team_id',p.id);
+      ms=r.data||[];
+    }catch(e){}
+  }
+  var ids=ms.map(function(x){return String(x.user_id||x.id);}).filter(Boolean);
+  var need=ids.filter(function(i){return !USERS[i];});
+  if(need.length&&typeof sb!=='undefined'&&sb){
+    try{
+      var q=await sb.from('users').select('id,username,elo,photo_url,custom_avatar,equipped_frame').in('id',need);
+      (q.data||[]).forEach(function(u){USERS[String(u.id)]=u;});
+    }catch(e){}
+  }
+  return ids.map(function(i){
+    var u=U(i)||{},m=ms.find(function(x){return String(x.user_id||x.id)===i;})||{};
+    return {id:i,username:u.username||m.username||'Игрок',elo:u.elo||m.elo||1000,
+      photo_url:u.photo_url||m.photo_url||null,custom_avatar:u.custom_avatar||m.custom_avatar||null,equipped_frame:u.equipped_frame||null};
+  });
+}
+function sideIds(p){
+  if(!p)return [];
+  if(!p.isTeam)return [String(p.id)];
+  return (p.members||[]).map(function(x){return String(x.user_id||x.id);}).filter(Boolean);
+}
+
+/* ═════ 5. ДВИЖОК РЕЗУЛЬТАТОВ ═════ */
+function put(rounds,r,m,p){if(!rounds[r])return;var nm=rounds[r][Math.floor(m/2)];if(!nm)return;if(m%2===0)nm.a=p;else nm.b=p;}
+function settle(rounds){
+  var go=true,guard=0;
+  while(go&&guard++<14){
+    go=false;
+    for(var r=0;r<rounds.length;r++)for(var mi=0;mi<rounds[r].length;mi++){
+      var m=rounds[r][mi];
+      if(m.w||(!m.a&&!m.b)||(m.a&&m.b))continue;
+      if(r>0){
+        var f1=rounds[r-1][mi*2],f2=rounds[r-1][mi*2+1];
+        var ok1=!f1||!!f1.w||(!f1.a&&!f1.b),ok2=!f2||!!f2.w||(!f2.a&&!f2.b);
+        if(!(ok1&&ok2))continue;
+      }
+      var solo=m.a||m.b;m.w=String(solo.id);put(rounds,r+1,mi,solo);go=true;
+    }
+  }
+}
+function rebuild(base,log){
+  var rounds=base.rounds.map(function(r,ri){
+    return r.map(function(m){
+      return ri===0?{a:m.a||null,b:m.b||null,w:null,lobby:m.lobby||null,map:m.map||null,score:m.score||null,at:null}
+                   :{a:null,b:null,w:null,lobby:null,map:null,score:null,at:null};
+    });
+  });
+  settle(rounds);
+  var meta={};
+  base.rounds.forEach(function(r){r.forEach(function(m){if(m.a&&m.b)meta[pkey(m.a.id,m.b.id)]={lobby:m.lobby,map:m.map,score:m.score,at:m.at};});});
+  log.forEach(function(e){
+    for(var r=0;r<rounds.length;r++)for(var mi=0;mi<rounds[r].length;mi++){
+      var m=rounds[r][mi];
+      if(!m.a||!m.b||m.w||pkey(m.a.id,m.b.id)!==e.k)continue;
+      var win=String(m.a.id)===String(e.w)?m.a:(String(m.b.id)===String(e.w)?m.b:null);
+      if(!win)continue;
+      m.w=String(win.id);
+      var mm=meta[e.k]||{};m.lobby=mm.lobby||null;m.map=mm.map||null;m.score=mm.score||null;m.at=mm.at||new Date().toISOString();
+      put(rounds,r+1,mi,win);settle(rounds);
+      r=rounds.length;break;
+    }
+  });
+  var last=rounds.length-1,fw=rounds[last][0].w,champ=null,status=base.status||'live';
+  if(fw){
+    var fin=rounds[last][0];
+    champ=String(fin.a&&fin.a.id)===String(fw)?fin.a:fin.b;status='finished';
+  }else if(status==='finished')status='live';
+  var places=placesFor(rounds,champ,status,base.split);
+  var oldPaid={};(base.places||[]).forEach(function(p){oldPaid[String(p.user_id)+':'+p.place]=!!p.paid;});
+  places.forEach(function(p){if(oldPaid[String(p.user_id)+':'+p.place])p.paid=true;});
+  return {rounds:rounds,champion:champ?champ.id:null,places:places,log:log.slice(),status:status,split:base.split};
+}
+function placesFor(rounds,champ,status,split){
+  if(status!=='finished'||!champ)return [];
+  split=Array.isArray(split)&&split.length?split:[50,30,10,10];
+  var prize=+(curTour&&curTour.prize_stars)||0,last=rounds.length-1,fin=rounds[last][0];
+  var loser=(fin.a&&String(fin.a.id)===String(champ.id))?fin.b:fin.a;
+  var out=[{place:1,user_id:champ.id,username:champ.username,isTeam:!!champ.isTeam},
+           {place:2,user_id:loser?loser.id:null,username:loser?loser.username:'—',isTeam:!!(loser&&loser.isTeam)}];
+  (rounds[last-1]||[]).forEach(function(x){
+    if(!x.w||!x.a||!x.b)return;
+    var l=String(x.a.id)===String(x.w)?x.b:x.a;
+    if(l)out.push({place:3,user_id:l.id,username:l.username,isTeam:!!l.isTeam});
+  });
+  return out.map(function(p,i){return Object.assign({},p,{stars:Math.round(prize*((split[i]||0)/100)),paid:false});});
+}
+async function persist(nb,status,msg,undoFn){
+  if(typeof sb==='undefined'||!sb){say('База не подключена',true);return false;}
+  var prevB=clone(curTour.bracket),prevS=curTour.status;
+  curTour.bracket=nb;curTour.status=status;M=build(curTour);paint();
+  BUSY=true;var r=null;
+  try{
+    r=await sb.from('tournaments').update({bracket:nb,status:status,updated_at:new Date().toISOString()}).eq('id',curTour.id).select('id');
+  }catch(e){r={error:e};}
+  BUSY=false;
+  var ok=r&&!r.error;
+  if(ok&&r.data&&!r.data.length){
+    try{var r2=await sb.from('tournaments').update({bracket:nb,status:status,updated_at:new Date().toISOString()}).eq('id',curTour.id);ok=!r2.error;}catch(e){ok=false;}
+  }
+  if(!ok){
+    curTour.bracket=prevB;curTour.status=prevS;M=build(curTour);paint();
+    say('Не удалось сохранить: '+((r&&r.error&&r.error.message)||'нет прав на запись'),true);
+    return false;
+  }
+  if(msg)say(msg,false,undoFn?'Отменить':null,undoFn||null,true);
+  try{if(typeof loadTournaments==='function')await loadTournaments();}catch(e){}
+  return true;
+}
+function baseOf(){
+  var b=clone(curTour.bracket);
+  if(!Array.isArray(b.log))b.log=deriveLog(b.rounds);
+  b.split=curTour.split||b.split||[50,30,10,10];
+  b.status=curTour.status;b.places=b.places||[];
+  return b;
+}
+async function pickWinner(m,pid,auto){
+  if(!m||m.w||!m.a||!m.b)return say('Матч не готов или уже сыгран',true);
+  if(!auto&&!adm())return say('Результат отмечает администратор',true);
+  var win=String(m.a.id)===String(pid)?m.a:(String(m.b.id)===String(pid)?m.b:null);
+  if(!win)return;
+  var base=baseOf();
+  var log=base.log.concat([{k:m.key,w:String(pid)}]);
+  var nb=rebuild(base,log);
+  var mm=nb.rounds[m.ri][m.mi];if(mm&&!mm.at)mm.at=new Date().toISOString();
+  FLASH=m.id;
+  sfx('pickSound');hap('medium');
+  var msg=win.username+' проходит дальше';
+  if(nb.status==='finished'&&nb.champion){
+    msg='🏆 Чемпион: '+win.username+' · +'+nf((nb.places[0]||{}).stars)+' ⭐';
+    sfx('starSound');hap('success');confetti();
+  }
+  await persist(nb,nb.status,msg,function(){undoLast();});
+  setTimeout(function(){FLASH=null;},1100);
+}
+async function undoLast(){
+  if(!adm()||!curTour||!curTour.bracket)return;
+  var base=baseOf();
+  if(!base.log.length)return say('Отменять нечего',true);
+  base.log.pop();base.status='live';
+  var nb=rebuild(base,base.log);
+  await persist(nb,nb.status,'Последний результат отменён');
+}
+
+/* ═════ 6. ЛОББИ ═════ */
+async function createLobby(m){
+  if(!m||!m.a||!m.b)return say('Соперник ещё не определён',true);
+  if(m.w)return say('Матч уже сыгран',true);
+  if(!(adm()||isMine(m.a.id)||isMine(m.b.id)))return say('Лобби создаёт участник матча или админ',true);
+  if(m.lobby&&m.lobby.id)return openLobbyId(m.lobby.id);
+  if(typeof sb==='undefined'||!sb)return say('База не подключена',true);
+  BUSY=true;paint();
+  try{
+    var A=await rosterOf(m.a),B=await rosterOf(m.b);
+    if(!A.length||!B.length){say('Не удалось собрать составы',true);return;}
+    var now=new Date().toISOString();
+    var ins=await sb.from('lobbies').insert({
+      team_a:A,team_b:B,league:curTour.format||'1v1',platform:curTour.platform||'pc',
+      status:'veto',veto_turn:'a',banned_maps:[],selected_map:null,server_data:'',
+      claim_status:'none',report_a:null,report_b:null,created_at:now,updated_at:now
+    }).select('id').single();
+    if(ins.error||!ins.data){say('Ошибка создания лобби: '+((ins.error&&ins.error.message)||'нет доступа'),true);return;}
+    var lid=ins.data.id;
+    var nb=clone(curTour.bracket);
+    if(!Array.isArray(nb.log))nb.log=deriveLog(nb.rounds);
+    nb.rounds[m.ri][m.mi].lobby={id:lid,at:now,by:meId()};
+    var ok=await persist(nb,curTour.status,'⚔ Лобби создано — соперник приглашён');
+    if(!ok)return;
+    sfx('teamSound');hap('success');
+    try{SEEN[String(lid)]=1;localStorage.setItem('taSeen:'+lid,'1');}catch(e){}
+    setTimeout(function(){openLobbyId(lid);},420);
+  }catch(e){say(String(e&&e.message||e),true);}
+  finally{BUSY=false;paint();}
+}
+function openLobbyId(lid){
+  try{
+    if(typeof showSection==='function')showSection('play');
+    if(typeof openLobby==='function')setTimeout(function(){try{openLobby(lid);}catch(e){}},260);
+    bl(1080);hap('light');
+  }catch(e){}
+}
+async function syncLobby(lid){
+  var m=matchByLobby(lid);
+  if(!m||m.w||!m.a||!m.b||typeof sb==='undefined'||!sb)return;
+  try{
+    var lr=await sb.from('lobbies').select('status,selected_map,server_data').eq('id',lid).single();
+    var l=lr.data;
+    if(l&&l.selected_map&&(!m.map||m.map!==l.selected_map)){
+      var nb0=clone(curTour.bracket);
+      nb0.rounds[m.ri][m.mi].map=l.selected_map;
+      if(!Array.isArray(nb0.log))nb0.log=deriveLog(nb0.rounds);
+      await persist(nb0,curTour.status,null);
+    }
+    if(!l||l.status!=='completed')return;
+    var mr=await sb.from('matches').select('user_id,result,kills,deaths').eq('lobby_id',lid);
+    var rows=mr.data||[];
+    var win=rows.find(function(x){return x.result==='win';});
+    if(!win)return;
+    var wid=String(win.user_id),aIds=sideIds(m.a),bIds=sideIds(m.b);
+    var pid=aIds.indexOf(wid)>=0?m.a.id:(bIds.indexOf(wid)>=0?m.b.id:null);
+    if(!pid)return;
+    var lose=rows.find(function(x){return x.result!=='win';});
+    var base=baseOf();
+    var log=base.log.concat([{k:m.key,w:String(pid)}]);
+    var nb=rebuild(base,log);
+    var mm=nb.rounds[m.ri][m.mi];
+    if(mm){mm.at=new Date().toISOString();mm.map=l.selected_map||mm.map||null;
+      if(win&&lose)mm.score=String(pid)===String(m.a.id)?[win.kills,lose.kills]:[lose.kills,win.kills];}
+    FLASH=m.id;sfx('starSound');hap('success');
+    await persist(nb,nb.status,'✅ Результат из лобби засчитан · '+(String(pid)===String(m.a.id)?m.a.username:m.b.username)+' победил');
+    setTimeout(function(){FLASH=null;},1100);
+  }catch(e){}
+}
+function watchLobbies(){
+  if(typeof sb==='undefined'||!sb)return;
+  if(CH)return;
+  try{
+    CH=sb.channel('taLobbies').on('postgres_changes',{event:'UPDATE',schema:'public',table:'lobbies'},function(p){
+      var n=p.new;if(!n||!n.id)return;
+      if(!matchByLobby(n.id))return;
+      if(n.status==='completed')syncLobby(n.id);
+      else paint();
+    }).subscribe();
+  }catch(e){}
+  if(POLL)clearInterval(POLL);
+  POLL=setInterval(async function(){
+    if(!M||!M.lobbyIds.length||document.visibilityState!=='visible')return;
+    try{
+      var r=await sb.from('lobbies').select('id,status,selected_map').in('id',M.lobbyIds);
+      var rows=r.data||[],changed=false;
+      rows.forEach(function(l){
+        var m=matchByLobby(l.id);if(!m)return;
+        if(l.selected_map&&m.map!==l.selected_map)changed=true;
+        if(l.status==='completed'&&!m.w)syncLobby(l.id);
+      });
+      if(changed){
+        var nb=clone(curTour.bracket);
+        rows.forEach(function(l){var m=matchByLobby(l.id);if(m&&l.selected_map)nb.rounds[m.ri][m.mi].map=l.selected_map;});
+        if(!Array.isArray(nb.log))nb.log=deriveLog(nb.rounds);
+        await persist(nb,curTour.status,null);
+      }
+      notifyCalls();
+    }catch(e){}
+  },12000);
+}
+function notifyCalls(){
+  if(!M)return;
+  M.list.forEach(function(m){
+    if(!m.mine||m.w||!m.lobby||!m.lobby.id)return;
+    var k='taSeen:'+m.lobby.id;
+    try{if(localStorage.getItem(k)==='1')return;localStorage.setItem(k,'1');}catch(e){}
+    sfx('teamSound');hap('success');
+    say('⚔ Тебя вызывают в матч турнира!',false,'Открыть лобби',function(){openLobbyId(m.lobby.id);},true);
+  });
+}
+
+/* ═════ 7. ГЕОМЕТРИЯ СЕТКИ ═════ */
+function dims(){
+  return V.compact
+    ? {SW:214,GAP:56,MH:104,SLOT:122,HEAD:54,PAD:16}
+    : {SW:256,GAP:72,MH:126,SLOT:148,HEAD:58,PAD:18};
+}
+function layoutOf(m){
+  var d=dims(),pos={},maxB=0;
+  m.rounds.forEach(function(r,ri){
+    r.forEach(function(x,mi){
+      var y;
+      if(ri===0)y=d.HEAD+d.PAD+mi*d.SLOT;
+      else{
+        var a=pos[(ri-1)+':'+(mi*2)],b=pos[(ri-1)+':'+(mi*2+1)];
+        if(a&&b)y=(a.cy+b.cy)/2-d.MH/2;
+        else if(a)y=a.cy-d.MH/2;else if(b)y=b.cy-d.MH/2;
+        else y=d.HEAD+d.PAD+mi*d.SLOT*Math.pow(2,ri);
+      }
+      var x0=d.PAD+ri*(d.SW+d.GAP);
+      pos[ri+':'+mi]={x:x0,y:y,cy:y+d.MH/2};
+      maxB=Math.max(maxB,y+d.MH);
+    });
+  });
+  var lastX=d.PAD+(m.rounds.length-1)*(d.SW+d.GAP);
+  var cx=lastX+d.SW+d.GAP;
+  var fp=pos[(m.rounds.length-1)+':0']||{cy:d.HEAD+d.PAD+d.MH/2};
+  return {pos:pos,W:cx+d.SW+d.PAD,H:Math.max(maxB+d.PAD,fp.cy+d.MH),d:d,cx:cx,cy:fp.cy-d.MH/2};
+}
+function dimmed(m){
+  if(V.q){
+    var q=V.q.toLowerCase();
+    var hit=[m.a,m.b].some(function(p){return p&&((p.username||'')+' '+(p.tag||'')).toLowerCase().indexOf(q)>=0;});
+    if(!hit)return true;
+  }
+  if(V.filter==='mine')return !m.mine;
+  if(V.filter==='ready')return m.state!=='ready';
+  if(V.filter==='fin')return m.state!=='fin';
+  if(V.filter==='wait')return m.state==='fin';
+  if(V.path&&Object.keys(M.path).length&&!M.path[m.id])return true;
+  return false;
+}
+
+/* ═════ 8. КАРТОЧКА МАТЧА ═════ */
+function rowHtml(m,p){
+  if(!p){
+    var t=m.state==='bye'?'проход без соперника':'ждём победителя';
+    return '<div class="ta-row tbd"><span class="ta-seed">?</span>'+
+      (V.avatars?'<span class="ta-av"><span class="av" style="width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.18)"></span></span>':'')+
+      '<span class="ta-nm">'+t+'</span><span class="ta-res">–</span></div>';
+  }
+  var P=px(p),mine=isMine(P.id),win=m.w&&String(m.w)===String(P.id),lose=m.w&&!win;
+  var canPick=adm()&&curTour.status==='live'&&m.state==='ready'&&!BUSY;
+  var av=V.avatars?AV(P,V.compact?20:24,'border-radius:7px;'):'';
+  var lvl=(!V.compact&&!P.isTeam)?LV(P.elo,15):'';
+  var elo=(V.elo&&!P.isTeam)?'<span class="elo">'+nf(P.elo)+'</span>':'';
+  var stack=(P.isTeam&&V.avatars&&!V.compact)?'<span class="ta-stack">'+(P.members||[]).slice(0,4).map(function(x){
+    var u=U(x.user_id||x.id)||x;return AV(u,14,'border-radius:5px;');}).join('')+'</span>':'';
+  var tail=canPick
+    ? '<button class="ta-pick" type="button" data-act="pick" data-mid="'+m.id+'" data-pid="'+E(P.id)+'" title="Засчитать победу"><i class="fas fa-check"></i></button>'
+    : (win?'<span class="ta-res w"><i class="fas fa-check"></i></span>':(lose?'<span class="ta-res l"><i class="fas fa-xmark"></i></span>':'<span class="ta-res">–</span>'));
+  return '<div class="ta-row'+(win?' win':'')+(lose?' lose':'')+(mine?' me':'')+'">'+
+    '<span class="ta-seed">'+(M.seeds[String(P.id)]||'–')+'</span>'+
+    (av?'<span class="ta-av">'+av+'</span>':'')+
+    '<span class="ta-nm">'+(P.isTeam&&P.tag?'<span class="tag">['+E(P.tag)+']</span>':'')+E(P.username)+
+    (lvl?'<span class="lv">'+lvl+'</span>':'')+elo+'</span>'+stack+tail+'</div>';
+}
+function footHtml(m){
+  var canPlay=adm()||m.mine;
+  if(m.state==='fin'){
+    var sc=m.score?('<b>'+m.score[0]+':'+m.score[1]+'</b>'):'';
+    var mp=m.map?('<span>'+E(m.map)+'</span>'):'';
+    var tm=m.at?('<span>'+fmtT(m.at)+'</span>'):'';
+    return '<div class="ta-mf"><span class="ta-mmeta"><i class="fas fa-flag-checkered"></i>'+sc+mp+tm+'</span>'+
+      '<button class="ta-mi" type="button" data-act="drawer" data-mid="'+m.id+'" title="Подробно"><i class="fas fa-circle-info"></i></button></div>';
+  }
+  if(m.state==='ready'){
+    var b=m.lobby&&m.lobby.id
+      ? '<button class="ta-mb open" type="button" data-act="open" data-mid="'+m.id+'"><i class="fas fa-door-open"></i> Открыть лобби</button>'
+      : (canPlay?'<button class="ta-mb lobby" type="button" data-act="lobby" data-mid="'+m.id+'"'+(BUSY?' disabled':'')+'><i class="fas fa-bolt"></i> Создать лобби</button>'
+                :'<span class="ta-mmeta"><i class="fas fa-hourglass-half"></i> ждём создание лобби</span>');
+    return '<div class="ta-mf">'+b+'<button class="ta-mi" type="button" data-act="drawer" data-mid="'+m.id+'" title="Подробно"><i class="fas fa-circle-info"></i></button></div>';
+  }
+  var txt=m.state==='bye'?'автоматический проход':'ждём соперника';
+  return '<div class="ta-mf"><span class="ta-mmeta"><i class="fas fa-hourglass-half"></i> '+txt+'</span>'+
+    '<button class="ta-mi" type="button" data-act="drawer" data-mid="'+m.id+'"><i class="fas fa-circle-info"></i></button></div>';
+}
+function matchHtml(m,abs){
+  var st=m.state,live=m.live&&st==='ready';
+  var cls='ta-m '+(live?'live':st)+(m.mine?' mine':'')+(V.compact?' compact':'')+(dimmed(m)?' dim':'')+(FLASH===m.id?' flash':'');
+  var style='';
+  if(abs&&LAY){
+    var p=LAY.pos[m.id];
+    style=' style="left:'+p.x+'px;top:'+p.y+'px;width:'+LAY.d.SW+'px;height:'+LAY.d.MH+'px;animation-delay:'+Math.min(m.no*20,300)+'ms"';
+  }
+  var badge=live?'<span class="ta-st live">Лобби</span>':'<span class="ta-st '+st+'">'+stateLabel(st)+'</span>';
+  return '<div class="'+cls+'" data-mid="'+m.id+'"'+style+'>'+
+    '<div class="ta-mh"><span class="ta-no">M'+m.no+'</span>'+(m.mine?'<span class="ta-you">ты</span>':'')+badge+'</div>'+
+    rowHtml(m,m.a)+rowHtml(m,m.b)+footHtml(m)+'</div>';
+}
+function champHtml(abs){
+  var st='';
+  if(abs&&LAY)st=' style="left:'+LAY.cx+'px;top:'+LAY.cy+'px;width:'+LAY.d.SW+'px;height:'+LAY.d.MH+'px"';
+  if(!M.champ)return '<div class="ta-champ empty"'+st+'><div class="cup"><i class="fas fa-trophy"></i></div><div class="lb">Чемпион</div><div class="nm">определится в финале</div></div>';
+  var P=px(M.champ),pz=(M.places[0]||{}).stars||0;
+  return '<div class="ta-champ"'+st+'><div class="cup"><i class="fas fa-trophy"></i></div><div class="lb">Чемпион турнира</div>'+
+    '<div class="nm">'+(V.avatars?AV(P,22,'border-radius:7px;'):'')+E(P.username)+'</div>'+
+    '<div class="pz"><i class="fas fa-star"></i>'+nf(pz)+' ⭐</div></div>';
+}
+function connectors(){
+  if(!V.lines)return '';
+  var d=LAY.d,out='';
+  M.rounds.forEach(function(r,ri){
+    if(ri>=M.rounds.length-1)return;
+    r.forEach(function(x,mi){
+      var p=LAY.pos[ri+':'+mi],nx=LAY.pos[(ri+1)+':'+Math.floor(mi/2)];
+      if(!p||!nx)return;
+      var x1=p.x+d.SW,y1=p.cy,x2=nx.x,y2=nx.cy,mx=x1+(x2-x1)/2,r0=Math.min(9,Math.abs(y2-y1)/2),path;
+      if(Math.abs(y2-y1)<1.5)path='M'+x1+' '+y1+'H'+x2;
+      else{var sg=y2>y1?1:-1;
+        path='M'+x1+' '+y1+'H'+(mx-r0)+'Q'+mx+' '+y1+' '+mx+' '+(y1+sg*r0)+'V'+(y2-sg*r0)+'Q'+mx+' '+y2+' '+(mx+r0)+' '+y2+'H'+x2;}
+      var cls='ta-cn';
+      if(x.w)cls+=' won';
+      if(V.path&&M.path[ri+':'+mi]&&M.path[(ri+1)+':'+Math.floor(mi/2)])cls+=' mine';
+      out+='<path class="'+cls+'" d="'+path+'"/>';
+    });
+  });
+  var last=M.rounds.length-1,fp=LAY.pos[last+':0'];
+  if(fp)out+='<path class="ta-cn'+(M.rounds[last][0].w?' won gold':'')+'" d="M'+(fp.x+d.SW)+' '+fp.cy+'H'+LAY.cx+'"/>';
+  return out;
+}
+function bracketHtml(){
+  LAY=layoutOf(M);
+  var d=LAY.d,heads='';
+  M.rounds.forEach(function(r,ri){
+    var ms=M.list.filter(function(m){return m.ri===ri;});
+    var tot=ms.filter(function(m){return m.a&&m.b;}).length,dn=ms.filter(function(m){return m.w&&m.a&&m.b;}).length;
+    var now=ms.some(function(m){return m.state==='ready';})&&curTour.status==='live';
+    var x=d.PAD+ri*(d.SW+d.GAP);
+    heads+='<div class="ta-rh'+(now?' now':'')+(ri===M.rounds.length-1?' fin':'')+'" style="left:'+x+'px;top:'+d.PAD+'px;width:'+d.SW+'px">'+
+      '<b>'+roundLabel(ri,M.rounds.length)+'</b><span>'+dn+' / '+tot+' '+PL(tot,'матч','матча','матчей')+'</span>'+
+      '<u><s style="width:'+(tot?Math.round(dn/tot*100):0)+'%"></s></u></div>';
+  });
+  heads+='<div class="ta-rh fin" style="left:'+LAY.cx+'px;top:'+d.PAD+'px;width:'+d.SW+'px"><b>Титул</b><span>победитель турнира</span><u><s style="width:'+(M.champ?100:0)+'%"></s></u></div>';
+  return '<div class="ta-vp" id="taVp"><div class="ta-size" id="taSize"><div class="ta-stage" id="taStage" style="width:'+LAY.W+'px;height:'+LAY.H+'px">'+
+    '<svg class="ta-svg" id="taSvg" width="'+LAY.W+'" height="'+LAY.H+'" viewBox="0 0 '+LAY.W+' '+LAY.H+'">'+
+    '<defs><linearGradient id="taWin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2fe07a" stop-opacity=".9"/><stop offset="1" stop-color="#2fe07a" stop-opacity=".35"/></linearGradient>'+
+    '<linearGradient id="taMine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1f"/><stop offset="1" stop-color="#ffc247" stop-opacity=".65"/></linearGradient></defs>'+
+    connectors()+'</svg><div>'+heads+'</div>'+M.list.map(function(m){return matchHtml(m,true);}).join('')+champHtml(true)+
+    '</div></div></div>';
+}
+function roundsHtml(){
+  var ri=Math.max(0,Math.min(V.round,M.rounds.length-1));V.round=ri;
+  var chips=M.rounds.map(function(r,i){
+    var ms=M.list.filter(function(m){return m.ri===i;});
+    var tot=ms.filter(function(m){return m.a&&m.b;}).length,dn=ms.filter(function(m){return m.w&&m.a&&m.b;}).length;
+    return '<button class="ta-rchip'+(i===ri?' on':'')+'" type="button" data-act="round" data-r="'+i+'">'+roundLabel(i,M.rounds.length)+'<u>'+dn+'/'+tot+'</u></button>';
+  }).join('');
+  var list=M.list.filter(function(m){return m.ri===ri;});
+  return '<div class="ta-rnav">'+chips+'</div>'+
+    '<div class="ta-nav"><button type="button" data-act="prev" '+(ri===0?'disabled':'')+'><i class="fas fa-chevron-left"></i></button>'+
+    '<span class="lbl">'+roundLabel(ri,M.rounds.length)+'</span>'+
+    '<button type="button" data-act="next" '+(ri===M.rounds.length-1?'disabled':'')+'><i class="fas fa-chevron-right"></i></button></div>'+
+    '<div class="ta-grid">'+list.map(function(m){return matchHtml(m,false);}).join('')+'</div>'+
+    (ri===M.rounds.length-1?'<div class="ta-grid">'+champHtml(false)+'</div>':'');
+}
+function listHtml(){
+  var h='';
+  M.rounds.forEach(function(r,ri){
+    var ms=M.list.filter(function(m){return m.ri===ri;});
+    var tot=ms.filter(function(m){return m.a&&m.b;}).length,dn=ms.filter(function(m){return m.w&&m.a&&m.b;}).length;
+    h+='<div class="ta-lgroup"><div class="h"><b>'+roundLabel(ri,M.rounds.length)+'</b><span>'+dn+' / '+tot+' сыграно</span></div>'+
+      '<div class="ta-grid">'+ms.map(function(m){return matchHtml(m,false);}).join('')+'</div></div>';
+  });
+  return '<div class="ta-list">'+h+'<div class="ta-grid">'+champHtml(false)+'</div></div>';
+}
+
+/* ═════ 9. БЛОКИ ═════ */
+function topHtml(){
+  var t=curTour;
+  var st={registration:['Регистрация','reg'],live:['Идёт','live'],finished:['Завершён','fin'],cancelled:['Отменён','can']}[t.status]||['—',''];
+  var isT=t.format!=='1v1';
+  return '<div class="ta-top">'+
+    '<button class="ta-back" type="button" data-act="back" title="К списку турниров"><i class="fas fa-arrow-left"></i></button>'+
+    '<div class="ta-ttl"><h2>'+E(t.title)+'</h2><div class="sub">'+
+      '<span class="ta-chip '+st[1]+'">'+st[0]+'</span>'+
+      '<span class="ta-chip'+(isT?' team':'')+'"><i class="fas '+(isT?'fa-shield-halved':'fa-user')+'"></i> '+E(t.format)+'</span>'+
+      '<span class="ta-chip">'+({pc:'ПК',mobile:'Телефон',cross:'Кроссплей'}[t.platform||'pc']||'ПК')+'</span>'+
+      '<span class="ta-chip"><i class="fas fa-users"></i> '+(curTourEntries||[]).length+' / '+(t.max_slots||8)+'</span>'+
+      '<span class="ta-chip"><i class="fas fa-clock"></i> '+fmtDT(t.starts_at)+'</span>'+
+    '</div></div>'+
+    '<div class="ta-prize"><i class="fas fa-star"></i><b>'+nf(t.prize_stars)+'</b><span>призовой<br>фонд ⭐</span></div></div>';
+}
+function toolbarHtml(){
+  var has=!!M;
+  return '<div class="ta-toolbar" id="taToolbar">'+
+    '<div class="ta-seg" id="taViews">'+
+      '<button type="button" data-v="bracket" class="'+(V.view==='bracket'?'on':'')+'"><i class="fas fa-sitemap"></i> Сетка</button>'+
+      '<button type="button" data-v="rounds" class="'+(V.view==='rounds'?'on':'')+'"><i class="fas fa-layer-group"></i> Раунды</button>'+
+      '<button type="button" data-v="list" class="'+(V.view==='list'?'on':'')+'"><i class="fas fa-list"></i> Список</button>'+
+    '</div>'+
+    (has&&V.view==='bracket'?'<div class="ta-zoom"><button type="button" data-act="zout">−</button>'+
+      '<input type="range" id="taZoom" min="50" max="160" step="5" value="'+Math.round(V.zoom*100)+'" aria-label="Масштаб сетки">'+
+      '<button type="button" data-act="zin">+</button><b id="taZval">'+Math.round(V.zoom*100)+'%</b></div>'+
+      '<button class="ta-act" type="button" data-act="fit"><i class="fas fa-compress"></i> Вписать</button>':'')+
+    (has?'<button class="ta-act hot" type="button" data-act="center"><i class="fas fa-crosshairs"></i> Мой матч</button>':'')+
+    '<span class="ta-sp"></span>'+
+    '<label class="ta-tg"><input type="checkbox" data-t="path" '+(V.path?'checked':'')+'> Мой путь</label>'+
+    '<label class="ta-tg"><input type="checkbox" data-t="compact" '+(V.compact?'checked':'')+'> Компактно</label>'+
+    (has&&V.view==='bracket'?'<label class="ta-tg"><input type="checkbox" data-t="lines" '+(V.lines?'checked':'')+'> Линии</label>':'')+
+    '<label class="ta-tg"><input type="checkbox" data-t="avatars" '+(V.avatars?'checked':'')+'> Аватары</label>'+
+    '<label class="ta-tg"><input type="checkbox" data-t="elo" '+(V.elo?'checked':'')+'> ELO</label>'+
+    '<button class="ta-snd'+(sndOn()?'':' off')+'" type="button" data-act="sound" id="taSnd" title="'+(sndOn()?'Звук включён — выключить':'Звук выключен — включить')+'"><i class="fas fa-volume-'+(sndOn()?'high':'xmark')+'"></i></button>'+
+    '<button class="ta-act" type="button" data-act="reset"><i class="fas fa-rotate-left"></i> Сброс вида</button>'+
+    (has?'<button class="ta-act gold" type="button" data-act="png"><i class="fas fa-image"></i> PNG</button>'+
+      '<button class="ta-act" type="button" data-act="json"><i class="fas fa-code"></i> JSON</button>':'')+
+  '</div>';
+}
+function legendHtml(){
+  return '<div class="ta-legend">'+
+    '<span class="ta-lg f"><i></i> сыгран</span><span class="ta-lg l"><i></i> лобби создано</span>'+
+    '<span class="ta-lg r"><i></i> готов к игре</span><span class="ta-lg w"><i></i> ждём соперника</span>'+
+    '<span class="ta-lg b"><i></i> проход автоматически</span><span class="ta-lg m"><i></i> твой матч</span></div>';
+}
+function progressHtml(){
+  if(!M)return '';
+  var pct=M.total?Math.round(M.done/M.total*100):0;
+  var steps=M.rounds.map(function(r,ri){
+    var ms=M.list.filter(function(m){return m.ri===ri;});
+    var tot=ms.filter(function(m){return m.a&&m.b;}).length,dn=ms.filter(function(m){return m.w&&m.a&&m.b;}).length;
+    var cls=tot&&dn===tot?'done':(ms.some(function(m){return m.state==='ready';})?'now':'');
+    return '<div class="ta-step '+cls+'"><b>'+roundLabel(ri,M.rounds.length)+'</b><span>'+dn+' / '+tot+'</span></div>';
+  }).join('');
+  return '<div class="ta-card ta-prog"><div class="row"><b>Прогресс турнира</b><span>'+M.done+' из '+M.total+' '+PL(M.total,'матча','матчей','матчей')+' · '+pct+'%</span></div>'+
+    '<div class="ta-bar"><i style="width:'+pct+'%"></i></div><div class="ta-steps">'+steps+'</div></div>';
+}
+function callHtml(){
+  if(!M)return '';
+  var m=M.list.find(function(x){return x.mine&&!x.w&&x.lobby&&x.lobby.id;});
+  if(!m)return '';
+  var opp=(m.a&&isMine(m.a.id))?m.b:m.a,P=opp?px(opp):null;
+  return '<div class="ta-card ta-call"><div class="ic"><i class="fas fa-khanda"></i></div>'+
+    '<div class="tx"><b>Тебя вызывают в матч · '+roundLabel(m.ri,M.rounds.length)+' · M'+m.no+'</b>'+
+    '<span>Соперник: '+(P?E(P.username):'—')+' · лобби уже создано. Заходи, выбирайте карту и играйте.</span></div>'+
+    '<button class="ta-act cyan" type="button" data-act="open" data-mid="'+m.id+'"><i class="fas fa-door-open"></i> Войти в лобби</button></div>';
+}
+function myHtml(){
+  if(!M)return '';
+  var my=(curTourEntries||[]).some(function(e){return String(e.user_id)===meId()||(myTeamId()&&String(e.team_id)===myTeamId());});
+  if(!my)return '';
+  var m=M.next;
+  if(m){
+    var meP=(m.a&&isMine(m.a.id))?m.a:m.b,opp=(m.a&&isMine(m.a.id))?m.b:m.a;
+    var A=px(meP),B=opp?px(opp):null;
+    var canPlay=adm()||m.mine;
+    var lobbyBtn=m.lobby&&m.lobby.id
+      ? '<button class="ta-act cyan" type="button" data-act="open" data-mid="'+m.id+'"><i class="fas fa-door-open"></i> Открыть лобби</button>'
+      : (m.state==='ready'&&canPlay?'<button class="ta-act cyan" type="button" data-act="lobby" data-mid="'+m.id+'"'+(BUSY?' disabled':'')+'><i class="fas fa-bolt"></> Создать лобби и играть</button>':'');
+    return '<div class="ta-card ta-sec ta-my"><div class="h"><span class="ta-cap"><i class="fas fa-crosshairs"></i> Твой следующий матч</span>'+
+      '<span class="ta-chip gold">'+roundLabel(m.ri,M.rounds.length)+' · M'+m.no+'</span><span class="ta-sp"></span>'+
+      '<span class="ta-chip '+(m.state==='ready'?'live':'')+'">'+(m.lobby?'Лобби создано':stateLabel(m.state))+'</span></div>'+
+      '<div class="ta-vs">'+
+        '<div class="ta-side me">'+AV(A,40,'border-radius:12px;')+'<div style="min-width:0"><div class="nm">'+E(A.username)+'</div>'+
+        '<div class="sb">'+(A.isTeam?'команда':'уровень '+LI(A.elo).lvl+' · '+nf(A.elo)+' ELO')+' · это ты</div></div></div>'+
+        '<div class="ta-mid">VS</div>'+
+        '<div class="ta-side">'+(B?AV(B,40,'border-radius:12px;'):'')+'<div style="min-width:0"><div class="nm">'+(B?E(B.username):'соперник TBD')+'</div>'+
+        '<div class="sb">'+(B?(B.isTeam?'команда':'уровень '+LI(B.elo).lvl+' · '+nf(B.elo)+' ELO'):'определится после соседнего матча')+'</div></div></div>'+
+      '</div>'+
+      '<div class="ta-myacts">'+lobbyBtn+
+      (B?'<button class="ta-act" type="button" data-act="profile" data-pid="'+E(B.id)+'" data-team="'+(B.isTeam?1:0)+'"><i class="fas fa-id-card"></i> Профиль соперника</button>'+
+         '<button class="ta-act" type="button" data-act="copy" data-txt="'+E(B.username)+'"><i class="fas fa-copy"></i> Ник соперника</button>':'')+
+      '<button class="ta-act" type="button" data-act="drawer" data-mid="'+m.id+'"><i class="fas fa-circle-info"></i> Детали матча</button>'+
+      '</div></div>';
+  }
+  if(M.champ&&isMine(M.champ.id)){
+    return '<div class="ta-card ta-sec ta-my"><div class="h"><span class="ta-cap"><i class="fas fa-trophy"></i> Ты чемпион турнира</span></div>'+
+      '<div class="ta-note"><i class="fas fa-crown"></i><div>Поздравляем! Приз '+nf((M.places[0]||{}).stars)+' ⭐ '+
+      ((M.places[0]||{}).paid?'уже выплачен.':'ожидает выплаты — админ отметит её в разделе призов.')+'</div></div></div>';
+  }
+  var last=M.mine.slice().reverse().find(function(x){return x.w;});
+  if(last){
+    var won=String(last.w)===meId()||(myTeamId()&&String(last.w)===myTeamId());
+    return '<div class="ta-card ta-sec"><div class="h"><span class="ta-cap"><i class="fas fa-flag-checkered"></i> Твой путь завершён</span></div>'+
+      '<div class="ta-note"><i class="fas '+(won?'fa-check':'fa-heart')+'"></i><div>'+
+      (won?'Ты прошёл свой последний матч M'+last.no+'. Ждём следующие пары.':'Спасибо за игру! Последний матч — M'+last.no+' в раунде «'+roundLabel(last.ri,M.rounds.length)+'». Ниже — все твои встречи и соперники.')+'</div></div></div>';
+  }
+  return '';
+}
+function historyHtml(){
+  if(!M)return '';
+  var mine=M.mine.filter(function(m){return m.a&&m.b;});
+  if(!mine.length)return '';
+  var w=0,l=0,p=0;
+  mine.forEach(function(m){
+    if(!m.w){p++;return;}
+    if(String(m.w)===meId()||(myTeamId()&&String(m.w)===myTeamId()))w++;else l++;
+  });
+  var rows=mine.slice().reverse().map(function(m){
+    var opp=(m.a&&isMine(m.a.id))?m.b:m.a,P=px(opp);
+    var st=!m.w?'p':((String(m.w)===meId()||(myTeamId()&&String(m.w)===myTeamId()))?'w':'l');
+    var lbl=st==='w'?'W':st==='l'?'L':'—';
+    var mp=m.map?(function(){try{var x=mapById(m.map);return x?x.name:m.map;}catch(e){return m.map;}})():null;
+    return '<div class="ta-hrow '+st+'"><span class="ta-hbadge '+st+'">'+lbl+'</span>'+
+      AV(P,32,'border-radius:10px;')+
+      '<div class="ta-hmain"><div class="t">'+(P.tag?'<span class="tag" style="color:var(--ta-live);font-family:ui-monospace,monospace;font-size:10px">['+E(P.tag)+']</span>':'')+E(P.username)+
+      ' '+LV(P.elo,16)+'</div>'+
+      '<div class="s"><span>'+roundLabel(m.ri,M.rounds.length)+' · M'+m.no+'</span>'+
+      (m.score?'<span>счёт <b>'+m.score[0]+':'+m.score[1]+'</b></span>':'')+
+      (mp?'<span><i class="fas fa-map"></i> '+E(mp)+'</span>':'')+
+      (m.at?'<span>'+fmtDT(m.at)+'</span>':'')+
+      '<span>'+nf(P.elo)+' ELO</span></div></div>'+
+      '<div class="ta-hacts">'+
+      (m.lobby&&m.lobby.id&&!m.w?'<button class="ta-hb cy" type="button" data-act="open" data-mid="'+m.id+'"><i class="fas fa-door-open"></i> Лобби</button>':'')+
+      (m.state==='ready'&&!m.lobby?'<button class="ta-hb cy" type="button" data-act="lobby" data-mid="'+m.id+'"><i class="fas fa-bolt"></i> Создать лобби</button>':'')+
+      '<button class="ta-hb" type="button" data-act="profile" data-pid="'+E(P.id)+'" data-team="'+(P.isTeam?1:0)+'"><i class="fas fa-id-card"></i> Профиль</button>'+
+      '<button class="ta-hb" type="button" data-act="copy" data-txt="'+E(P.username)+'"><i class="fas fa-copy"></i> Ник</button>'+
+      '<button class="ta-hb" type="button" data-act="drawer" data-mid="'+m.id+'"><i class="fas fa-circle-info"></i></button>'+
+      '</div></div>';
+  }).join('');
+  return '<div class="ta-card ta-sec"><div class="h"><b>С кем я играл</b>'+
+    '<span class="ta-chip fin"><i class="fas fa-check"></i> '+w+' '+PL(w,'победа','победы','побед')+'</span>'+
+    '<span class="ta-chip can">'+l+' '+PL(l,'поражение','поражения','поражений')+'</span>'+
+    (p?'<span class="ta-chip reg">'+p+' впереди</span>':'')+'</div><div class="ta-hist">'+rows+'</div></div>';
+}
+function journalHtml(){
+  if(!M)return '';
+  var rows=M.list.filter(function(m){return m.a||m.b;}).filter(function(m){
+    if(V.filter==='mine'&&!m.mine)return false;
+    if(V.filter==='ready'&&m.state!=='ready')return false;
+    if(V.filter==='fin'&&m.state!=='fin')return false;
+    if(V.filter==='wait'&&m.state==='fin')return false;
+    if(V.q){var q=V.q.toLowerCase();
+      if(![m.a,m.b].some(function(p){return p&&((p.username||'')+' '+(p.tag||'')).toLowerCase().indexOf(q)>=0;}))return false;}
+    return true;
+  });
+  var filters=[['all','Все'],['mine','Мои'],['ready','Готовы'],['fin','Сыгранные'],['wait','Ожидают']].map(function(f){
+    return '<button class="ta-f'+(V.filter===f[0]?' on':'')+'" type="button" data-act="filter" data-f="'+f[0]+'">'+f[1]+'</button>';
+  }).join('');
+  var body=rows.length?rows.map(function(m){
+    var A=m.a?px(m.a):null,B=m.b?px(m.b):null;
+    var winP=m.w?(String(m.w)===(A&&A.id)?A:B):null;
+    var st=m.state==='fin'?'w':(m.state==='ready'?'p':'p');
+    var mp=m.map?(function(){try{var x=mapById(m.map);return x?x.name:m.map;}catch(e){return m.map;}})():null;
+    return '<div class="ta-hrow '+(m.state==='fin'?'w':'p')+'" style="border-left-color:'+(m.state==='fin'?'var(--ta-win)':(m.lobby?'var(--ta-live)':'var(--ta-gold)'))+'">'+
+      '<span class="ta-hbadge '+(m.state==='fin'?'w':'p')+'">'+m.no+'</span>'+
+      '<div class="ta-hmain"><div class="t">'+
+        (A?AV(A,20,'border-radius:6px;')+E(A.username):'<span style="color:var(--ta-t3)">TBD</span>')+
+        '<span style="color:var(--ta-t3);font-size:10px">vs</span>'+
+        (B?AV(B,20,'border-radius:6px;')+E(B.username):'<span style="color:var(--ta-t3)">TBD</span>')+
+        (winP?'<span class="ta-chip fin" style="padding:2px 8px"><i class="fas fa-trophy"></i> '+E(winP.username)+'</span>':'')+
+      '</div><div class="s"><span>'+roundLabel(m.ri,M.rounds.length)+'</span>'+
+        (m.score?'<span>счёт <b>'+m.score[0]+':'+m.score[1]+'</b></span>':'')+
+        (mp?'<span><i class="fas fa-map"></i> '+E(mp)+'</span>':'')+
+        (m.lobby?'<span style="color:var(--ta-live)"><i class="fas fa-door-open"></i> лобби</span>':'')+
+        (m.at?'<span>'+fmtDT(m.at)+'</span>':'')+
+        '<span>'+stateLabel(m.state)+'</span></div></div>'+
+      '<div class="ta-hacts">'+
+      (m.state==='ready'&&!m.lobby&&(adm()||m.mine)?'<button class="ta-hb cy" type="button" data-act="lobby" data-mid="'+m.id+'"><i class="fas fa-bolt"></i> Лобби</button>':'')+
+      (m.lobby&&!m.w?'<button class="ta-hb cy" type="button" data-act="open" data-mid="'+m.id+'"><i class="fas fa-door-open"></i> Войти</button>':'')+
+      '<button class="ta-hb" type="button" data-act="drawer" data-mid="'+m.id+'"><i class="fas fa-circle-info"></i> Матч</button></div></div>';
+  }).join(''):'<div class="ta-empty"><i class="fas fa-filter"></i><b>Ничего не найдено</b><span>Измени фильтр или поисковый запрос.</span></div>';
+  return '<div class="ta-card ta-sec"><div class="h"><b>Журнал матчей · кто с кем играл</b><span class="ta-sp"></span>'+
+    '<span class="ta-chip">'+rows.length+' '+PL(rows.length,'запись','записи','записей')+'</span></div>'+
+    '<div class="ta-filters" style="margin-bottom:11px">'+filters+
+    '<span class="ta-search"><i class="fas fa-magnifying-glass"></i><input type="text" id="taQ" placeholder="Поиск по нику или тегу..." value="'+E(V.q)+'"></span></div>'+
+    '<div class="ta-hist">'+body+'</div></div>';
+}
+function partsHtml(){
+  var t=curTour,es=curTourEntries||[];
+  if(!es.length)return '<div class="ta-card ta-sec"><div class="h"><b>Участники</b><span class="ta-chip">0 / '+(t.max_slots||8)+'</span></div>'+
+    '<div class="ta-empty"><i class="fas fa-user-group"></i><b>Пока никого</b><span>Будь первым — регистрация открыта, участие бесплатное.</span></div></div>';
+  var isT=t.format!=='1v1';
+  var rows=es.map(function(e,i){
+    var p=e.team_id?{id:String(e.team_id),username:e.team_name||e.username||'Команда',isTeam:true,tag:e.team_tag||'',logo:e.custom_avatar,members:e.roster||[]}
+      :{id:String(e.user_id),username:e.username,elo:e.elo};
+    var P=px(p),sd=M&&M.seeds[String(P.id)]?M.seeds[String(P.id)]:i+1;
+    return '<button class="ta-part'+(isMine(P.id)?' me':'')+'" type="button" data-act="profile" data-pid="'+E(P.id)+'" data-team="'+(P.isTeam?1:0)+'">'+
+      '<span class="sd">'+sd+'</span>'+AV(P,22,'border-radius:7px;')+
+      (P.isTeam&&P.tag?'<span style="color:var(--ta-live);font-family:ui-monospace,monospace;font-size:10px">['+E(P.tag)+']</span>':'')+
+      E(P.username)+'</button>';
+  }).join('');
+  return '<div class="ta-card ta-sec"><div class="h"><b>'+(isT?'Команды':'Участники')+'</b>'+
+    '<span class="ta-chip">'+es.length+' / '+(t.max_slots||8)+'</span><span class="ta-sp"></span>'+
+    '<span class="ta-cap"><i class="fas fa-hashtag"></i> номер = сеялка в сетке</span></div><div class="ta-parts">'+rows+'</div></div>';
+}
+function prizesHtml(){
+  var t=curTour,places=M&&M.places.length?M.places:null,split=t.split||[50,30,10,10];
+  if(!places){
+    var md=['🥇','🥈','🥉','🥉'];
+    return '<div class="ta-card ta-sec"><div class="h"><b>Призы · ⭐ Telegram Stars</b><span class="ta-sp"></span><span class="ta-cap">распределение после финала</span></div>'+
+      '<div class="ta-prizes">'+split.map(function(pc,i){
+        return '<div class="ta-pz p'+(i+1)+'"><span class="md">'+md[i]+'</span><span class="nm">'+(i+1)+'-е место<em>определится в сетке</em></span>'+
+          '<span class="st"><i class="fas fa-star"></i>'+nf(Math.round((t.prize_stars||0)*pc/100))+'</span></div>';
+      }).join('')+'</div></div>';
+  }
+  var md2={1:'🥇',2:'🥈',3:'🥉'};
+  return '<div class="ta-card ta-sec"><div class="h"><b>Призы · ⭐ Telegram Stars</b><span class="ta-sp"></span><span class="ta-cap"><i class="fas fa-check-double"></i> выплаты отмечает админ</span></div>'+
+    '<div class="ta-prizes">'+places.map(function(p,i){
+      return '<div class="ta-pz p'+p.place+'"><span class="md">'+(md2[p.place]||'🏅')+'</span>'+
+        '<span class="nm">'+E(p.username)+(p.isTeam?'<em>команда</em>':'')+'</span>'+
+        '<span class="st"><i class="fas fa-star"></i>'+nf(p.stars)+'</span>'+
+        (adm()?'<button class="ta-act '+(p.paid?'':'gold')+'" type="button" data-act="paid" data-i="'+i+'">'+(p.paid?'✓ выплачено':'Выплатить')+'</button>'
+              :(p.paid?'<span class="ta-chip fin">выплачено</span>':'<span class="ta-chip reg">ожидает</span>'))+'</div>';
+    }).join('')+'</div></div>';
+}
+function adminHtml(){
+  if(!adm())return '';
+  var t=curTour,cnt=(curTourEntries||[]).length,h='';
+  if(t.status==='registration')h+='<button class="ta-act gold" type="button" data-act="start" '+(cnt<2?'disabled':'')+'><i class="fas fa-play"></i> Старт сетки ('+cnt+')</button>';
+  if(t.status==='live'){
+    h+='<button class="ta-act" type="button" data-act="undo"><i class="fas fa-rotate-left"></i> Отменить последний результат</button>';
+    h+='<button class="ta-act" type="button" data-act="restart"><i class="fas fa-shuffle"></i> Пересобрать сетку</button>';
+  }
+  if(t.status==='registration'||t.status==='live')h+='<button class="ta-act bad" type="button" data-act="cancel"><i class="fas fa-ban"></i> Отменить турнир</button>';
+  h+='<button class="ta-act" type="button" data-act="del"><i class="fas fa-trash"></i> Удалить</button>';
+  var note=t.status==='live'
+    ?'<div class="ta-note"><i class="fas fa-hand-pointer"></i><div>Игроки сами создают лобби кнопкой <b>«Создать лобби»</b> — результат вернётся в сетку автоматически. Ты можешь засчитать победителя вручную кнопкой <b>✓</b> в строке игрока или в панели матча. Ошибся — <b>«Отменить»</b>.</div></div>'
+    :t.status==='registration'?'<div class="ta-note"><i class="fas fa-circle-info"></i><div>Сетка строится из зарегистрированных участников: случайный посев, свободные слоты получают автоматический проход. Нужно минимум 2 участника.</div></div>':'';
+  return '<div class="ta-card ta-sec"><div class="h"><b>Управление турниром</b><span class="ta-chip gold"><i class="fas fa-crown"></i> админ</span></div>'+note+
+    '<div class="ta-admin" style="margin-top:11px">'+h+'</div></div>';
+}
+function regHtml(){
+  var t=curTour,es=curTourEntries||[],isT=t.format!=='1v1',nd=need(t.format);
+  var mine=es.find(function(e){return String(e.user_id)===meId()||(isT&&myTeamId()&&String(e.team_id)===myTeamId());});
+  var full=es.length>=(t.max_slots||8),h='';
+  if(isT){
+    var ready=false,cap=false;
+    try{ready=myTeam&&myTeamMembers.length>=nd;cap=myTeam&&myTeam.captain_id===meId();}catch(e){}
+    h+='<div class="ta-note"><i class="fas fa-shield-halved"></i><div>Командный формат '+E(t.format)+': нужна команда из '+nd+' игроков. '+(mine?'Твоя команда уже зарегистрирована.':cap?'Ты капитан — регистрируй команду.':'Регистрирует команду только капитан.')+'</div></div>';
+    h+='<div class="ta-reg" style="margin-top:11px">';
+    if(mine)h+='<button class="ta-act bad" type="button" data-act="leavet"><i class="fas fa-door-open"></i> Снять команду с турнира</button>';
+    else if(cap)h+='<button class="ta-act gold" type="button" data-act="joint" '+(!ready||full?'disabled':'')+'><i class="fas fa-star"></i> '+(full?'Слотов нет':ready?'Зарегистрировать команду':'Нужно '+nd+' игроков')+'</button>';
+    else h+='<button class="ta-act" type="button" data-act="mkteam"><i class="fas fa-shield-halved"></i> К командам</button>';
+    h+='</div>';
+  }else{
+    h+='<div class="ta-reg">'+(mine
+      ?'<button class="ta-act bad" type="button" data-act="leave"><i class="fas fa-door-open"></i> Покинуть турнир</button>'
+      :'<button class="ta-act gold" type="button" data-act="join" '+(full?'disabled':'')+'><i class="fas fa-bolt"></i> '+(full?'Мест нет':'Участвовать · бесплатно')+'</button>')+'</div>';
+  }
+  var slots=Math.pow(2,Math.max(1,Math.ceil(Math.log2(Math.max(2,es.length)))));
+  var preview='<div class="ta-slots">'+Array.from({length:Math.min(slots,8)},function(_,i){
+    var e=es[i],p=e?(e.team_id?{id:e.team_id,username:e.team_name||'Команда',isTeam:true,tag:e.team_tag,logo:e.custom_avatar,members:e.roster||[]}:{id:e.user_id,username:e.username,elo:e.elo}):null;
+    var P=p?px(p):null;
+    return '<div class="ta-m '+(P?'ready':'wait')+'" style="position:relative;min-height:96px">'+
+      '<div class="ta-mh"><span class="ta-no">SLOT '+(i+1)+'</span><span class="ta-st '+(P?'ready':'wait')+'">'+(P?'занят':'свободен')+'</span></div>'+
+      '<div class="ta-row'+(P?'':' tbd')+'"><span class="ta-seed">'+(i+1)+'</span>'+(P?'<span class="ta-av">'+AV(P,22,'border-radius:7px;')+'</span>':'')+
+      '<span class="ta-nm">'+(P?E(P.username):'ожидание участника')+'</span><span class="ta-res">–</span></div>'+
+      '<div class="ta-row tbd"><span class="ta-seed">?</span><span class="ta-nm">соперник по сетке</span><span class="ta-res">–</span></div></div>';
+  }).join('')+'</div>';
+  return '<div class="ta-card ta-sec"><div class="h"><b>Регистрация открыта</b><span class="ta-chip">'+es.length+' / '+(t.max_slots||8)+'</span>'+
+    '<span class="ta-sp"></span><span class="ta-cap">сетка на '+slots+' '+PL(slots,'слот','слота','слотов')+'</span></div>'+h+preview+
+    '<div class="ta-hint" style="margin-top:11px"><i class="fas fa-circle-info"></i> После старта здесь появится дерево сетки, кнопки создания лобби и журнал «кто с кем играл».</div></div>';
+}
+
+/* ═════ 10. ПАНЕЛЬ МАТЧА ═════ */
+function ensureDrawer(){
+  if(!H('taScrim')){var s=document.createElement('div');s.id='taScrim';document.body.appendChild(s);
+    s.addEventListener('click',closeDrawer);}
+  if(!H('taDrawer')){
+    var d=document.createElement('div');d.id='taDrawer';
+    d.innerHTML='<div class="ta-dh"><b id="taDttl">Матч</b><button class="x" type="button" data-act="closeDrawer"><i class="fas fa-xmark"></i></button></div><div class="ta-db" id="taDbody"></div>';
+    document.body.appendChild(d);
+  }
+  var nav=document.querySelector('body > nav');
+  var nh=nav?Math.round(nav.getBoundingClientRect().height):76;
+  var d2=H('taDrawer');
+  d2.style.bottom=nh+'px';d2.style.height='calc(100vh - '+nh+'px)';
+}
+function closeDrawer(){DRAW=null;var d=H('taDrawer'),s=H('taScrim');if(d)d.classList.remove('on');if(s)s.classList.remove('on');}
+async function openDrawer(mid){
+  var m=M&&M.byId[mid];if(!m)return;
+  DRAW=mid;ensureDrawer();
+  H('taScrim').classList.add('on');H('taDrawer').classList.add('on');
+  H('taDttl').textContent='Матч M'+m.no+' · '+roundLabel(m.ri,M.rounds.length);
+  paintDrawer();
+  bl(940);hap('light');
+  await enrich();if(DRAW===mid)paintDrawer();
+  if(m.lobby&&m.lobby.id)loadLobbyInfo(m.lobby.id);
+}
+function paintDrawer(){
+  var m=M&&M.byId[DRAW];if(!m)return;
+  var body=H('taDbody');if(!body)return;
+  var canPlay=adm()||m.mine,canPick=adm()&&curTour.status==='live'&&m.state==='ready';
+  function side(p,label){
+    if(!p)return '<div class="ta-dp"><div class="i"><div class="n" style="color:var(--ta-t3)">Соперник TBD</div><div class="s">'+label+'</div></div></div>';
+    var P=px(p),win=m.w&&String(m.w)===String(P.id);
+    var u=U(P.id)||{};
+    var wr=u.matches?Math.round((u.wins||0)/u.matches*100):null;
+    return '<div class="ta-dp'+(win?' win':'')+(isMine(P.id)?' me':'')+'">'+AV(P,46,'border-radius:13px;')+
+      '<div class="i"><div class="n">'+E(P.username)+(P.isTeam&&P.tag?' <span style="color:var(--ta-live);font-family:ui-monospace,monospace;font-size:11px">['+E(P.tag)+']</span>':'')+
+      (isMine(P.id)?' <span class="ta-you">ты</span>':'')+(win?' <span class="ta-chip fin" style="padding:2px 8px"><i class="fas fa-trophy"></i> победа</span>':'')+'</div>'+
+      '<div class="s">'+(P.isTeam?'команда':LV(P.elo,16)+' уровень '+LI(P.elo).lvl+' · '+nf(P.elo)+' ELO')+
+      (wr!==null?' · W/R '+wr+'%':'')+(u.game_nick?' · ID '+E(u.game_nick):'')+'</div>'+
+      '<div class="acts">'+
+      '<button class="ta-hb" type="button" data-act="profile" data-pid="'+E(P.id)+'" data-team="'+(P.isTeam?1:0)+'"><i class="fas fa-id-card"></i> Профиль</button>'+
+      '<button class="ta-hb" type="button" data-act="copy" data-txt="'+E(P.username)+'"><i class="fas fa-copy"></i> Ник</button>'+
+      (canPick?'<button class="ta-hb cy" type="button" data-act="pick" data-mid="'+m.id+'" data-pid="'+E(P.id)+'"><i class="fas fa-trophy"></i> Победа</button>':'')+
+      '</div></div></div>';
+  }
+  var h='<div class="ta-dsec"><i class="fas fa-users"></i> Участники матча</div>'+side(m.a,'Слот A')+side(m.b,'Слот B');
+  var rosterA=(m.a&&m.a.isTeam)?(m.a.members||[]):[],rosterB=(m.b&&m.b.isTeam)?(m.b.members||[]):[];
+  if(rosterA.length||rosterB.length){
+    h+='<div class="ta-dsec"><i class="fas fa-shield-halved"></i> Составы команд</div><div class="ta-roster">'+
+      rosterA.concat(rosterB).map(function(x){
+        var u=U(x.user_id||x.id)||x;
+        return '<div class="ta-rm">'+AV(u,22,'border-radius:7px;')+E(u.username||'Игрок')+'<span class="ta-sp"></span>'+LV(u.elo||1000,15)+' '+nf(u.elo||1000)+'</div>';
+      }).join('')+'</div>';
+  }
+  if(m.map){
+    var mp=null,th='';try{mp=mapById(m.map);th=mp?mapThumb(mp):'';}catch(e){}
+    h+='<div class="ta-dsec"><i class="fas fa-map"></i> Карта матча</div><div class="ta-map">'+(th?'<img src="'+th+'" alt="">':'')+
+      '<div><div class="n">'+E(mp?mp.name:m.map)+'</div><div class="m">'+(mp?E(mp.mode)+' · '+E(mp.source):'карта из пула лиги')+'</div></div></div>';
+  }
+  h+='<div class="ta-dsec"><i class="fas fa-door-open"></i> Лобби и код комнаты</div><div id="taLobbyBox">'+
+    (m.lobby&&m.lobby.id
+      ?'<div class="ta-code"><code>Лобби #'+E(String(m.lobby.id).slice(0,8))+'</code><button class="ta-hb cy" type="button" data-act="open" data-mid="'+m.id+'"><i class="fas fa-door-open"></i> Войти</button></div><div class="ta-hint" style="margin-top:8px" id="taLobbyMeta"><i class="fas fa-circle-notch spinning"></i> загружаем состояние…</div>'
+      :'<div class="ta-note"><i class="fas fa-circle-info"></i><div>Лобби ещё не создано. '+(m.state==='ready'?(canPlay?'Нажми «Создать лобби» — соперник получит приглашение, а вы попадёте в общее лобби с вето карт и кодом комнаты.':'Лобби создаёт один из участников или админ.'):'Сначала должен определиться соперник.')+'</div></div>')+
+    '</div>';
+  if(m.state==='fin'||adm()){
+    h+='<div class="ta-dsec"><i class="fas fa-hashtag"></i> Счёт матча</div><div class="ta-score">'+
+      '<input type="number" id="taScA" min="0" max="99" value="'+(m.score?m.score[0]:0)+'"'+(adm()?'':' disabled')+'>'+
+      '<span>:</span><input type="number" id="taScB" min="0" max="99" value="'+(m.score?m.score[1]:0)+'"'+(adm()?'':' disabled')+'>'+
+      (adm()?'<button class="ta-act" type="button" data-act="score" data-mid="'+m.id+'"><i class="fas fa-floppy-disk"></i> Сохранить счёт</button>':'')+'</div>';
+  }
+  h+='<div class="ta-dsec"><i class="fas fa-timeline"></i> Хронология</div><div class="ta-tl">'+
+    '<div class="ta-tli ok"><i class="fas fa-check"></i><div>Пара сформирована в раунде «'+roundLabel(m.ri,M.rounds.length)+'»</div></div>'+
+    (m.lobby?'<div class="ta-tli ok"><i class="fas fa-bolt"></i><div>Лобби создано '+fmtDT(m.lobby.at)+'</div></div>':'<div class="ta-tli"><i class="fas fa-hourglass-half"></i><div>Лобби ещё не создано</div></div>')+
+    (m.map?'<div class="ta-tli ok"><i class="fas fa-map"></i><div>Карта выбрана: '+E(m.map)+'</div></div>':'')+
+    (m.w?'<div class="ta-tli ok"><i class="fas fa-flag-checkered"></i><div>Матч завершён '+fmtDT(m.at)+'</div></div>'
+        :'<div class="ta-tli now"><i class="fas fa-circle-play"></i><div>'+(m.state==='ready'?'Матч готов к игре':'Ожидаем соперника')+'</div></div>')+
+    '</div>';
+  h+='<div class="ta-dacts">';
+  if(m.state==='ready'&&!m.lobby&&canPlay)h+='<button class="ta-act cyan" type="button" data-act="lobby" data-mid="'+m.id+'"'+(BUSY?' disabled':'')+'><i class="fas fa-bolt"></i> Создать лобби и играть</button>';
+  if(m.lobby&&m.lobby.id&&!m.w)h+='<button class="ta-act cyan" type="button" data-act="open" data-mid="'+m.id+'"><i class="fas fa-door-open"></i> Открыть лобби</button>';
+  if(adm()&&m.w)h+='<button class="ta-act" type="button" data-act="undo"><i class="fas fa-rotate-left"></i> Отменить последний результат</button>';
+  h+='<button class="ta-act" type="button" data-act="closeDrawer"><i class="fas fa-xmark"></i> Закрыть</button></div>';
+  body.innerHTML=h;
+}
+async function loadLobbyInfo(lid){
+  var box=H('taLobbyMeta');if(!box||typeof sb==='undefined'||!sb)return;
+  try{
+    var r=await sb.from('lobbies').select('status,selected_map,server_data,report_a,report_b').eq('id',lid).single();
+    var l=r.data;if(!l){box.innerHTML='<i class="fas fa-triangle-exclamation"></i> лобби не найдено';return;}
+    var st={veto:'выбор карты',playing:'идёт матч',timeout:'время вышло',completed:'завершено',cancelled:'отменено'}[l.status]||l.status;
+    box.innerHTML='<i class="fas fa-circle-info"></i> Статус: <b style="color:var(--ta-t2)">'+st+'</b>'+
+      (l.selected_map?' · карта <b style="color:var(--ta-t2)">'+E(l.selected_map)+'</b>':'')+
+      (l.server_data?' · код комнаты <b style="color:#bfe6ff;font-family:ui-monospace,monospace">'+E(l.server_data)+'</b>':'')+
+      (l.server_data?' <button class="ta-hb" type="button" data-act="copy" data-txt="'+E(l.server_data)+'"><i class="fas fa-copy"></i> Код</button>':'');
+  }catch(e){box.innerHTML='<i class="fas fa-triangle-exclamation"></i> не удалось загрузить';}
+}
+async function saveScore(mid){
+  var m=M&&M.byId[mid];if(!m||!adm())return;
+  var a=Math.max(0,Math.min(99,parseInt(H('taScA').value)||0)),b=Math.max(0,Math.min(99,parseInt(H('taScB').value)||0));
+  var nb=clone(curTour.bracket);
+  if(!Array.isArray(nb.log))nb.log=deriveLog(nb.rounds);
+  nb.rounds[m.ri][m.mi].score=[a,b];
+  var ok=await persist(nb,curTour.status,'Счёт сохранён: '+a+':'+b);
+  if(ok){bl(1120);paintDrawer();}
+}
+
+/* ═════ 11. РЕНДЕР ═════ */
+function bodyHtml(){
+  if(!M)return regHtml()+partsHtml()+prizesHtml()+adminHtml();
+  var view=V.view==='bracket'?bracketHtml():V.view==='rounds'?roundsHtml():listHtml();
+  var hint=V.view==='bracket'?'<div class="ta-hint"><i class="fas fa-hand-pointer"></i> Тяни полотно в любую сторону · нажми на матч, чтобы открыть составы, лобби и счёт · «Вписать» покажет всю сетку</div>'
+    :V.view==='rounds'?'<div class="ta-hint"><i class="fas fa-arrows-left-right"></i> Листай раунды стрелками или клавишами ← →</div>':'';
+  return progressHtml()+callHtml()+myHtml()+view+hint+legendHtml()+historyHtml()+journalHtml()+partsHtml()+prizesHtml()+adminHtml();
+}
+function render(){
+  var host=H('tourDetailView');if(!host||!curTour)return;
+  var lv=H('tourListView');if(lv)lv.style.display='none';
+  host.style.display='flex';host.style.flexDirection='column';host.style.gap='14px';
+  M=build(curTour);
+  if(M&&V.round>M.rounds.length-1)V.round=M.rounds.length-1;
+  host.innerHTML='<div id="taRoot">'+topHtml()+toolbarHtml()+'<div id="taBody">'+bodyHtml()+'</div></div>';
+  bindBar();applyZoom();measureTop();
+  enrich().then(function(){if(curTour&&H('taRoot'))paint();});
+  watchLobbies();notifyCalls();
+}
+function paint(){
+  var b=H('taBody');if(!b||!curTour){render();return;}
+  var vp=H('taVp'),sl=vp?vp.scrollLeft:0,st=vp?vp.scrollTop:0;
+  M=build(curTour);
+  b.innerHTML=bodyHtml();
+  applyZoom();
+  var nv=H('taVp');if(nv){nv.scrollLeft=sl;nv.scrollTop=st;}
+  var tb=H('taToolbar');
+  if(tb){
+    var snd=H('taSnd');
+    if(snd){snd.classList.toggle('off',!sndOn());snd.innerHTML='<i class="fas fa-volume-'+(sndOn()?'high':'xmark')+'"></i>';}
+    Array.prototype.forEach.call(tb.querySelectorAll('input[data-t]'),function(x){x.checked=!!V[x.dataset.t];});
+  }
+  if(DRAW&&M&&M.byId[DRAW])paintDrawer();else if(DRAW)closeDrawer();
+}
+function applyZoom(){
+  var stage=H('taStage'),size=H('taSize');
+  if(!stage||!size||!LAY)return;
+  stage.style.transform='scale('+V.zoom+')';
+  size.style.width=Math.ceil(LAY.W*V.zoom)+'px';
+  size.style.height=Math.ceil(LAY.H*V.zoom)+'px';
+  var z=H('taZval');if(z)z.textContent=Math.round(V.zoom*100)+'%';
+  var r=H('taZoom');if(r){r.value=Math.round(V.zoom*100);r.style.setProperty('--f',((V.zoom*100-50)/110*100).toFixed(1)+'%');}
+}
+function measureTop(){
+  var hd=document.querySelector('header');
+  var h=hd?Math.round(hd.getBoundingClientRect().height):62;
+  document.documentElement.style.setProperty('--taTop',(h+6)+'px');
+}
+function fitZoom(){
+  var vp=H('taVp');if(!vp||!LAY)return;
+  V.zoom=Math.max(.5,Math.min(1.2,Math.floor(((vp.clientWidth-16)/LAY.W)*100)/100));
+  saveV();applyZoom();bl(880);
+}
+function centerMine(){
+  if(!M)return say('Сетка ещё не построена',true);
+  var m=M.next||M.mine.slice().reverse()[0];
+  if(!m)return say('Ты не участвуешь в этом турнире',true);
+  if(V.view!=='bracket'){V.view='bracket';saveV();render();}
+  setTimeout(function(){
+    var vp=H('taVp');if(!vp||!LAY)return;
+    var p=LAY.pos[m.id];if(!p)return;
+    vp.scrollTo({left:Math.max(0,(p.x+LAY.d.SW/2)*V.zoom-vp.clientWidth/2),top:Math.max(0,(p.y+LAY.d.MH/2)*V.zoom-vp.clientHeight/2),behavior:'smooth'});
+    var el=vp.querySelector('[data-mid="'+m.id+'"]');
+    if(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
+  },70);
+  bl(1080);hap('light');
+}
+function bindBar(){
+  var tb=H('taToolbar');if(!tb)return;
+  Array.prototype.forEach.call(tb.querySelectorAll('#taViews button'),function(b){
+    b.onclick=function(){V.view=b.dataset.v;saveV();bl(960);hap('light');render();};
+  });
+  var r=H('taZoom');
+  if(r){r.style.setProperty('--f',((V.zoom*100-50)/110*100).toFixed(1)+'%');
+    r.addEventListener('input',function(){V.zoom=(+this.value)/100;applyZoom();});
+    r.addEventListener('change',function(){saveV();bl(1180);});}
+  Array.prototype.forEach.call(tb.querySelectorAll('input[data-t]'),function(i){
+    i.onchange=function(){V[i.dataset.t]=this.checked;saveV();bl(this.checked?1180:640);hap('light');
+      if(i.dataset.t==='lines'){var svg=H('taSvg');if(svg&&M){svg.innerHTML=svg.querySelector('defs').outerHTML+connectors();}}
+      else paint();};
+  });
+  var q=H('taQ');
+  if(q){q.addEventListener('input',function(){V.q=this.value;saveV();clearTimeout(q._t);q._t=setTimeout(function(){
+    paint();var n=H('taQ');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length);}},260);});}
+}
+
+/* ═════ 12. ЭКСПОРТ ═════ */
+function download(name,href){var a=document.createElement('a');a.download=name;a.href=href;document.body.appendChild(a);a.click();a.remove();}
+function exportJSON(){
+  if(!curTour.bracket)return say('Сетка ещё не построена',true);
+  var data={title:curTour.title,format:curTour.format,status:curTour.status,prize_stars:curTour.prize_stars,bracket:curTour.bracket,exported:new Date().toISOString()};
+  download('bracket-'+curTour.id+'.json',URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})));
+  say('JSON сетки сохранён',false,null,null,true);sfx('popSound');
+}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function clip(g,t,max){t=String(t);if(g.measureText(t).width<=max)return t;while(t.length>2&&g.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…';}
+function exportPNG(){
+  if(!M||!LAY)return say('Сетка ещё не построена',true);
+  var d=LAY.d,S=2,pad=44,headH=94,W=LAY.W+pad*2,Hh=LAY.H+pad*2+headH;
+  var c=document.createElement('canvas');c.width=W*S;c.height=Hh*S;
+  var g=c.getContext('2d');g.scale(S,S);g.imageSmoothingQuality='high';
+  var bg=g.createLinearGradient(0,0,W,Hh);bg.addColorStop(0,'#0b0d10');bg.addColorStop(1,'#07080a');
+  g.fillStyle=bg;g.fillRect(0,0,W,Hh);
+  var gl=g.createRadialGradient(W*.12,0,0,W*.12,0,W*.5);gl.addColorStop(0,'rgba(255,194,71,.14)');gl.addColorStop(1,'rgba(255,194,71,0)');
+  g.fillStyle=gl;g.fillRect(0,0,W,Hh);
+  g.textBaseline='middle';g.textAlign='left';
+  g.fillStyle='#f2f5f8';g.font='900 27px Inter, sans-serif';g.fillText(curTour.title,pad,pad+8);
+  g.fillStyle='#7a838e';g.font='700 13px Inter, sans-serif';
+  g.fillText(String(curTour.format).toUpperCase()+' · '+curTour.status+' · приз '+nf(curTour.prize_stars)+' ⭐ · PLACEHOLDER HUB',pad,pad+38);
+  g.strokeStyle='rgba(255,255,255,.1)';g.lineWidth=1;g.beginPath();g.moveTo(pad,pad+60);g.lineTo(W-pad,pad+60);g.stroke();
+  g.save();g.translate(pad,pad+headH);
+  M.rounds.forEach(function(r,ri){
+    if(ri>=M.rounds.length-1)return;
+    r.forEach(function(x,mi){
+      var p=LAY.pos[ri+':'+mi],nx=LAY.pos[(ri+1)+':'+Math.floor(mi/2)];if(!p||!nx)return;
+      var x1=p.x+d.SW,y1=p.cy,x2=nx.x,y2=nx.cy,mx=(x1+x2)/2;
+      g.strokeStyle=x.w?'rgba(47,224,122,.6)':'rgba(255,255,255,.16)';g.lineWidth=x.w?2.2:1.4;
+      g.beginPath();g.moveTo(x1,y1);g.lineTo(mx,y1);g.lineTo(mx,y2);g.lineTo(x2,y2);g.stroke();
+    });
+  });
+  var fp=LAY.pos[(M.rounds.length-1)+':0'];
+  if(fp){g.strokeStyle=M.champ?'rgba(255,194,71,.7)':'rgba(255,255,255,.16)';g.lineWidth=2.2;
+    g.beginPath();g.moveTo(fp.x+d.SW,fp.cy);g.lineTo(LAY.cx,fp.cy);g.stroke();}
+  M.rounds.forEach(function(r,ri){
+    var x=d.PAD+ri*(d.SW+d.GAP),ms=M.list.filter(function(m){return m.ri===ri;});
+    var tot=ms.filter(function(m){return m.a&&m.b;}).length,dn=ms.filter(function(m){return m.w&&m.a&&m.b;}).length;
+    g.textAlign='center';g.fillStyle=ri===M.rounds.length-1?'#ffc247':'#f2f5f8';g.font='900 14px Inter, sans-serif';
+    g.fillText(roundLabel(ri,M.rounds.length).toUpperCase(),x+d.SW/2,d.PAD+10);
+    g.fillStyle='#7a838e';g.font='700 11px Inter, sans-serif';g.fillText(dn+' / '+tot+' сыграно',x+d.SW/2,d.PAD+30);
+  });
+  M.list.forEach(function(m){
+    var p=LAY.pos[m.id];if(!p)return;
+    g.fillStyle='#181c22';g.strokeStyle=m.mine?'rgba(255,106,31,.6)':'rgba(255,255,255,.1)';g.lineWidth=1;
+    rr(g,p.x,p.y,d.SW,d.MH,10);g.fill();g.stroke();
+    g.fillStyle=m.w?'#2fe07a':(m.live?'#22d3ee':(m.state==='ready'?'#ffc247':'#2b323b'));
+    rr(g,p.x,p.y,3,d.MH,2);g.fill();
+    g.textAlign='left';g.fillStyle='#7a838e';g.font='800 9.5px Inter, sans-serif';g.fillText('M'+m.no,p.x+10,p.y+12);
+    g.textAlign='right';g.fillStyle=m.w?'#8df3b6':'#7a838e';g.fillText((m.live?'ЛОББИ':stateLabel(m.state)).toUpperCase(),p.x+d.SW-10,p.y+12);
+    [m.a,m.b].forEach(function(pp,i){
+      var ry=p.y+26+i*32+16;
+      g.textAlign='left';
+      if(!pp){g.fillStyle='#7a838e';g.font='italic 600 11px Inter, sans-serif';g.fillText('ожидание',p.x+34,ry);return;}
+      var P=px(pp),win=m.w&&String(m.w)===String(P.id);
+      if(win){g.fillStyle='rgba(47,224,122,.12)';g.fillRect(p.x+3,ry-16,d.SW-3,32);}
+      g.fillStyle='#2b323b';rr(g,p.x+10,ry-8,17,16,5);g.fill();
+      g.fillStyle=win?'#8df3b6':'#7a838e';g.font='900 9px Inter, sans-serif';g.textAlign='center';
+      g.fillText(String(M.seeds[String(P.id)]||'–'),p.x+18.5,ry);
+      g.textAlign='left';g.fillStyle=win?'#fff':'#a8b1bb';g.font=(win?'800':'700')+' 12px Inter, sans-serif';
+      var nm=(P.isTeam&&P.tag?'['+P.tag+'] ':'')+P.username;
+      g.fillText(clip(g,nm,d.SW-70),p.x+34,ry);
+      g.textAlign='right';g.fillStyle=win?'#2fe07a':'#4a525c';g.font='900 11px Inter, sans-serif';
+      g.fillText(win?'✓':(m.w?'✕':'–'),p.x+d.SW-11,ry);
+    });
+    if(m.score){g.textAlign='center';g.fillStyle='#ffc247';g.font='900 11px Inter, sans-serif';
+      g.fillText(m.score[0]+' : '+m.score[1],p.x+d.SW/2,p.y+d.MH-12);}
+  });
+  var cx=LAY.cx,cy=LAY.cy;
+  g.fillStyle=M.champ?'#221a0c':'rgba(255,255,255,.03)';
+  g.strokeStyle=M.champ?'rgba(255,194,71,.55)':'rgba(255,255,255,.14)';
+  rr(g,cx,cy,d.SW,d.MH,12);g.fill();g.stroke();
+  g.textAlign='center';g.fillStyle='#c2a878';g.font='900 9px Inter, sans-serif';g.fillText('ЧЕМПИОН',cx+d.SW/2,cy+24);
+  g.fillStyle=M.champ?'#fff':'#7a838e';g.font='900 14px Inter, sans-serif';
+  g.fillText(clip(g,M.champ?px(M.champ).username:'определится в финале',d.SW-24),cx+d.SW/2,cy+52);
+  if(M.champ){g.fillStyle='#ffc247';g.font='900 12px Inter, sans-serif';g.fillText('★ '+nf((M.places[0]||{}).stars),cx+d.SW/2,cy+76);}
+  g.restore();
+  try{download('bracket-'+curTour.id+'.png',c.toDataURL('image/png'));say('Сетка сохранена в PNG',false,null,null,true);sfx('starSound');}
+  catch(e){say('Не удалось сохранить PNG',true);}
+}
+
+/* ═════ 13. CONFETTI ═════ */
+function confetti(){
+  try{
+    var c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;z-index:296;pointer-events:none';
+    document.body.appendChild(c);
+    var W=innerWidth,Hh=innerHeight,D=Math.min(devicePixelRatio||1,2);
+    c.width=W*D;c.height=Hh*D;c.style.width=W+'px';c.style.height=Hh+'px';
+    var g=c.getContext('2d');g.scale(D,D);
+    var cols=['#ffc247','#ff6a1f','#2fe07a','#22d3ee','#a78bfa','#fff'],P=[];
+    for(var i=0;i<120;i++)P.push({x:W/2+(Math.random()-.5)*240,y:Hh*.34,vx:(Math.random()-.5)*11,vy:-Math.random()*13-4,
+      w:3+Math.random()*6,h:5+Math.random()*9,r:Math.random()*6.28,vr:(Math.random()-.5)*.34,c:cols[i%cols.length],l:1});
+    var t0=performance.now(),raf;
+    function frame(now){
+      var el=now-t0;g.clearRect(0,0,W,Hh);
+      P.forEach(function(p){p.vy+=.32;p.vx*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l=Math.max(0,1-el/2700);
+        g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=p.l;g.fillStyle=p.c;
+        g.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r)));g.restore();});
+      if(el<2700)raf=requestAnimationFrame(frame);else{cancelAnimationFrame(raf);c.remove();}
+    }
+    raf=requestAnimationFrame(frame);
+    setTimeout(function(){try{cancelAnimationFrame(raf);c.remove();}catch(e){}},3400);
+  }catch(e){}
+}
+
+/* ═════ 14. ДЕЙСТВИЯ ═════ */
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var btn=t.closest&&t.closest('[data-act]');
+  var inRoot=t.closest&&(t.closest('#taRoot')||t.closest('#taDrawer'));
+  if(!btn){
+    var card=t.closest&&t.closest('.ta-m[data-mid]');
+    if(card&&inRoot){openDrawer(card.dataset.mid);}
+    return;
+  }
+  if(!inRoot&&btn.dataset.act!=='closeDrawer')return;
+  var a=btn.dataset.act,mid=btn.dataset.mid,m=M&&mid?M.byId[mid]:null;
+  if(a==='pick'){pickWinner(m,btn.dataset.pid);return;}
+  if(a==='lobby'){createLobby(m);return;}
+  if(a==='open'){if(m&&m.lobby)openLobbyId(m.lobby.id);return;}
+  if(a==='drawer'){openDrawer(mid);return;}
+  if(a==='closeDrawer'){closeDrawer();return;}
+  if(a==='score'){saveScore(mid);return;}
+  if(a==='round'){V.round=+btn.dataset.r;saveV();bl(940);hap('light');paint();return;}
+  if(a==='prev'){V.round=Math.max(0,V.round-1);saveV();bl(760);paint();return;}
+  if(a==='next'){V.round=Math.min(M?M.rounds.length-1:0,V.round+1);saveV();bl(1080);paint();return;}
+  if(a==='zin'){V.zoom=Math.min(1.6,Math.round((V.zoom+.1)*10)/10);saveV();applyZoom();bl(1180);return;}
+  if(a==='zout'){V.zoom=Math.max(.5,Math.round((V.zoom-.1)*10)/10);saveV();applyZoom();bl(720);return;}
+  if(a==='fit'){fitZoom();return;}
+  if(a==='center'){centerMine();return;}
+  if(a==='filter'){V.filter=btn.dataset.f;saveV();bl(900);paint();return;}
+  if(a==='sound'){try{if(typeof toggleSound==='function')toggleSound();}catch(e){}
+    var s=H('taSnd');if(s){s.classList.toggle('off',!sndOn());s.innerHTML='<i class="fas fa-volume-'+(sndOn()?'high':'xmark')+'"></i>';
+      s.title=sndOn()?'Звук включён — выключить':'Звук выключен — включить';}
+    hap('light');return;}
+  if(a==='reset'){V=Object.assign({},DEF);if(innerWidth<860)V.view='rounds';saveV();bl(880);render();say('Вид сетки сброшен');return;}
+  if(a==='png'){exportPNG();return;}
+  if(a==='json'){exportJSON();return;}
+  if(a==='copy'){try{copyText(btn.dataset.txt,'Скопировано');}catch(e){}sfx('popSound');return;}
+  if(a==='profile'){try{btn.dataset.team==='1'?openTeamFromProfile(btn.dataset.pid):openPlayerProfile(btn.dataset.pid);}catch(e){}return;}
+  if(a==='back'){try{closeTour();}catch(e){}bl(700);return;}
+  if(a==='undo'){undoLast();return;}
+  if(a==='paid'){try{markPaid(curTour.id,+btn.dataset.i);}catch(e){}return;}
+  if(a==='join'){try{joinTour(curTour.id);}catch(e){}return;}
+  if(a==='joint'){try{joinTourTeam(curTour.id);}catch(e){}return;}
+  if(a==='leave'){try{leaveTour(curTour.id);}catch(e){}return;}
+  if(a==='leavet'){try{leaveTourTeam(curTour.id);}catch(e){}return;}
+  if(a==='mkteam'){try{showSection('team');setTeamTab('mine');}catch(e){}return;}
+  if(a==='start'){try{startTour(curTour.id);}catch(e){}return;}
+  if(a==='restart'){try{if(window.restartTour)restartTour(curTour.id);}catch(e){}return;}
+  if(a==='cancel'){try{cancelTour(curTour.id);}catch(e){}return;}
+  if(a==='del'){try{deleteTour(curTour.id);}catch(e){}return;}
+},false);
+document.addEventListener('keydown',function(e){
+  if(!curTour||!H('taRoot'))return;
+  var tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea'||tag==='select')return;
+  if(e.key==='Escape'&&DRAW){closeDrawer();return;}
+  if(V.view==='rounds'&&M){
+    if(e.key==='ArrowLeft'){V.round=Math.max(0,V.round-1);saveV();paint();bl(760);}
+    if(e.key==='ArrowRight'){V.round=Math.min(M.rounds.length-1,V.round+1);saveV();paint();bl(1080);}
+  }
+  if(V.view==='bracket'){
+    if(e.key==='+'||e.key==='='){V.zoom=Math.min(1.6,V.zoom+.1);saveV();applyZoom();}
+    if(e.key==='-'){V.zoom=Math.max(.5,V.zoom-.1);saveV();applyZoom();}
+    if(e.key==='0')fitZoom();
+  }
+});
+
+/* ═════ 15. ВСТРАИВАНИЕ ═════ */
+window.renderTourDetail=render;
+window.tourSetWinner=function(tid,ri,mi,uid){
+  var m=M&&M.byId[ri+':'+mi];
+  if(m)pickWinner(m,uid);
+};
+var _ot=window.openTour;
+if(typeof _ot==='function'){
+  window.openTour=async function(id){
+    var r=await _ot.apply(this,arguments);
+    try{if(curTour&&String(curTour.id)===String(id)){await enrich();render();}}catch(e){}
+    return r;
+  };
+}
+var _ct=window.closeTour;
+if(typeof _ct==='function'){
+  window.closeTour=function(){closeDrawer();DRAW=null;return _ct.apply(this,arguments);};
+}
+['startTour','restartTour','cancelTour','deleteTour','joinTour','joinTourTeam','leaveTour','leaveTourTeam','markPaid'].forEach(function(fn){
+  var base=window[fn];if(typeof base!=='function')return;
+  window[fn]=async function(){
+    var r=await base.apply(this,arguments);
+    try{if(curTour){await enrich();M=build(curTour);paint();}}catch(e){}
+    return r;
+  };
+});
+var _ss=window.showSection;
+if(typeof _ss==='function'){
+  window.showSection=function(n){
+    var r=_ss.apply(this,arguments);
+    try{if(n!=='tour')closeDrawer();else{measureTop();if(curTour&&!BUSY)render();}}catch(e){}
+    return r;
+  };
+}
+var _lt=window.loadTournaments;
+if(typeof _lt==='function'){
+  window.loadTournaments=async function(){
+    var prev=curTour?JSON.stringify(curTour.bracket):null;
+    var r=await _lt.apply(this,arguments);
+    try{
+      if(curTour&&!BUSY){
+        var now=JSON.stringify(curTour.bracket);
+        if(now!==prev){await enrich();M=build(curTour);paint();notifyCalls();}
+      }
+    }catch(e){}
+    return r;
+  };
+}
+var rt=null;
+addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){measureTop();ensureDrawer();if(curTour&&H('taRoot'))applyZoom();},140);});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&curTour){measureTop();notifyCalls();}});
+setTimeout(function(){try{measureTop();if(curTour&&H('tourDetailView')&&H('tourDetailView').style.display!=='none')render();}catch(e){}},900);
+})();
+</script>
 </body>
 </html>
