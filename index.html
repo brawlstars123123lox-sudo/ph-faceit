@@ -19293,5 +19293,805 @@ setInterval(ensure,800);
 setTimeout(ensure,600);setTimeout(ensure,1800);setTimeout(ensure,3400);
 })();
 </script>
+<!-- ═══════════════════════════════════════════════════════════════════════════
+PLACEHOLDER HUB · ПАТЧ «COLOR + TOUR REPORTS»
+Вставь ЦЕЛИКОМ самым последним блоком перед </body>. Ничего выше не удаляй.
+
+Что чинит и добавляет:
+• ВОЗВРАТ ЦВЕТА: интерфейс снова фирменный — золото-оранжевая аура, цветные
+  баннеры (сезон, магазин, турниры, команды, профиль), свечения и градиенты.
+  Кнопка 🎨 в шапке переключает «Лиға / Карбон», выбор запоминается.
+• ТУРНИРНОЕ ЛОББИ: кнопка «Создать лобби» в матче сетки. Внутри лобби —
+  свои кнопки «Победа / Поражение» (ELO ±0, рейтинговые отчёты заблокированы).
+• ПЕРЕПРОВЕРКА ПОСЛЕ МАТЧА: отчёты обоих сохраняются в сетку, видны всем;
+  админ видит «Проверка результатов» (отчёты + скриншоты), подтверждает
+  победителя только со скриншотом, может отменить результат и открыть заново.
+• Тайм-аут турнирного лобби: без бана и без −ELO, отчёты можно слать и после.
+═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+/* ═══ 1. ТЕМА: ЦВЕТ ЛИГИ (по умолчанию) ═══ */
+#phThemeBtn{width:34px;height:34px;border-radius:11px;border:1px solid rgba(255,200,0,.4);
+background:linear-gradient(135deg,rgba(255,200,0,.16),rgba(255,61,129,.12));color:#ffd76a;cursor:pointer;
+display:flex;align-items:center;justify-content:center;font-size:13px;transition:.25s;flex-shrink:0}
+#phThemeBtn:hover{transform:translateY(-1px);box-shadow:0 0 18px rgba(255,200,0,.35);color:#fff}
+#phThemeBtn.carbon{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#9a9aa2}
+
+body.fcx.ph-color{background:#07070b}
+body.fcx.ph-color::before{background:
+repeating-linear-gradient(115deg,rgba(255,255,255,.015) 0 2px,transparent 2px 18px),
+radial-gradient(52% 40% at 12% -8%,rgba(255,200,0,.13),transparent 62%),
+radial-gradient(46% 36% at 90% -2%,rgba(255,61,129,.11),transparent 60%),
+radial-gradient(60% 44% at 50% 112%,rgba(34,211,238,.10),transparent 62%),
+radial-gradient(38% 30% at 78% 78%,rgba(28,228,0,.05),transparent 60%),
+linear-gradient(180deg,#07070b,#0d0d13)!important}
+body.fcx.ph-color .card{background:
+radial-gradient(110% 90% at 0% 0%,rgba(255,200,0,.05),transparent 55%),
+radial-gradient(90% 90% at 100% 100%,rgba(34,211,238,.04),transparent 55%),
+linear-gradient(180deg,#17171d,#101016)!important;border-color:rgba(255,255,255,.09)!important}
+body.fcx.ph-color .player-card{background:
+radial-gradient(120% 90% at 50% -30%,rgba(255,255,255,.09),transparent 60%),
+radial-gradient(80% 70% at 90% 0%,rgba(255,200,0,.08),transparent 55%),
+linear-gradient(180deg,#1c1c24,#121218)!important;border-color:rgba(255,200,0,.28)!important;
+box-shadow:0 16px 50px rgba(0,0,0,.6),0 0 60px rgba(255,200,0,.07)!important}
+body.fcx.ph-color .tour-hero{background:
+radial-gradient(90% 120% at 10% -20%,rgba(255,200,0,.24),transparent 55%),
+radial-gradient(80% 110% at 95% 0%,rgba(255,99,9,.20),transparent 55%),
+radial-gradient(70% 90% at 50% 120%,rgba(255,61,129,.13),transparent 60%),
+linear-gradient(180deg,#1c1c22,#141418)!important;border-color:rgba(255,200,0,.4)!important}
+body.fcx.ph-color .team-hero{background:
+radial-gradient(90% 120% at 10% -20%,rgba(34,211,238,.22),transparent 55%),
+radial-gradient(80% 110% at 95% 0%,rgba(14,116,144,.24),transparent 55%),
+radial-gradient(70% 90% at 50% 120%,rgba(34,211,238,.10),transparent 60%),
+linear-gradient(180deg,#171c22,#121418)!important;border-color:rgba(34,211,238,.4)!important}
+body.fcx.ph-color .shop-hero{background:
+radial-gradient(90% 120% at 8% -20%,rgba(255,200,0,.20),transparent 55%),
+radial-gradient(80% 110% at 96% 10%,rgba(255,61,129,.18),transparent 55%),
+radial-gradient(70% 90% at 50% 120%,rgba(34,211,238,.15),transparent 60%),
+linear-gradient(180deg,#1c1a22,#141218)!important;border-color:rgba(255,200,0,.3)!important}
+/* баннеры очереди — снова яркие */
+body.fcx.ph-color .fcx-promo.season{background:linear-gradient(115deg,#06331a,#0c5a28 46%,#08402a 78%,#052e18)!important;
+border-color:rgba(28,228,0,.55)!important;box-shadow:0 10px 30px rgba(28,228,0,.14),inset 0 1px 0 rgba(255,255,255,.08)!important}
+body.fcx.ph-color .fcx-promo.season .tag{background:rgba(28,228,0,.22)!important;color:#c9ffd4!important}
+body.fcx.ph-color .fcx-slogo{border-color:#1ce400!important;box-shadow:0 0 18px rgba(28,228,0,.35)}
+body.fcx.ph-color .fcx-slogo em{border-color:#1ce400!important;color:#1ce400!important;text-shadow:0 0 10px rgba(28,228,0,.7)}
+body.fcx.ph-color .fcx-promo.shop,body.fcx.ph-color .fcx-promo.mission{background:linear-gradient(115deg,#3d2604,#6b3408 42%,#5a1236 80%,#3a0d24)!important;
+border-color:rgba(255,200,0,.5)!important;box-shadow:0 10px 30px rgba(255,140,0,.15),inset 0 1px 0 rgba(255,255,255,.09)!important}
+body.fcx.ph-color .fcx-promo.shop .fcx-art,body.fcx.ph-color .fcx-promo.mission .fcx-art{background:linear-gradient(125deg,#ffd76a,#ff8a1a 45%,#ff3d81)!important;box-shadow:0 0 22px rgba(255,150,0,.45)}
+body.fcx.ph-color .fcx-promo{position:relative;overflow:hidden}
+body.fcx.ph-color .fcx-promo::after{content:'';position:absolute;top:0;bottom:0;width:46px;left:-70px;pointer-events:none;
+background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:tlSheen 4.6s ease-in-out infinite}
+@keyframes tlSheen{0%,55%{left:-70px}90%,100%{left:130%}}
+body.fcx.ph-color .fcx-queue{background:rgba(255,99,9,.18)!important;border-color:rgba(255,99,9,.6)!important;color:#ffd0a8!important;box-shadow:0 0 18px rgba(255,99,9,.2)}
+body.fcx.ph-color .fcx-ring{background:conic-gradient(#ffc800 0 var(--p,0%),rgba(255,255,255,.09) var(--p,0%) 100%)!important;filter:drop-shadow(0 0 12px rgba(255,200,0,.3))}
+body.fcx.ph-color .fcx-dash.on{background:linear-gradient(90deg,#ffc800,#ff6309)!important;box-shadow:0 0 9px rgba(255,200,0,.6)!important}
+body.fcx.ph-color .fcx-slot{background:radial-gradient(110% 70% at 50% 0%,rgba(255,200,0,.05),transparent 60%),linear-gradient(180deg,#1c1c24,#121218)!important}
+body.fcx.ph-color .fcx-slot.me{border-color:rgba(255,200,0,.6)!important;box-shadow:0 0 26px rgba(255,200,0,.14)!important}
+body.fcx.ph-color .fcx-slot:hover{border-color:rgba(255,99,9,.55)!important;box-shadow:0 14px 32px rgba(0,0,0,.55),0 0 20px rgba(255,99,9,.15)!important}
+body.fcx.ph-color .fcx-shield.ok{border-color:rgba(28,228,0,.5)!important;background:rgba(28,228,0,.08)!important;box-shadow:0 0 20px rgba(28,228,0,.08)}
+body.fcx.ph-color #stxPromo{background:
+radial-gradient(120% 140% at 0% -20%,rgba(255,200,0,.24),transparent 55%),
+radial-gradient(100% 120% at 100% 0%,rgba(42,171,238,.20),transparent 55%),
+linear-gradient(180deg,#1d1a20,#131016)!important;border-color:rgba(255,200,0,.5)!important}
+body.fcx.ph-color .pfx-season-bn{background:linear-gradient(115deg,#241a10,#3a2410 55%,#241a10)!important;border-color:rgba(255,140,0,.35)!important}
+body.fcx.ph-color .pfx-card{background:radial-gradient(100% 80% at 0% 0%,rgba(255,200,0,.04),transparent 55%),linear-gradient(180deg,#17171d,#101016)!important}
+body.fcx.ph-color .tour-card:hover{border-color:rgba(255,200,0,.5)!important;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 26px rgba(255,200,0,.12)!important}
+body.fcx.ph-color .team-card:hover{border-color:rgba(34,211,238,.55)!important;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 26px rgba(34,211,238,.14)!important}
+/* карбон — если пользователь хочет прежний чёрный */
+body.ph-carbon::before{background:repeating-linear-gradient(115deg,rgba(255,255,255,.012) 0 2px,transparent 2px 16px),linear-gradient(180deg,#050506,#0b0b0d)!important}
+body.ph-carbon .card,body.ph-carbon .player-card,body.ph-carbon .tour-hero,body.ph-carbon .team-hero,body.ph-carbon .shop-hero{background:linear-gradient(180deg,#161618,#101012)!important;border-color:rgba(255,255,255,.07)!important;box-shadow:0 8px 30px rgba(0,0,0,.42)!important}
+body.ph-carbon .fcx-promo.season{background:linear-gradient(100deg,#04140a,#0a2412 55%,#04140a)!important;border-color:rgba(28,228,0,.3)!important;box-shadow:none!important}
+body.ph-carbon .fcx-promo.shop,body.ph-carbon .fcx-promo.mission{background:linear-gradient(100deg,#141416,#1c1c20)!important;border-color:rgba(255,255,255,.08)!important;box-shadow:none!important}
+body.ph-carbon .fcx-promo::after{display:none}
+body.ph-carbon #stxPromo{background:linear-gradient(180deg,#161618,#101012)!important;border-color:rgba(255,255,255,.08)!important}
+
+/* ═══ 2. ТУРНИРНЫЕ ОТЧЁТЫ ═══ */
+.tl-hide{display:none!important}
+.tl-rule{display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:12px;font-size:11.5px;line-height:1.5;color:#cfd6df;
+border:1px solid rgba(34,211,238,.32);background:radial-gradient(120% 140% at 0% 0%,rgba(34,211,238,.10),transparent 55%),rgba(255,255,255,.02)}
+.tl-rule i{color:#22d3ee;font-size:13px;flex-shrink:0}
+.tl-rule b{color:#f4f4f6}
+.tl-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border-radius:10px;cursor:pointer;
+border:1px solid rgba(255,255,255,.16);background:#21252e;color:#f1f4f8;font-family:inherit;font-size:12.5px;font-weight:700;transition:.16s;white-space:nowrap}
+.tl-btn:hover{background:#2b303b;border-color:rgba(255,255,255,.3)}
+.tl-btn:active{transform:scale(.97)}
+.tl-btn:disabled{opacity:.42;cursor:not-allowed}
+.tl-btn.win{background:linear-gradient(135deg,#39e07f,#0f9b46);border-color:transparent;color:#04240f;box-shadow:0 4px 16px rgba(49,217,122,.28)}
+.tl-btn.loss{background:linear-gradient(135deg,#ff6b7a,#d92637);border-color:transparent;color:#fff;box-shadow:0 4px 16px rgba(255,77,94,.26)}
+.tl-btn.win.sel,.tl-btn.loss.sel{outline:2px solid #fff;outline-offset:2px}
+.tl-btn.cy{background:linear-gradient(135deg,#6fe6ff,#17bcd8);border-color:transparent;color:#04252e}
+.tl-btn.gd{background:linear-gradient(135deg,#ffd479,#f5a623);border-color:transparent;color:#2b1a02}
+.tl-btn.pri{background:linear-gradient(135deg,#ff7f36,#e84000);border-color:transparent;color:#fff}
+.tl-btn.sm{padding:6px 10px;font-size:11.5px;border-radius:8px}
+.tl-btn.ico{width:32px;height:32px;padding:0;flex:0 0 32px}
+.tl-chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;
+border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#aeb7c2;white-space:nowrap}
+.tl-chip.w{color:#93f0bb;border-color:rgba(49,217,122,.45);background:rgba(49,217,122,.12)}
+.tl-chip.l{color:#ffb3bb;border-color:rgba(255,85,102,.45);background:rgba(255,85,102,.12)}
+.tl-chip.ok{color:#93f0bb;border-color:rgba(49,217,122,.45);background:rgba(49,217,122,.12)}
+.tl-chip.warn{color:#ffd08a;border-color:rgba(255,194,71,.45);background:rgba(255,194,71,.12)}
+.tl-chip.bad{color:#ffb3bb;border-color:rgba(255,85,102,.5);background:rgba(255,85,102,.14)}
+.tl-chip.zero{color:#9beeff;border-color:rgba(37,208,238,.45);background:rgba(37,208,238,.12)}
+/* баннер в лобби */
+#tlBar{border:1px solid rgba(255,200,0,.45);border-radius:14px;padding:12px 13px;display:flex;flex-direction:column;gap:10px;
+background:radial-gradient(120% 140% at 0% 0%,rgba(255,200,0,.12),transparent 55%),radial-gradient(100% 120% at 100% 0%,rgba(34,211,238,.08),transparent 55%),linear-gradient(180deg,#1b1b22,#121218);
+font-family:Inter,sans-serif;color:#f1f4f8}
+#tlBar .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:800}
+#tlBar .h i.tr{color:#ffc800}
+#tlBar .h .sp{flex:1}
+#tlBar .vs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:700}
+#tlBar .vs .sd{flex:1;min-width:120px;display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:10px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03)}
+#tlBar .vs .sd.me{border-color:rgba(255,200,0,.5);background:rgba(255,200,0,.07)}
+#tlBar .vs .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tlBar .rep{display:flex;gap:8px}
+#tlBar .rep .tl-btn{flex:1;padding:13px;font-size:14px}
+#tlBar .sub{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#tlBar .st{font-size:11.5px;color:#aeb7c2;line-height:1.5}
+#tlBar .st b{color:#f1f4f8}
+#tlBar .fin{padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:800;border:1px solid rgba(49,217,122,.45);background:rgba(49,217,122,.1);color:#93f0bb;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tl-thumbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tl-thumb{width:52px;height:36px;border-radius:7px;object-fit:cover;border:1px solid rgba(255,255,255,.18);cursor:zoom-in;background:#000;transition:.15s}
+.tl-thumb:hover{transform:scale(1.07);border-color:#ffc800;box-shadow:0 0 12px rgba(255,194,71,.35)}
+.tl-thumb.big{width:86px;height:58px}
+/* футер матча в сетке */
+.tl-foot{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:5px 7px;border-top:1px solid rgba(255,255,255,.06);background:rgba(0,0,0,.22)}
+.tl-foot .tl-chip{font-size:9.5px;padding:2px 7px}
+.tl-foot .tl-btn.sm{padding:4px 8px;font-size:10.5px}
+.tl-foot .sp{flex:1}
+/* мой матч */
+#tlMy{margin-top:12px;padding-top:11px;border-top:1px dashed rgba(255,200,0,.3);display:flex;flex-direction:column;gap:9px}
+#tlMy .row{display:flex;gap:7px;flex-wrap:wrap}
+#tlMy .row .grow{flex:1;min-width:120px}
+#tlMy .st{font-size:11.5px;color:#aeb7c2;line-height:1.5}
+/* проверка результатов */
+.tl-verify{border-color:rgba(255,194,71,.4)!important}
+.tl-vrow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);margin-bottom:7px}
+.tl-vrow:last-child{margin-bottom:0}
+.tl-vrow.conf{border-color:rgba(255,85,102,.4);background:rgba(255,85,102,.05)}
+.tl-vrow.agree{border-color:rgba(49,217,122,.35)}
+.tl-vrow .inf{flex:1;min-width:150px}
+.tl-vrow .inf .t{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tl-vrow .inf .s{font-size:10.5px;color:#7d8794;margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tl-vrow .acts{display:flex;gap:6px;flex-wrap:wrap}
+.tl-scroll{max-height:320px;overflow-y:auto;padding-right:3px;scrollbar-width:thin;scrollbar-color:rgba(255,140,0,.55) rgba(255,255,255,.05)}
+.tl-scroll::-webkit-scrollbar{width:6px}
+.tl-scroll::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px}
+.tl-scroll::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff8f45,#e84000);border-radius:99px}
+/* галерея-кнопка */
+#tlGalBtn{display:flex;align-items:center;gap:10px;width:100%;padding:11px 13px;border-radius:13px;margin-bottom:10px;cursor:pointer;
+border:1px solid rgba(255,194,71,.5);font-family:inherit;text-align:left;color:#f1f4f8;
+background:radial-gradient(120% 140% at 0% 0%,rgba(255,194,71,.14),transparent 55%),linear-gradient(180deg,#1b1b22,#121218);transition:.18s}
+#tlGalBtn:hover{border-color:rgba(255,194,71,.8);transform:translateY(-1px)}
+#tlGalBtn .ic{width:36px;height:36px;border-radius:10px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;font-size:15px;background:linear-gradient(145deg,#ffd479,#f5a623);color:#2b1a02}
+#tlGalBtn .tx{flex:1;min-width:0}
+#tlGalBtn .tx b{display:block;font-size:13px;font-weight:800}
+#tlGalBtn .tx span{display:block;font-size:11px;color:#aeb7c2;margin-top:2px}
+#tlGalBtn .cnt{font-size:12px;font-weight:900;padding:3px 10px;border-radius:99px;background:rgba(255,194,71,.18);border:1px solid rgba(255,194,71,.5);color:#ffd08a}
+/* модалки */
+#tlScrim{position:fixed;inset:0;z-index:230;background:rgba(3,4,7,.74);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
+#tlScrim.on{display:flex}
+#tlModal{width:100%;max-width:440px;max-height:88vh;overflow-y:auto;border-radius:18px;border:1px solid rgba(255,255,255,.16);
+background:linear-gradient(180deg,#1a1a22,#0e0e14);box-shadow:0 24px 70px rgba(0,0,0,.7);padding:16px;font-family:Inter,sans-serif;color:#f1f4f8;
+scrollbar-width:thin;scrollbar-color:rgba(255,140,0,.55) rgba(255,255,255,.05)}
+#tlModal::-webkit-scrollbar{width:6px}
+#tlModal::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff8f45,#e84000);border-radius:99px}
+#tlModal.wide{max-width:560px}
+#tlModal.light{max-width:min(94vw,900px);width:auto}
+#tlModal .mh{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+#tlModal .mh b{flex:1;font-size:15px;font-weight:800}
+#tlModal .x{width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:#21252e;color:#aeb7c2;cursor:pointer;font-size:12px}
+#tlModal .x:hover{color:#fff}
+#tlModal img.full{display:block;max-width:100%;max-height:64vh;margin:0 auto;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#000}
+#tlModal .cap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#aeb7c2;margin:10px 2px}
+#tlModal .cap b{color:#f1f4f8}
+#tlModal .acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.tl-drop{border:1.5px dashed rgba(255,194,71,.5);border-radius:13px;padding:18px 12px;text-align:center;cursor:pointer;background:rgba(255,194,71,.05);transition:.18s}
+.tl-drop:hover{background:rgba(255,194,71,.1)}
+.tl-drop i{font-size:24px;color:#ffc247;display:block;margin-bottom:8px}
+.tl-drop b{display:block;font-size:13px;font-weight:800}
+.tl-drop span{display:block;font-size:11px;color:#7d8794;margin-top:4px;line-height:1.5}
+.tl-prev{width:100%;border-radius:12px;border:1px solid rgba(255,255,255,.16);margin-top:10px;max-height:300px;object-fit:contain;background:#000}
+.tl-gal-row{border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px;margin-bottom:8px;background:rgba(255,255,255,.03)}
+.tl-gal-row .h{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;font-weight:800;margin-bottom:7px}
+.tl-gal-row .h s{text-decoration:none;color:#7d8794;font-weight:600;font-size:10.5px}
+@media(max-width:560px){
+#tlBar .rep{flex-direction:column}
+#tlMy .row .grow{min-width:100%}
+}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__tlReports)return;window.__tlReports=1;
+
+/* ═══ УТИЛИТЫ ═══ */
+function H(i){return document.getElementById(i);}
+function E(s){try{return esc(s);}catch(e){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}}
+function nf(n){return Number(n||0).toLocaleString('ru-RU');}
+function bl(f){try{if(typeof blip==='function')blip(f||900,.05,'sine',.035);}catch(e){}}
+function sfx(n){try{if(typeof window[n]==='function')window[n]();}catch(e){}}
+function hap(t){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+function say(m,err,gold){try{toast(m,!!err,null,null,!!gold);}catch(e){}}
+function adm(){try{return typeof isAdmin!=='undefined'&&isAdmin;}catch(e){return false;}}
+function me(){try{return String(TG_ID);}catch(e){return '';}}
+function myTid(){try{return myTeam&&myTeam.id?String(myTeam.id):null;}catch(e){return null;}}
+function SB(){try{return (typeof sb!=='undefined'&&sb)?sb:null;}catch(e){return null;}}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function dt(ts){if(!ts)return '';try{return new Date(ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function rname(ri,total){var l=total-ri;return l===1?'Финал':l===2?'Полуфинал':l===3?'Четвертьфинал':l===4?'1/8 финала':'Раунд '+(ri+1);}
+function LS(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function need(f){return f==='5v5'?5:f==='2v2'?2:1;}
+
+/* ═══ 1. ТЕМА ═══ */
+var theme=LS('phTheme')||'color';
+function applyTheme(){
+document.body.classList.toggle('ph-color',theme==='color');
+document.body.classList.toggle('ph-carbon',theme==='carbon');
+var b=H('phThemeBtn');
+if(b){b.classList.toggle('carbon',theme==='carbon');
+b.innerHTML='<i class="fas fa-'+(theme==='color'?'palette':'moon')+'"></i>';
+b.title=theme==='color'?'Тема: цветная лига · нажми для чёрного карбона':'Тема: чёрный карбон · нажми чтобы вернуть цветные баннеры';}
+}
+function mountThemeBtn(){
+var hr=document.querySelector('.hdr-right');if(!hr||H('phThemeBtn'))return;
+var b=document.createElement('button');b.type='button';b.id='phThemeBtn';
+b.addEventListener('click',function(){
+theme=theme==='color'?'carbon':'color';LS('phTheme',theme);applyTheme();bl(theme==='color'?1180:640);hap('light');
+say(theme==='color'?'🎨 Цветные баннеры лиги включены':'🌑 Чёрный карбон включён');
+});
+hr.insertBefore(b,hr.firstChild);applyTheme();
+}
+applyTheme();
+
+/* ═══ 2. КАРТА ТУРНИРНЫХ ЛОББИ ═══ */
+var MAP={};try{MAP=JSON.parse(LS('tlMap')||'{}')||{};}catch(e){MAP={};}
+var DATA={};var BUSY=false;var DONE_AT=0;var hidden=[];var lastBarKey='';
+function saveMap(){LS('tlMap',JSON.stringify(MAP));}
+function reg(lid,tid,ri,mi){if(!lid)return;MAP[String(lid)]={tid:String(tid),ri:ri,mi:mi};saveMap();}
+function isTour(lid){if(!lid)return false;lid=String(lid);if(MAP[lid])return true;
+try{if(typeof curTour!=='undefined'&&curTour&&curTour.bracket){var b=curTour.bracket;
+for(var r=0;r<b.rounds.length;r++)for(var m=0;m<b.rounds[r].length;m++){var x=b.rounds[r][m];if(x.lobby&&String(x.lobby.id)===lid)return true;}}}catch(e){}
+return false;}
+function refOf(lid){lid=String(lid);if(MAP[lid])return MAP[lid];
+try{if(typeof curTour!=='undefined'&&curTour&&curTour.bracket){var b=curTour.bracket;
+for(var r=0;r<b.rounds.length;r++)for(var m=0;m<b.rounds[r].length;m++){var x=b.rounds[r][m];
+if(x.lobby&&String(x.lobby.id)===lid){reg(lid,curTour.id,r,m);return MAP[lid];}}}}catch(e){}
+return null;}
+function activeRef(){try{if(typeof lobby!=='undefined'&&lobby&&lobby.active&&lobby.id&&isTour(lobby.id))return refOf(lobby.id);}catch(e){}return null;}
+function cacheTour(t){if(!t||!t.bracket)return;DATA[String(t.id)]={title:t.title,bracket:t.bracket,status:t.status,format:t.format,platform:t.platform,split:t.split,prize:t.prize_stars};
+t.bracket.rounds.forEach(function(rr,ri){rr.forEach(function(m,mi){if(m.lobby&&m.lobby.id)reg(m.lobby.id,t.id,ri,mi);});});}
+function getM(ref){var d=DATA[ref.tid];if(!d)return null;try{return d.bracket.rounds[ref.ri][ref.mi];}catch(e){return null;}}
+function sideOf(m){
+function hit(p){if(!p)return false;if(String(p.id)===me())return true;if(p.isTeam&&myTid()&&String(p.id)===myTid())return true;
+if(p.members&&p.members.some&&p.members.some(function(x){return String(x.user_id||x.id)===me();}))return true;return false;}
+if(hit(m.a))return 'a';if(hit(m.b))return 'b';return null;}
+function repState(m){var r=m.reports||{};var a=r.a,b=r.b;
+if(a&&b)return a.res!==b.res?{st:'agree',win:a.res==='win'?'a':'b'}:{st:'conf'};
+if(a||b)return{st:'wait'};return{st:'none'};}
+function repChip(m,side){var r=(m.reports||{})[side];var L=side.toUpperCase();
+if(!r)return '<span class="tl-chip">'+L+' · —</span>';
+var cls=r.res==='win'?'w':'l';var tx=r.res==='win'?'Победа':'Поражение';
+return '<span class="tl-chip '+cls+'" title="'+E(r.name||'')+' · '+dt(r.at)+'">'+L+' · '+tx+'</span>';}
+function statusChip(m){if(m.w)return '<span class="tl-chip ok"><i class="fas fa-check"></i> Зачтён</span>';
+var s=repState(m).st;
+if(s==='agree')return '<span class="tl-chip ok">✅ Отчёты совпали</span>';
+if(s==='conf')return '<span class="tl-chip bad">⚠ Конфликт</span>';
+if(s==='wait')return '<span class="tl-chip warn">⏳ Ждём второй</span>';
+return '<span class="tl-chip">Нет отчётов</span>';}
+
+/* ═══ 3. БД ═══ */
+async function fetchT(tid){var s=SB();if(!s)throw new Error('База не подключена');
+var r=await s.from('tournaments').select('*').eq('id',tid).single();
+if(r.error||!r.data)throw new Error(r.error?r.error.message:'Турнир не найден');return r.data;}
+async function saveB(tid,b,status){var s=SB();var p={bracket:b,updated_at:new Date().toISOString()};if(status)p.status=status;
+var r=await s.from('tournaments').update(p).eq('id',tid).select('id');
+if(r.error)throw new Error(r.error.message);
+if(!r.data||!r.data.length){var r2=await s.from('tournaments').update(p).eq('id',tid);if(r2.error)throw new Error(r2.error.message);}
+return true;}
+function refreshLocal(t){cacheTour(t);
+try{if(typeof curTour!=='undefined'&&curTour&&String(curTour.id)===String(t.id)){curTour.bracket=t.bracket;curTour.status=t.status;
+if(typeof renderTourDetail==='function')renderTourDetail();}}catch(e){}
+syncBar();}
+
+/* ═══ 4. СОЗДАНИЕ ЛОББИ ═══ */
+function membersOf(p){
+var e=null;try{(curTourEntries||[]).forEach(function(x){if(p.isTeam){if(String(x.team_id)===String(p.id))e=x;}else if(String(x.user_id)===String(p.id))e=x;});}catch(err){}
+if(!p.isTeam)return[{id:String(p.id),username:p.username||'Игрок',elo:(e&&e.elo)||1000,photo_url:(e&&e.photo_url)||p.photo_url||null,custom_avatar:(e&&e.custom_avatar)||p.custom_avatar||null,equipped_frame:(e&&e.equipped_frame)||p.equipped_frame||null}];
+var ms=(p.members&&p.members.length)?p.members:((e&&e.roster)||[]);
+if(!ms.length)ms=[{user_id:p.id,username:p.username}];
+return ms.map(function(m){return{id:String(m.user_id||m.id),username:m.username||'Игрок',elo:m.elo||1000,photo_url:m.photo_url||null,custom_avatar:m.custom_avatar||null,equipped_frame:m.equipped_frame||null};});}
+async function createLobby(tid,ri,mi){
+if(BUSY)return;var s=SB();if(!s){say('База не подключена',true);return;}
+BUSY=true;
+try{
+var t=await fetchT(tid);var m=t.bracket.rounds[ri][mi];
+if(!m||!m.a||!m.b){say('Соперник ещё не определён',true);return;}
+if(m.w){say('Матч уже сыгран',true);return;}
+if(m.lobby&&m.lobby.id){openL(m.lobby.id);return;}
+var now=new Date().toISOString();
+var core={team_a:membersOf(m.a),team_b:membersOf(m.b),league:t.format||'1v1',platform:t.platform||'pc',status:'veto',created_at:now,updated_at:now};
+var full=Object.assign({},core,{veto_turn:'a',banned_maps:[],selected_map:null,server_data:'',claim_status:'none',report_a:null,report_b:null});
+var ins=await s.from('lobbies').insert(full).select('id').single();
+if(ins.error&&/column|schema|PGRST204|42703/i.test(String(ins.error.message||'')))ins=await s.from('lobbies').insert(core).select('id').single();
+if(ins.error||!ins.data){say('Не удалось создать лобби: '+((ins.error&&ins.error.message)||'нет доступа'),true);return;}
+var lid=ins.data.id;reg(lid,tid,ri,mi);
+m.lobby={id:lid,at:now,by:me()};
+await saveB(tid,t.bracket);
+refreshLocal(t);sfx('teamSound');hap('success');
+say('⚡ Лобби создано · ELO ±0',false,true);
+openL(lid);
+}catch(e){say(String(e&&e.message||e),true);}
+finally{BUSY=false;}
+}
+function openL(lid){try{if(typeof showSection==='function')showSection('play');
+setTimeout(function(){try{if(typeof openLobby==='function')openLobby(lid);}catch(e){}},200);bl(1080);}catch(e){}}
+
+/* ═══ 5. ОТЧЁТЫ ═══ */
+async function setReport(tid,ri,mi,side,res){
+if(BUSY)return;BUSY=true;
+try{
+var t=await fetchT(tid);var m=t.bracket.rounds[ri][mi];
+if(m.w){say('Результат уже зачтён — админ может отменить его в сетке',true);return;}
+m.reports=m.reports||{};
+m.reports[side]={res:res,uid:me(),name:(typeof profile!=='undefined'?profile.username:me()),at:new Date().toISOString()};
+await saveB(tid,t.bracket);refreshLocal(t);
+if(res==='win')sfx('pickSound');else bl(300,.09,'sine',.05);hap('medium');
+say(res==='win'?'🏆 Отчёт: победа. Админ перепроверит после матча':'Отчёт: поражение. Админ перепроверит после матча');
+}catch(e){say(String(e&&e.message||e),true);}
+finally{BUSY=false;}
+}
+async function clearReport(tid,ri,mi,side){
+if(BUSY)return;BUSY=true;
+try{var t=await fetchT(tid);var m=t.bracket.rounds[ri][mi];
+if(m.w){say('Результат уже зачтён',true);return;}
+if(m.reports)delete m.reports[side];
+await saveB(tid,t.bracket);refreshLocal(t);bl(640);say('Отчёт сброшен');
+}catch(e){say(String(e&&e.message||e),true);}
+finally{BUSY=false;}
+}
+
+/* ═══ 6. СКРИНШОТЫ ═══ */
+function ensureModal(){
+if(H('tlScrim'))return;
+var s=document.createElement('div');s.id='tlScrim';
+s.innerHTML='<div id="tlModal"></div>';document.body.appendChild(s);
+s.addEventListener('click',function(e){if(e.target===s)closeM();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeM();});
+}
+function openM(html,cls){ensureModal();var m=H('tlModal');m.className=cls||'';m.innerHTML=html;H('tlScrim').classList.add('on');return m;}
+function closeM(){var s=H('tlScrim');if(s)s.classList.remove('on');}
+function compress(file){return new Promise(function(res,rej){
+var url=URL.createObjectURL(file),img=new Image();
+img.onload=function(){try{var MAX=1600,k=Math.min(1,MAX/Math.max(img.naturalWidth,img.naturalHeight));
+var c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+var g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+c.toBlob(function(b){b?res(b):rej(new Error('Не удалось обработать фото'));},'image/jpeg',.86);}catch(e){URL.revokeObjectURL(url);rej(e);}};
+img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('Файл не изображение'));};img.src=url;});}
+var shotCtx=null,shotBlob=null,shotPrev=null;
+function openUpload(tid,ri,mi){
+shotCtx={tid:String(tid),ri:ri,mi:mi};shotBlob=null;if(shotPrev){URL.revokeObjectURL(shotPrev);shotPrev=null;}
+var names='Матч '+(ri+1)+'-'+(mi+1);var d=DATA[String(tid)];
+try{var m=d.bracket.rounds[ri][mi];if(m.a&&m.b)names=E(m.a.username)+' vs '+E(m.b.username);}catch(e){}
+var md=openM('<div class="mh"><b><i class="fas fa-camera" style="color:#ffc247;margin-right:7px"></i>Скриншот игры</b><button class="x" data-tl="close"><i class="fas fa-xmark"></i></button></div>'+
+'<div style="font-size:12px;color:#aeb7c2;margin-bottom:11px;line-height:1.5">'+names+'<br>Нужен скрин <b style="color:#f1f4f8">финального счёта</b> — без него админ не зачтёт победу. ELO за турнир не меняется.</div>'+
+'<label class="tl-drop"><i class="fas fa-image"></i><b>Выбери скриншот</b><span>JPG / PNG / WEBP · сжимается автоматически</span><input type="file" id="tlFile" accept="image/*" style="display:none"></label>'+
+'<div id="tlPrevBox"></div><button class="tl-btn gd" id="tlSend" disabled style="width:100%;margin-top:11px;padding:12px"><i class="fas fa-paper-plane"></i> Отправить на проверку</button>');
+md.querySelector('#tlFile').addEventListener('change',async function(){
+var f=this.files&&this.files[0];if(!f)return;var box=md.querySelector('#tlPrevBox'),btn=md.querySelector('#tlSend');
+btn.disabled=true;box.innerHTML='<div style="text-align:center;padding:12px;color:#aeb7c2;font-size:12px"><i class="fas fa-circle-notch spinning"></i> Обрабатываем…</div>';
+try{shotBlob=await compress(f);if(shotPrev)URL.revokeObjectURL(shotPrev);shotPrev=URL.createObjectURL(shotBlob);
+box.innerHTML='<img class="tl-prev" src="'+shotPrev+'">';btn.disabled=false;bl(1120);}
+catch(e){box.innerHTML='<div style="font-size:11.5px;color:#ffb3bb;padding:9px">'+E(String(e.message||e))+'</div>';}});
+md.querySelector('#tlSend').addEventListener('click',sendShot);
+}
+async function sendShot(){
+if(!shotCtx||!shotBlob)return;var s=SB();var btn=H('tlSend');
+if(btn){btn.disabled=true;btn.innerHTML='<i class="fas fa-circle-notch spinning"></i> Отправляем…';}
+try{
+var path='tourshots/'+shotCtx.tid+'/'+shotCtx.ri+'-'+shotCtx.mi+'/'+me()+'-'+Date.now()+'.jpg';
+var up=await s.storage.from('avatars').upload(path,shotBlob,{upsert:true,contentType:'image/jpeg'});
+if(up.error)throw new Error(up.error.message);
+var url=s.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+var t=await fetchT(shotCtx.tid);var m=t.bracket.rounds[shotCtx.ri][shotCtx.mi];
+m.shots=(m.shots||[]).filter(function(x){return String(x.by)!==me();});
+m.shots.push({by:me(),name:(typeof profile!=='undefined'?profile.username:me()),url:url,at:new Date().toISOString()});
+await saveB(shotCtx.tid,t.bracket);refreshLocal(t);
+sfx('popSound');hap('success');say('📷 Скриншот отправлен на проверку',false,true);closeM();
+}catch(e){say(String(e&&e.message||e),true);if(btn){btn.disabled=false;btn.innerHTML='<i class="fas fa-paper-plane"></i> Отправить на проверку';}}
+}
+function openLight(tid,ri,mi,idx){
+var d=DATA[String(tid)];var m=null;try{m=d.bracket.rounds[ri][mi];}catch(e){}
+var sh=m&&m.shots&&m.shots[idx];if(!sh){say('Скриншот не найден',true);return;}
+var pending=m&&m.a&&m.b&&!m.w;
+var acts='';
+if(adm()&&pending){
+acts='<button class="tl-btn win" data-tl="win" data-tid="'+E(tid)+'" data-ri="'+ri+'" data-mi="'+mi+'" data-pid="'+E(m.a.id)+'"><i class="fas fa-trophy"></i> Победа '+E(m.a.username)+'</button>'+
+'<button class="tl-btn win" data-tl="win" data-tid="'+E(tid)+'" data-ri="'+ri+'" data-mi="'+mi+'" data-pid="'+E(m.b.id)+'"><i class="fas fa-trophy"></i> Победа '+E(m.b.username)+'</button>'+
+'<button class="tl-btn loss sm" data-tl="rej" data-tid="'+E(tid)+'" data-ri="'+ri+'" data-mi="'+mi+'" data-idx="'+idx+'"><i class="fas fa-ban"></i> Отклонить скрин</button>';
+}
+openM('<div class="mh"><b>Скриншот · '+E(sh.name||'игрок')+'</b><button class="x" data-tl="close"><i class="fas fa-xmark"></i></button></div>'+
+'<img class="full" src="'+E(sh.url)+'">'+
+'<div class="cap"><i class="fas fa-clock"></i> '+dt(sh.at)+' · '+E(d.title||'')+' · '+rname(ri,d.bracket.rounds.length)+' · матч '+(mi+1)+
+'<span style="flex:1"></span><a class="tl-btn sm" href="'+E(sh.url)+'" target="_blank" rel="noopener"><i class="fas fa-download"></i> Оригинал</a></div>'+
+(acts?'<div class="acts">'+acts+'</div>':''),'light');
+bl(940);
+}
+async function rejShot(tid,ri,mi,idx){
+if(!adm()||!confirm('Отклонить скриншот? Игрок пришлёт новый.'))return;
+try{var t=await fetchT(tid);var m=t.bracket.rounds[ri][mi];
+if(!m.shots||!m.shots[idx])return;m.shots.splice(idx,1);m.rejected=(m.rejected||0)+1;
+await saveB(tid,t.bracket);refreshLocal(t);sfx('banSound');say('Скрин отклонён',true);closeM();
+}catch(e){say(String(e&&e.message||e),true);}
+}
+
+/* ═══ 7. ЗАЧЁТ / ОТМЕНА (админ) ═══ */
+function put(rounds,r,mi,p){if(!rounds[r])return;var n=rounds[r][Math.floor(mi/2)];if(!n)return;if(mi%2===0)n.a=p;else n.b=p;}
+function settle(rounds){var go=true,g=0;
+while(go&&g++<12){go=false;
+for(var r=0;r<rounds.length;r++)for(var mi=0;mi<rounds[r].length;mi++){var m=rounds[r][mi];
+if(m.w||(!m.a&&!m.b)||(m.a&&m.b))continue;
+if(r>0){var f1=rounds[r-1][mi*2],f2=rounds[r-1][mi*2+1];
+if(!((!f1||f1.w||(!f1.a&&!f1.b))&&(!f2||f2.w||(!f2.a&&!f2.b))))continue;}
+var s=m.a||m.b;m.w=String(s.id);put(rounds,r+1,mi,s);go=true;}}}
+function placesFor(rounds,champ,t){
+var split=(t.split&&t.split.length)?t.split:[50,30,10,10];var last=rounds.length-1,f=rounds[last][0];
+var lose=(f.a&&String(f.a.id)===String(champ.id))?f.b:f.a;
+var out=[{place:1,user_id:champ.id,username:champ.username,isTeam:!!champ.isTeam},
+{place:2,user_id:lose?lose.id:null,username:lose?lose.username:'—',isTeam:!!(lose&&lose.isTeam)}];
+(rounds[last-1]||[]).forEach(function(x){if(!x.w||!x.a||!x.b)return;
+var l=String(x.a.id)===String(x.w)?x.b:x.a;if(l)out.push({place:3,user_id:l.id,username:l.username,isTeam:!!l.isTeam});});
+return out.map(function(p,i){return Object.assign({},p,{stars:Math.round((t.prize_stars||0)*((split[i]||0)/100)),paid:false});});}
+async function confirmWin(tid,ri,mi,pid){
+if(!adm()){say('Результат засчитывает админ после проверки',true);return;}
+if(BUSY)return;BUSY=true;
+try{
+var t=await fetchT(tid);var b=t.bracket,m=b.rounds[ri][mi];
+if(!m||!m.a||!m.b||m.w){say('Матч не готов или уже сыгран',true);return;}
+if(!m.shots||!m.shots.length){say('Нужен скриншот игры — зачёт без скрина запрещён. Кнопка 📷 в лобби или матче.',true);return;}
+var win=String(m.a.id)===String(pid)?m.a:(String(m.b.id)===String(pid)?m.b:null);if(!win)return;
+var rs=repState(m);var r=(m.reports||{});
+var sum='Проверка результата:\n'+
+'A '+m.a.username+': '+(r.a?(r.a.res==='win'?'Победа':'Поражение'):'—')+ '\n'+
+'B '+m.b.username+': '+(r.b?(r.b.res==='win'?'Победа':'Поражение'):'—')+'\n'+
+'Отчёты: '+(rs.st==='agree'?'совпали ✅':rs.st==='conf'?'КОНФЛИКТ ⚠':rs.st==='wait'?'ждём второй ⏳':'нет')+'\n'+
+'Скриншотов: '+m.shots.length+' ✓\n\nЗачесть победу: '+win.username+'?\nELO у игроков НЕ изменится.';
+if(!confirm(sum))return;
+m.w=String(win.id);m.final={by:me(),at:new Date().toISOString()};
+b.log=(b.log||[]).concat([{ri:ri,mi:mi,w:String(pid)}]);
+var status=t.status;
+if(b.rounds[ri+1]){put(b.rounds,ri+1,mi,win);settle(b.rounds);}
+else{b.champion=String(win.id);b.places=placesFor(b.rounds,win,t);status='finished';}
+settle(b.rounds);
+await saveB(tid,b,status);
+if(m.lobby&&m.lobby.id){DONE_AT=Date.now();
+try{await SB().from('lobbies').update({status:'completed',claim_status:'agreed',report_a:(r.a&&r.a.res)||null,report_b:(r.b&&r.b.res)||null,updated_at:new Date().toISOString()}).eq('id',m.lobby.id);}catch(e){}}
+cacheTour(Object.assign({},t,{bracket:b,status:status}));
+if(status==='finished'){sfx('starSound');hap('success');say('🏆 Чемпион: '+win.username+' · ELO ±0',false,true);}
+else{sfx('pickSound');say('✅ '+win.username+' проходит дальше · ELO ±0',false,true);}
+try{await loadTournaments();await openTour(tid);}catch(e){}
+}catch(e){say(String(e&&e.message||e),true);}
+finally{BUSY=false;}
+}
+async function undoLast(tid){
+if(!adm()||BUSY)return;BUSY=true;
+try{
+var t=await fetchT(tid);var b=t.bracket;
+if(!b.log||!b.log.length){say('Отменять нечего',true);return;}
+var last=b.log.pop();var m=b.rounds[last.ri][last.mi];
+if(m){m.w=null;m.final=null;}
+for(var r=last.ri+1;r<b.rounds.length;r++)b.rounds[r].forEach(function(x){x.a=null;x.b=null;x.w=null;});
+for(var r2=0;r2<=last.ri;r2++)b.rounds[r2].forEach(function(x,mi){if(x.w){var w=(x.a&&String(x.a.id)===String(x.w))?x.a:x.b;if(w)put(b.rounds,r2+1,mi,w);}});
+settle(b.rounds);b.champion=null;b.places=[];
+await saveB(tid,b,'live');
+if(m&&m.lobby&&m.lobby.id){try{await SB().from('lobbies').update({status:'playing',claim_status:'none',report_a:null,report_b:null,updated_at:new Date().toISOString()}).eq('id',m.lobby.id);}catch(e){}}
+cacheTour(Object.assign({},t,{bracket:b,status:'live'}));
+sfx('popSound');say('↩ Результат отменён — матч снова открыт, отчёты сохранены',false,true);
+try{await loadTournaments();await openTour(tid);}catch(e){}
+}catch(e){say(String(e&&e.message||e),true);}
+finally{BUSY=false;}
+}
+
+/* ═══ 8. БАННЕР В ЛОББИ ═══ */
+function hideNatives(mc){
+if(hidden.length)return;
+var btn=mc.querySelector('[onclick^="reportResult"]');
+if(btn){var grid=btn.parentElement;hidden.push(grid);
+if(grid.nextElementSibling&&/Отметь свой результат/.test(grid.nextElementSibling.textContent||''))hidden.push(grid.nextElementSibling);}
+var sh=mc.querySelector('[onclick^="attachScreenshot"]');if(sh)hidden.push(sh);
+var cb=H('claimBanner');if(cb)hidden.push(cb);
+hidden.forEach(function(el){el.classList.add('tl-hide');});
+}
+function showNatives(){hidden.forEach(function(el){el.classList.remove('tl-hide');});hidden=[];}
+function syncBar(){
+var mc=H('matchCard');if(!mc)return;
+var ref=activeRef();var bar=H('tlBar');
+if(!ref){if(bar)bar.remove();showNatives();lastBarKey='';return;}
+hideNatives(mc);
+var m=getM(ref);var d=DATA[ref.tid];
+if(!m||!d){if(bar)bar.remove();return;}
+var side=sideOf(m);var rs=repState(m);var myRep=side&&(m.reports||{})[side];
+var shots=m.shots||[];var myShot=shots.some(function(s){return String(s.by)===me();});
+var key=JSON.stringify([m.w,m.reports,shots.length,side,myRep&&myRep.res,typeof lobby!=='undefined'&&lobby.status]);
+if(bar&&key===lastBarKey)return;lastBarKey=key;
+if(!bar){bar=document.createElement('div');bar.id='tlBar';mc.insertBefore(bar,mc.firstChild);}
+var stTx=m.w?'':(rs.st==='agree'?'Оба отчёта совпали — админ подтвердит победителя по скрину.':
+rs.st==='conf'?'⚠ Отчёты конфликтуют! Админ решит по скриншоту — приложи свой.':
+rs.st==='wait'?'Один отчёт получен — ждём второй. Можно изменить свой до зачёта.':
+'После игры отправь отчёт: Победа или Поражение. Админ перепроверит результат по скрину.');
+var to='';try{if(lobby.status==='timeout')to='<div class="st" style="color:#ffd08a"><i class="fas fa-hourglass-end"></i> Время лобби вышло — бана и −ELO нет. Отчёт всё равно можно отправить.</div>';}catch(e){}
+var fin='';
+if(m.w){var wObj=String(m.a.id)===String(m.w)?m.a:m.b;
+fin='<div class="fin"><i class="fas fa-trophy"></i> Победитель: '+E(wObj.username)+' · проверено админом · ELO ±0'+
+(myRep?'<span class="tl-chip '+(myRep.res==='win'?'w':'l')+'">твой отчёт: '+(myRep.res==='win'?'победа':'поражение')+'</span>':'')+'</div>';}
+var repBtns='';
+if(!m.w&&side){
+repBtns='<div class="rep">'+
+'<button class="tl-btn win'+(myRep&&myRep.res==='win'?' sel':'')+'" data-tl="rep" data-tid="'+E(ref.tid)+'" data-ri="'+ref.ri+'" data-mi="'+ref.mi+'" data-side="'+side+'" data-res="win"><i class="fas fa-trophy"></i> Победа</button>'+
+'<button class="tl-btn loss'+(myRep&&myRep.res==='loss'?' sel':'')+'" data-tl="rep" data-tid="'+E(ref.tid)+'" data-ri="'+ref.ri+'" data-mi="'+ref.mi+'" data-side="'+side+'" data-res="loss"><i class="fas fa-skull"></i> Поражение</button></div>';
+}else if(!m.w&&!side){repBtns='<div class="st">Ты наблюдатель — отчёты отправляют участники.</div>';}
+var thumbs=shots.length?'<div class="tl-thumbs">'+shots.map(function(s,i){
+return '<img class="tl-thumb" src="'+E(s.url)+'" data-tl="light" data-tid="'+E(ref.tid)+'" data-ri="'+ref.ri+'" data-mi="'+ref.mi+'" data-idx="'+i+'" title="'+E(s.name||'')+'">';}).join('')+'</div>':'';
+bar.innerHTML=
+'<div class="h"><i class="fas fa-trophy tr"></i> Турнирный матч · '+E(d.title||'')+'<span class="tl-chip zero">ELO ±0</span><span class="sp"></span>'+
+'<button class="tl-btn sm" data-tl="gotour" data-tid="'+E(ref.tid)+'"><i class="fas fa-sitemap"></i> К сетке</button></div>'+
+'<div class="vs"><div class="sd'+(side==='a'?' me':'')+'"><span class="nm">A · '+E(m.a?m.a.username:'—')+'</span>'+repChip(m,'a')+'</div>'+
+'<div class="sd'+(side==='b'?' me':'')+'"><span class="nm">B · '+E(m.b?m.b.username:'—')+'</span>'+repChip(m,'b')+'</div></div>'+
+fin+repBtns+
+'<div class="sub">'+
+(!m.w&&(side||adm())?'<button class="tl-btn gd sm" data-tl="shot" data-tid="'+E(ref.tid)+'" data-ri="'+ref.ri+'" data-mi="'+ref.mi+'"><i class="fas fa-camera"></i> '+(myShot?'Заменить скрин':'Скриншот')+' ('+shots.length+')</button>':'')+
+(!m.w&&myRep?'<button class="tl-btn sm" data-tl="repclear" data-tid="'+E(ref.tid)+'" data-ri="'+ref.ri+'" data-mi="'+ref.mi+'" data-side="'+side+'"><i class="fas fa-rotate-left"></i> Сбросить мой</button>':'')+
+statusChip(m)+'</div>'+
+thumbs+(stTx?'<div class="st">'+stTx+'</div>':'')+to+
+'<div class="st" style="color:#7d8794">Карта и код комнаты — ниже в лобби. Обычные рейтинговые отчёты здесь отключены.</div>';
+}
+
+/* ═══ 9. УСИЛЕНИЕ СТРАНИЦЫ ТУРНИРА ═══ */
+function enhance(){
+try{
+if(typeof curTour==='undefined'||!curTour)return;
+cacheTour(curTour);
+var v=H('tourDetailView');if(!v||v.style.display==='none')return;
+var t=curTour,b=t.bracket;if(!b||!b.rounds)return;
+var total=b.rounds.length;
+if(!H('tlRule')){
+var first=v.querySelector('.card');
+if(first)first.insertAdjacentHTML('afterend','<div class="tl-rule" id="tlRule"><i class="fas fa-shield-halved"></i><div><b>Честный турнир:</b> ELO ±0 · в лобби свои кнопки «Победа / Поражение» · после матча админ перепроверяет отчёты и <b>обязательный скриншот</b>, затем зачитывает результат.</div></div>');
+}
+/* футеры матчей */
+var rounds=v.querySelectorAll('.bracket .bround');
+Array.prototype.forEach.call(rounds,function(rd,ri){
+var ms=rd.querySelectorAll(':scope > .bmatch');
+Array.prototype.forEach.call(ms,function(el,mi){
+var m=b.rounds[ri]&&b.rounds[ri][mi];if(!m||(!m.a&&!m.b))return;
+if(el.querySelector('.tl-foot'))return;
+var mine=!!sideOf(m);var ready=m.a&&m.b&&!m.w;
+var lobbyBtn='';
+if(ready&&(mine||adm())){
+lobbyBtn=m.lobby&&m.lobby.id
+?'<button class="tl-btn cy sm" data-tl="open" data-lid="'+E(m.lobby.id)+'"><i class="fas fa-door-open"></i> Лобби</button>'
+:'<button class="tl-btn pri sm" data-tl="create" data-tid="'+E(t.id)+'" data-ri="'+ri+'" data-mi="'+mi+'"><i class="fas fa-bolt"></i> Создать лобби</button>';
+}
+var shots=(m.shots||[]);
+var shotBtn=shots.length?'<button class="tl-btn sm" data-tl="light" data-tid="'+E(t.id)+'" data-ri="'+ri+'" data-mi="'+mi+'" data-idx="0" title="Скрины"><i class="fas fa-camera"></i> '+shots.length+'</button>':'';
+var f=document.createElement('div');f.className='tl-foot';
+f.innerHTML=repChip(m,'a')+repChip(m,'b')+shotBtn+'<span class="sp"></span>'+lobbyBtn;
+el.appendChild(f);
+});
+});
+/* мой матч */
+var myCard=v.querySelector('.ph-mymatch');
+var myRef=null;
+for(var r=0;r<total&&!myRef;r++)for(var mi=0;mi<b.rounds[r].length;mi++){var m=b.rounds[r][mi];
+if(!m.w&&sideOf(m)&&(m.a||m.b)){myRef={ri:r,mi:mi,m:m};break;}}
+if(myCard&&myRef&&!H('tlMy')){
+var m=myRef.m,side=sideOf(m),ready=m.a&&m.b,rs=repState(m),myRep=side&&(m.reports||{})[side];
+var shots=m.shots||[];
+var lobbyBtn=ready?(m.lobby&&m.lobby.id
+?'<button class="tl-btn cy grow" data-tl="open" data-lid="'+E(m.lobby.id)+'"><i class="fas fa-door-open"></i> Войти в лобби</button>'
+:'<button class="tl-btn pri grow" data-tl="create" data-tid="'+E(t.id)+'" data-ri="'+myRef.ri+'" data-mi="'+myRef.mi+'"><i class="fas fa-bolt"></i> Создать лобби · ELO ±0</button>')
+:'<button class="tl-btn grow" disabled><i class="fas fa-hourglass-half"></i> Ждём соперника</button>';
+var rep=ready&&side?'<div class="row">'+
+'<button class="tl-btn win grow'+(myRep&&myRep.res==='win'?' sel':'')+'" data-tl="rep" data-tid="'+E(t.id)+'" data-ri="'+myRef.ri+'" data-mi="'+myRef.mi+'" data-side="'+side+'" data-res="win"><i class="fas fa-trophy"></i> Победа</button>'+
+'<button class="tl-btn loss grow'+(myRep&&myRep.res==='loss'?' sel':'')+'" data-tl="rep" data-tid="'+E(t.id)+'" data-ri="'+myRef.ri+'" data-mi="'+myRef.mi+'" data-side="'+side+'" data-res="loss"><i class="fas fa-skull"></i> Поражение</button></div>':'';
+var thumbs=shots.length?'<div class="tl-thumbs">'+shots.map(function(s,i){return '<img class="tl-thumb" src="'+E(s.url)+'" data-tl="light" data-tid="'+E(t.id)+'" data-ri="'+myRef.ri+'" data-mi="'+myRef.mi+'" data-idx="'+i+'">';}).join('')+'</div>':'';
+var div=document.createElement('div');div.id='tlMy';
+div.innerHTML='<div class="row">'+lobbyBtn+
+(ready&&(side||adm())?'<button class="tl-btn gd" data-tl="shot" data-tid="'+E(t.id)+'" data-ri="'+myRef.ri+'" data-mi="'+myRef.mi+'"><i class="fas fa-camera"></i> Скрин ('+shots.length+')</button>':'')+'</div>'+rep+
+'<div class="st">'+repChip(m,'a')+' '+repChip(m,'b')+' '+statusChip(m)+'</div>'+thumbs+
+'<div class="st" style="color:#7d8794">Отчёт можно отправить и после матча — админ перепроверит по скрину перед зачётом.</div>';
+myCard.appendChild(div);
+}
+/* проверка результатов */
+if(!H('tlVerify')){
+var rows=[];
+b.rounds.forEach(function(rr,ri){rr.forEach(function(m,mi){if(m.a&&m.b)rows.push({m:m,ri:ri,mi:mi});});});
+rows.sort(function(a,b2){return (a.m.w?1:0)-(b2.m.w?1:0);});
+if(rows.length){
+var html='<div class="card tl-verify" id="tlVerify"><div class="section-label" style="color:#ffc247"><i class="fas fa-clipboard-check"></i> Проверка результатов · отчёты + скрины</div><div class="tl-scroll">'+
+rows.map(function(x){
+var m=x.m,rs=repState(m),shots=m.shots||[];
+var cls=m.w?'':(rs.st==='conf'?'conf':rs.st==='agree'?'agree':'');
+var thumbs=shots.map(function(s,i){return '<img class="tl-thumb" src="'+E(s.url)+'" data-tl="light" data-tid="'+E(t.id)+'" data-ri="'+x.ri+'" data-mi="'+x.mi+'" data-idx="'+i+'" title="'+E(s.name||'')+'">';}).join('');
+var acts='';
+if(adm()&&!m.w){
+var dis=shots.length?'':' disabled title="Нужен скриншот"';
+acts='<button class="tl-btn win sm"'+dis+' data-tl="win" data-tid="'+E(t.id)+'" data-ri="'+x.ri+'" data-mi="'+x.mi+'" data-pid="'+E(m.a.id)+'"><i class="fas fa-trophy"></i> '+E(m.a.username)+'</button>'+
+'<button class="tl-btn win sm"'+dis+' data-tl="win" data-tid="'+E(t.id)+'" data-ri="'+x.ri+'" data-mi="'+x.mi+'" data-pid="'+E(m.b.id)+'"><i class="fas fa-trophy"></i> '+E(m.b.username)+'</button>';
+}
+if(adm()&&m.w&&b.log&&b.log.length){var L=b.log[b.log.length-1];
+if(L.ri===x.ri&&L.mi===x.mi)acts+='<button class="tl-btn sm" data-tl="undo" data-tid="'+E(t.id)+'"><i class="fas fa-rotate-left"></i> Отменить</button>';}
+if(!adm()&&!m.w&&sideOf(m))acts+='<button class="tl-btn gd sm" data-tl="shot" data-tid="'+E(t.id)+'" data-ri="'+x.ri+'" data-mi="'+x.mi+'"><i class="fas fa-camera"></i> Скрин</button>';
+return '<div class="tl-vrow '+cls+'"><div class="inf"><div class="t">'+E(m.a.username)+' <span style="color:#7d8794">vs</span> '+E(m.b.username)+' '+statusChip(m)+'</div>'+
+'<div class="s">'+rname(x.ri,total)+' · матч '+(x.mi+1)+' '+repChip(m,'a')+' '+repChip(m,'b')+
+(m.final?'<span title="проверил '+E(m.final.by)+'">✓ '+dt(m.final.at)+'</span>':'')+'</div>'+
+(thumbs?'<div class="tl-thumbs" style="margin-top:6px">'+thumbs+'</div>':'<div class="s" style="color:#ffd08a;margin-top:4px"><i class="fas fa-camera"></i> скриншот обязателен</div>')+'</div>'+
+(acts?'<div class="acts">'+acts+'</div>':'')+'</div>';
+}).join('')+'</div></div>';
+var bc=v.querySelector('.bracket-wrap');var anchor=bc?bc.closest('.card'):null;
+if(anchor)anchor.insertAdjacentHTML('beforebegin',html);else v.insertAdjacentHTML('beforeend',html);
+}
+}
+/* админ-кнопки */
+var cards=v.querySelectorAll('.card');var adminCard=null;
+Array.prototype.forEach.call(cards,function(c){if(/Управление · админ/.test(c.textContent))adminCard=c;});
+if(adminCard&&!H('tlAdmExtra')){
+var ex=document.createElement('div');ex.id='tlAdmExtra';ex.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+ex.innerHTML=(b.log&&b.log.length?'<button class="tl-btn" data-tl="undo" data-tid="'+E(t.id)+'"><i class="fas fa-rotate-left"></i> Отменить последний результат</button>':'')+
+'<button class="tl-btn gd" data-tl="gallery"><i class="fas fa-images"></i> Все скрины на проверку</button>';
+adminCard.appendChild(ex);
+}
+}catch(e){}
+}
+
+/* ═══ 10. ГАЛЕРЕЯ ═══ */
+async function collect(){
+var s=SB();if(!s)return[];
+var r=await s.from('tournaments').select('id,title,bracket,status').eq('status','live').limit(60);
+var out=[];(r.data||[]).forEach(function(t){cacheTour(t);if(!t.bracket)return;
+t.bracket.rounds.forEach(function(rr,ri){rr.forEach(function(m,mi){
+if(m.a&&m.b&&!m.w&&m.shots&&m.shots.length)out.push({t:t,m:m,ri:ri,mi:mi});});});});
+return out;}
+async function openGallery(){
+if(!adm())return;
+var md=openM('<div class="mh"><b><i class="fas fa-images" style="color:#ffc247;margin-right:7px"></i>Скрины на проверку</b><button class="x" data-tl="close"><i class="fas fa-xmark"></i></button></div>'+
+'<div id="tlGalBody"><div style="text-align:center;padding:20px;color:#aeb7c2;font-size:12px"><i class="fas fa-circle-notch spinning"></i> Собираем…</div></div>','wide');
+try{
+var rows=await collect();var body=md.querySelector('#tlGalBody');
+if(!rows.length){body.innerHTML='<div style="text-align:center;padding:18px;color:#aeb7c2;font-size:12.5px"><i class="fas fa-circle-check" style="color:#31d97a;font-size:22px;display:block;margin-bottom:8px"></i>Всё проверено — новых скринов нет.</div>';return;}
+body.innerHTML='<div class="tl-scroll">'+rows.map(function(x){
+var m=x.m;
+return '<div class="tl-gal-row"><div class="h"><i class="fas fa-trophy" style="color:#ffc247"></i>'+E(x.t.title)+'<s>· '+rname(x.ri,x.t.bracket.rounds.length)+' · матч '+(x.mi+1)+'</s>'+statusChip(m)+'</div>'+
+'<div class="tl-thumbs" style="margin-bottom:7px">'+m.shots.map(function(s2,i){return '<img class="tl-thumb big" src="'+E(s2.url)+'" data-tl="light" data-tid="'+E(x.t.id)+'" data-ri="'+x.ri+'" data-mi="'+x.mi+'" data-idx="'+i+'">';}).join('')+'</div>'+
+'<div style="font-size:11.5px;color:#aeb7c2;margin-bottom:7px">'+E(m.a.username)+' vs '+E(m.b.username)+' '+repChip(m,'a')+' '+repChip(m,'b')+'</div>'+
+'<div class="acts"><button class="tl-btn win sm" data-tl="win" data-tid="'+E(x.t.id)+'" data-ri="'+x.ri+'" data-mi="'+x.mi+'" data-pid="'+E(m.a.id)+'"><i class="fas fa-trophy"></i> '+E(m.a.username)+'</button>'+
+'<button class="tl-btn win sm" data-tl="win" data-tid="'+E(x.t.id)+'" data-ri="'+x.ri+'" data-mi="'+x.mi+'" data-pid="'+E(m.b.id)+'"><i class="fas fa-trophy"></i> '+E(m.b.username)+'</button>'+
+'<button class="tl-btn sm" data-tl="gotour" data-tid="'+E(x.t.id)+'"><i class="fas fa-sitemap"></i> В сетку</button></div></div>';
+}).join('')+'</div>';
+}catch(e){md.querySelector('#tlGalBody').innerHTML='<div style="color:#ffb3bb;font-size:12px;padding:10px">'+E(String(e.message||e))+'</div>';}
+}
+function mountGalBtn(){
+if(!adm())return;var lv=H('tourListView');if(!lv||lv.style.display==='none'||H('tlGalBtn'))return;
+var b=document.createElement('button');b.type='button';b.id='tlGalBtn';
+b.innerHTML='<span class="ic"><i class="fas fa-images"></i></span><span class="tx"><b>Проверка скриншотов</b><span>Отчёты Победы/Поражения + скрины со всех турниров</span></span><span class="cnt" id="tlGalCnt">…</span>';
+b.addEventListener('click',openGallery);
+var list=H('tourList');lv.insertBefore(b,list||lv.firstChild);
+collect().then(function(rows){var n=rows.reduce(function(s,x){return s+x.m.shots.length;},0);var c=H('tlGalCnt');if(c)c.textContent=n;}).catch(function(){});
+}
+
+/* ═══ 11. ОБЁРТКИ ═══ */
+function wrapAll(){
+var _toast=window.toast;
+if(typeof _toast==='function')window.toast=function(msg){
+if(typeof msg==='string'&&msg.indexOf('ELO обновлён')>=0&&Date.now()-DONE_AT<5000)arguments[0]='✅ Результат засчитан в сетку · ELO ±0';
+return _toast.apply(this,arguments);};
+var _ol=window.openLobby;
+if(typeof _ol==='function')window.openLobby=async function(){var r=await _ol.apply(this,arguments);try{lastBarKey='';syncBar();}catch(e){}return r;};
+var _rr=window.reportResult;
+window.reportResult=async function(res){
+var ref=activeRef();
+if(ref){var m=getM(ref);var side=m&&sideOf(m);
+if(!side){say('Отчёт отправляет участник матча',true);return;}
+return setReport(ref.tid,ref.ri,ref.mi,side,res);}
+return _rr?_rr.apply(this,arguments):undefined;};
+var _cr=window.cancelReport;
+window.cancelReport=async function(){
+var ref=activeRef();if(ref){var m=getM(ref);var side=m&&sideOf(m);if(side)return clearReport(ref.tid,ref.ri,ref.mi,side);return;}
+return _cr?_cr.apply(this,arguments):undefined;};
+var _od=window.openDispute;
+window.openDispute=function(){
+if(activeRef()){say('В турнире конфликт отчётов виден админу в «Проверке результатов» — он решит по скрину. ELO ±0.',false,true);return;}
+return _od?_od.apply(this,arguments):undefined;};
+var _ad=window.maybeAutoDispute;
+window.maybeAutoDispute=function(){if(activeRef())return;return _ad?_ad.apply(this,arguments):undefined;};
+var _rt=window.resolveLobbyTimeout;
+window.resolveLobbyTimeout=async function(){
+var ref=activeRef();
+if(ref){try{clearInterval(lobby.timer);lobby.timer=null;
+if(lobby.status!=='timeout'){lobby.status='timeout';
+try{await SB().from('lobbies').update({status:'timeout',updated_at:new Date().toISOString()}).eq('id',lobby.id);}catch(e){}
+say('⏱ Время вышло — бана и −ELO нет. Отправь отчёт, админ проверит.',false,true);}
+lastBarKey='';syncBar();}catch(e){}return;}
+return _rt?_rt.apply(this,arguments):undefined;};
+var _ll=window.leaveLobby;
+window.leaveLobby=async function(){
+var ref=activeRef();var lid=ref?String(lobby.id):null;
+var r=await (_ll?_ll.apply(this,arguments):undefined);
+if(lid){try{var closed=!(typeof lobby!=='undefined'&&lobby.active&&String(lobby.id)===lid);
+if(closed){var t=await fetchT(ref.tid);var m=t.bracket.rounds[ref.ri][ref.mi];
+if(m.lobby&&String(m.lobby.id)===lid){delete m.lobby;await saveB(ref.tid,t.bracket);refreshLocal(t);say('Лобби отменено — можно создать заново');}}}catch(e){}}
+return r;};
+var _ull=window.updateLeaveLock;
+if(typeof _ull==='function')window.updateLeaveLock=function(){var r=_ull.apply(this,arguments);
+try{if(activeRef()){var h=H('leaveLockHint');if(h)h.innerHTML='Турнир: <b style="color:#9beeff">ELO ±0</b> · отчёт можно отправить и после таймера';}}catch(e){}return r;};
+var _as=window.attachScreenshot;
+window.attachScreenshot=function(){var ref=activeRef();if(ref){openUpload(ref.tid,ref.ri,ref.mi);return;}return _as?_as.apply(this,arguments):undefined;};
+var _asw=window.adminSetWinner;
+window.adminSetWinner=function(lid){if(isTour(lid)){say('Турнирный матч зачитывается в сетке по отчётам и скрину — ELO ±0',true);
+var ref=refOf(lid);if(ref){try{showSection('tour');openTour(ref.tid);}catch(e){}}return;}
+return _asw?_asw.apply(this,arguments):undefined;};
+var _rd=window.resolveDispute;
+window.resolveDispute=function(lid){if(isTour(lid)){say('Спор турнирного матча решает админ в сетке по скринам — ELO ±0',true);return;}
+return _rd?_rd.apply(this,arguments):undefined;};
+window.tourSetWinner=function(tid,ri,mi,uid){return confirmWin(tid,ri,mi,uid);};
+var _rtd=window.renderTourDetail;
+if(typeof _rtd==='function')window.renderTourDetail=function(){var r=_rtd.apply(this,arguments);try{enhance();syncBar();}catch(e){}return r;};
+var _rtl=window.renderTourList;
+if(typeof _rtl==='function')window.renderTourList=function(){var r=_rtl.apply(this,arguments);try{var g=H('tlGalBtn');if(g)g.remove();mountGalBtn();}catch(e){}return r;};
+var _ss=window.showSection;
+if(typeof _ss==='function')window.showSection=function(n){var r=_ss.apply(this,arguments);
+try{if(n==='tour'){setTimeout(function(){enhance();mountGalBtn();},120);}if(n!=='play'){var bar=H('tlBar');if(bar)bar.remove();showNatives();}setTimeout(syncBar,150);}catch(e){}return r;};
+}
+
+/* ═══ 12. ДЕЛЕГИРОВАНИЕ ═══ */
+document.addEventListener('click',function(e){
+var el=e.target.closest&&e.target.closest('[data-tl]');if(!el)return;
+var a=el.dataset.tl,d=el.dataset;
+if(a==='close'){closeM();return;}
+if(a==='rep'){setReport(d.tid,+d.ri,+d.mi,d.side,d.res);return;}
+if(a==='repclear'){clearReport(d.tid,+d.ri,+d.mi,d.side);return;}
+if(a==='create'){createLobby(d.tid,+d.ri,+d.mi);return;}
+if(a==='open'){openL(d.lid);return;}
+if(a==='shot'){openUpload(d.tid,+d.ri,+d.mi);return;}
+if(a==='light'){openLight(d.tid,+d.ri,+d.mi,+d.idx);return;}
+if(a==='rej'){rejShot(d.tid,+d.ri,+d.mi,+d.idx);return;}
+if(a==='win'){closeM();confirmWin(d.tid,+d.ri,+d.mi,d.pid);return;}
+if(a==='undo'){undoLast(d.tid);return;}
+if(a==='gallery'){openGallery();return;}
+if(a==='gotour'){closeM();try{showSection('tour');openTour(d.tid);}catch(err){}return;}
+},false);
+
+/* ═══ 13. СИНХРОНИЗАЦИЯ ═══ */
+async function seed(){
+var s=SB();if(!s)return;
+try{var r=await s.from('tournaments').select('id,title,bracket,status,format,platform,split,prize_stars').in('status',['live','finished']).limit(60);
+(r.data||[]).forEach(cacheTour);}catch(e){}
+}
+async function poll(){
+var ref=activeRef();if(!ref)return;
+try{var t=await fetchT(ref.tid);
+var old=DATA[ref.tid];
+if(!old||JSON.stringify(old.bracket)!==JSON.stringify(t.bracket)){
+cacheTour(t);
+try{if(typeof curTour!=='undefined'&&curTour&&String(curTour.id)===String(t.id)){curTour.bracket=t.bracket;curTour.status=t.status;
+if(typeof renderTourDetail==='function')renderTourDetail();}}catch(e){}
+lastBarKey='';syncBar();}}catch(e){}
+}
+setInterval(function(){try{syncBar();}catch(e){}},900);
+setInterval(function(){if(document.visibilityState==='visible')poll();},9000);
+setInterval(seed,45000);
+
+/* ═══ 14. СТАРТ ═══ */
+var tries=0;
+(function boot(){
+var ok=false;
+try{ok=!!(H('playSection')&&typeof profile!=='undefined'&&typeof window.openLobby==='function');}catch(e){}
+if(!ok){if(++tries<80)setTimeout(boot,250);return;}
+mountThemeBtn();wrapAll();seed().then(function(){syncBar();enhance();mountGalBtn();});
+setTimeout(function(){enhance();mountGalBtn();syncBar();},900);
+setTimeout(function(){enhance();syncBar();},2400);
+if(!LS('tlColorToast')){LS('tlColorToast','1');
+setTimeout(function(){say('🎨 Цветные баннеры возвращены · кнопка 🎨 в шапке меняет тему',false,true);},1400);}
+})();
+})();
+</script>
 </body>
 </html>
