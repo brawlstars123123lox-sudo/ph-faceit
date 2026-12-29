@@ -17791,5 +17791,756 @@ setInterval(function(){
 },1500);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · ТУРНИРЫ «COMPACT» + РАБОЧЕЕ СОЗДАНИЕ ЛОББИ
+     Вставь ЦЕЛИКОМ самым последним блоком перед </body>. Ничего не удаляй.
+
+     • Лобби создаётся по-настоящему: подбор полей под схему БД, поиск id
+       при закрытом RETURNING, привязка к матчу и переход в родное лобби лиги
+       (вето карт → код комнаты → чат → результат). Ошибки показываются текстом.
+     • Результат из лобби сам возвращается в сетку и двигает победителя дальше.
+     • Интерфейс стал компактным: плотные карточки, спокойная типографика
+       13–17px, никаких гигантских блоков. Финал на 2 игроков — один экран.
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+#tcRoot{
+  --c-bg:#0b0c0e;--c-s1:#131519;--c-s2:#191d22;--c-s3:#22272e;
+  --c-ln:rgba(255,255,255,.075);--c-ln2:rgba(255,255,255,.15);
+  --c-tx:#eef1f5;--c-t2:#9aa3ad;--c-t3:#6b7480;
+  --c-or:#ff6a1f;--c-or2:#ff8a45;--c-gold:#ffc247;--c-cyan:#25d0ee;
+  --c-win:#31d97a;--c-loss:#ff5566;--c-bye:#a98bff;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  color:var(--c-tx);font-size:13px;line-height:1.45;display:flex;flex-direction:column;gap:10px}
+#tcRoot *{box-sizing:border-box}
+#tcRoot button{font-family:inherit;cursor:pointer}
+#taRoot,#tbRoot,#tnRoot,#taDrawer,#taScrim{display:none!important}
+#tourSection .tour-hero{padding:14px 16px;border-radius:16px}
+#tourSection .tour-hero h2{font-size:18px}
+#tourSection .tour-hero p{font-size:11.5px;margin-top:4px}
+#tourSection .tour-hero .hero-tags{margin-top:9px}
+#tourSection .tour-card{padding:12px 13px;border-radius:14px}
+#tourSection .tour-card .tt{font-size:14px}
+
+.tc-card{background:linear-gradient(180deg,var(--c-s2),var(--c-s1));border:1px solid var(--c-ln);border-radius:13px}
+.tc-sp{flex:1;min-width:4px}
+.tc-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;
+  border:1px solid var(--c-ln);background:rgba(255,255,255,.05);color:var(--c-t2);white-space:nowrap}
+.tc-pill.reg{color:#ffd08a;border-color:rgba(255,194,71,.4);background:rgba(255,194,71,.1)}
+.tc-pill.live{color:#9beeff;border-color:rgba(37,208,238,.42);background:rgba(37,208,238,.1)}
+.tc-pill.fin{color:#93f0bb;border-color:rgba(49,217,122,.4);background:rgba(49,217,122,.1)}
+.tc-pill.can{color:#ffb3bb;border-color:rgba(255,85,102,.4);background:rgba(255,85,102,.1)}
+.tc-pill.bye{color:#cdbdff;border-color:rgba(169,139,255,.4);background:rgba(169,139,255,.1)}
+.tc-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border-radius:10px;
+  border:1px solid var(--c-ln2);background:var(--c-s3);color:var(--c-tx);font-size:12.5px;font-weight:700;transition:.16s;white-space:nowrap}
+.tc-btn:hover{background:#2b313a;border-color:rgba(255,255,255,.26)}
+.tc-btn:active{transform:scale(.975)}
+.tc-btn:disabled{opacity:.45;cursor:not-allowed}
+.tc-btn.pri{background:linear-gradient(135deg,#ff7f36,#f04e00);border-color:transparent;color:#fff;box-shadow:0 4px 16px rgba(255,106,31,.26)}
+.tc-btn.cy{background:linear-gradient(135deg,#6fe6ff,#17bcd8);border-color:transparent;color:#04252e;box-shadow:0 4px 16px rgba(37,208,238,.24)}
+.tc-btn.gd{background:linear-gradient(135deg,#ffd479,#f5a623);border-color:transparent;color:#2b1a02}
+.tc-btn.bad{background:rgba(255,85,102,.12);border-color:rgba(255,85,102,.38);color:#ffb3bb}
+.tc-btn.ico{width:34px;height:34px;padding:0;flex:0 0 34px;font-size:12px}
+.tc-btn.wide{width:100%;padding:11px}
+
+/* шапка */
+.tc-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.tc-back{width:32px;height:32px;flex:0 0 32px;border-radius:9px;border:1px solid var(--c-ln2);background:var(--c-s3);
+  color:var(--c-t2);font-size:12px;display:flex;align-items:center;justify-content:center;transition:.16s}
+.tc-back:hover{color:#fff;background:#2b313a}
+.tc-title{font-size:17px;font-weight:800;letter-spacing:-.02em;flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-prize{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;flex-shrink:0;
+  border:1px solid rgba(255,194,71,.42);background:linear-gradient(135deg,rgba(255,194,71,.15),rgba(255,106,31,.08));
+  font-size:14px;font-weight:800;color:#ffd88a}
+.tc-prize i{font-size:11px;color:var(--c-gold)}
+.tc-meta{display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--c-t3);align-items:center;padding:0 2px}
+.tc-meta b{color:var(--c-t2);font-weight:700}
+.tc-meta s{text-decoration:none;opacity:.4}
+
+/* мой матч */
+.tc-my{padding:11px 12px;border-color:rgba(255,106,31,.36);
+  background:radial-gradient(120% 130% at 0% 0%,rgba(255,106,31,.1),transparent 60%),linear-gradient(180deg,var(--c-s2),var(--c-s1))}
+.tc-mytop{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.tc-mytop .l{font-size:11.5px;font-weight:800;color:var(--c-or2);display:flex;align-items:center;gap:6px}
+.tc-duel{display:flex;align-items:center;gap:8px}
+.tc-side{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;
+  border:1px solid var(--c-ln);background:rgba(255,255,255,.03)}
+.tc-side.me{border-color:rgba(255,106,31,.45);background:rgba(255,106,31,.07)}
+.tc-side .av{border-radius:8px!important}
+.tc-side .tx{min-width:0;flex:1}
+.tc-side .n{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-side .s{font-size:10.5px;color:var(--c-t3);margin-top:1px}
+.tc-vs{font-size:10.5px;font-weight:800;color:var(--c-t3);flex:0 0 auto}
+.tc-myacts{display:flex;gap:7px;margin-top:9px}
+.tc-myacts .tc-btn.pri,.tc-myacts .tc-btn.cy{flex:1}
+.tc-note{font-size:11.5px;color:var(--c-t2);line-height:1.5;margin-top:8px;display:flex;gap:7px}
+.tc-note i{color:var(--c-cyan);margin-top:2px;flex:0 0 auto;font-size:11px}
+.tc-err{margin-top:8px;padding:8px 10px;border-radius:9px;font-size:11.5px;line-height:1.5;
+  background:rgba(255,85,102,.1);border:1px solid rgba(255,85,102,.32);color:#ffc2c8;display:flex;gap:7px}
+.tc-err i{margin-top:2px;flex:0 0 auto}
+
+/* сетка */
+.tc-round{display:flex;flex-direction:column;gap:8px}
+.tc-rh{display:flex;align-items:center;gap:8px;padding:0 2px}
+.tc-rh b{font-size:12.5px;font-weight:800;color:var(--c-tx)}
+.tc-rh span{font-size:11px;color:var(--c-t3);font-variant-numeric:tabular-nums}
+.tc-rh:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(255,106,31,.28),transparent)}
+.tc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:8px}
+.tc-m{border:1px solid var(--c-ln);border-radius:11px;overflow:hidden;background:linear-gradient(180deg,var(--c-s2),var(--c-s1));transition:.16s}
+.tc-m:hover{border-color:var(--c-ln2)}
+.tc-m.mine{border-color:rgba(255,106,31,.5);box-shadow:0 0 0 1px rgba(255,106,31,.16)}
+.tc-m.live{border-color:rgba(37,208,238,.45)}
+.tc-mtop{display:flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(0,0,0,.24);border-bottom:1px solid rgba(255,255,255,.05)}
+.tc-no{font-size:10.5px;font-weight:700;color:var(--c-t3)}
+.tc-you{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:99px;background:linear-gradient(135deg,var(--c-or),#e04a00);color:#fff}
+.tc-mtop .tc-pill{margin-left:auto;font-size:10px;padding:2px 7px}
+.tc-p{display:flex;align-items:center;gap:7px;padding:6px 8px;min-width:0}
+.tc-p+.tc-p{border-top:1px solid rgba(255,255,255,.05)}
+.tc-seed{width:17px;height:17px;flex:0 0 17px;border-radius:5px;background:rgba(255,255,255,.06);border:1px solid var(--c-ln);
+  font-size:9.5px;font-weight:800;color:var(--c-t3);display:flex;align-items:center;justify-content:center}
+.tc-p .av{border-radius:7px!important;flex:0 0 auto}
+.tc-pn{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:var(--c-t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-pn .tag{color:var(--c-cyan);font-size:11px;margin-right:4px;font-weight:800}
+.tc-p.win{background:linear-gradient(90deg,rgba(49,217,122,.13),transparent)}
+.tc-p.win .tc-pn{color:#fff;font-weight:800}
+.tc-p.win .tc-seed{background:rgba(49,217,122,.18);border-color:rgba(49,217,122,.4);color:#93f0bb}
+.tc-p.lose{opacity:.45}
+.tc-p.me .tc-pn{color:#ffb27a}
+.tc-p.tbd .tc-pn{color:var(--c-t3);font-style:italic;font-weight:500}
+.tc-r{width:19px;height:19px;flex:0 0 19px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-size:9.5px;font-weight:800;background:rgba(255,255,255,.05);color:var(--c-t3)}
+.tc-r.w{background:var(--c-win);color:#04240f}
+.tc-r.l{background:rgba(255,85,102,.18);color:#ffb3bb}
+.tc-pick{width:22px;height:19px;flex:0 0 22px;border-radius:6px;border:1px solid rgba(49,217,122,.42);
+  background:rgba(49,217,122,.12);color:#93f0bb;font-size:9.5px;padding:0;display:flex;align-items:center;justify-content:center;transition:.15s}
+.tc-pick:hover{background:var(--c-win);color:#04240f;border-color:transparent}
+.tc-mb{display:flex;align-items:center;gap:6px;padding:5px 7px;background:rgba(0,0,0,.2);border-top:1px solid rgba(255,255,255,.05)}
+.tc-mini{flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--c-ln2);background:rgba(255,255,255,.05);
+  color:var(--c-t2);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;transition:.15s;overflow:hidden;white-space:nowrap}
+.tc-mini:hover{background:rgba(255,255,255,.11);color:#fff}
+.tc-mini.cy{border-color:rgba(37,208,238,.45);background:rgba(37,208,238,.13);color:#9beeff}
+.tc-mini.cy:hover{background:var(--c-cyan);color:#04252e;border-color:transparent}
+.tc-mini.gn{border-color:rgba(49,217,122,.42);background:rgba(49,217,122,.12);color:#93f0bb}
+.tc-mini.gn:hover{background:var(--c-win);color:#04240f;border-color:transparent}
+.tc-mmeta{flex:1;min-width:0;font-size:10.5px;color:var(--c-t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tc-mmeta b{color:var(--c-t2)}
+
+/* чемпион / призы / участники / журнал */
+.tc-champ{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;
+  border:1px solid rgba(255,194,71,.45);background:linear-gradient(100deg,rgba(255,194,71,.14),rgba(255,106,31,.05))}
+.tc-champ .cup{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:15px;color:#2b1700;background:linear-gradient(145deg,#ffe9a3,var(--c-gold) 50%,var(--c-or))}
+.tc-champ .n{font-size:14px;font-weight:800}
+.tc-champ .s{font-size:11px;color:#c9b184;margin-top:1px}
+.tc-champ.empty{border-style:dashed;border-color:var(--c-ln2);background:rgba(255,255,255,.02)}
+.tc-champ.empty .cup{background:var(--c-s3);color:var(--c-t3)}
+.tc-champ.empty .n{color:var(--c-t3);font-size:12.5px;font-weight:600}
+.tc-sec{padding:11px 12px}
+.tc-sh{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.tc-sh b{font-size:13px;font-weight:800}
+.tc-parts{display:flex;flex-wrap:wrap;gap:6px}
+.tc-part{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;border:1px solid var(--c-ln);
+  background:rgba(255,255,255,.04);font-size:12px;font-weight:600;color:var(--c-t2);transition:.15s}
+.tc-part:hover{border-color:var(--c-ln2);color:#fff}
+.tc-part.me{border-color:rgba(255,106,31,.5);color:#ffb27a}
+.tc-part .av{border-radius:6px!important}
+.tc-part .sd{width:16px;height:16px;border-radius:5px;background:rgba(255,255,255,.07);font-size:9px;font-weight:800;color:var(--c-t3);display:flex;align-items:center;justify-content:center}
+.tc-pz{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:10px;border:1px solid var(--c-ln);background:rgba(255,255,255,.03);margin-bottom:6px}
+.tc-pz:last-child{margin-bottom:0}
+.tc-pz.p1{border-color:rgba(255,194,71,.4);background:rgba(255,194,71,.08)}
+.tc-pz .md{font-size:14px;width:22px;text-align:center;flex:0 0 22px}
+.tc-pz .nm{flex:1;min-width:0;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-pz .st{font-size:13px;font-weight:800;color:var(--c-gold);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.tc-log{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;border:1px solid var(--c-ln);
+  background:rgba(255,255,255,.03);margin-bottom:6px;flex-wrap:wrap}
+.tc-log:last-child{margin-bottom:0}
+.tc-log .b{width:20px;height:20px;flex:0 0 20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;background:rgba(49,217,122,.16);color:#93f0bb}
+.tc-log .t{flex:1;min-width:130px;font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tc-log .s{font-size:10.5px;color:var(--c-t3)}
+.tc-admin{display:flex;gap:7px;flex-wrap:wrap}
+.tc-empty{text-align:center;padding:18px 12px;color:var(--c-t3)}
+.tc-empty i{display:block;font-size:22px;opacity:.4;margin-bottom:8px}
+.tc-empty b{display:block;font-size:13.5px;font-weight:800;color:var(--c-t2);margin-bottom:4px}
+.tc-empty span{display:block;font-size:11.5px;line-height:1.5;max-width:44ch;margin:0 auto}
+.tc-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:10px}
+.tc-scroll{max-height:280px;overflow-y:auto;padding-right:3px;scrollbar-width:thin;scrollbar-color:rgba(255,106,31,.55) rgba(255,255,255,.05)}
+.tc-scroll::-webkit-scrollbar{width:6px}
+.tc-scroll::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px}
+.tc-scroll::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--c-or2),#e04a00);border-radius:99px}
+.tc-scroll::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#ffab73,var(--c-or))}
+.tc-spin{animation:tcSpin 1s linear infinite}
+@keyframes tcSpin{to{transform:rotate(360deg)}}
+@media(max-width:640px){
+  #tcRoot{font-size:12.5px}
+  .tc-grid{grid-template-columns:1fr}
+  .tc-duel{flex-wrap:wrap}
+  .tc-side{flex:1 1 100%}
+  .tc-vs{flex:1 1 100%;text-align:center;padding:1px 0}
+  .tc-title{font-size:15.5px}
+}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__tcCompact)return;window.__tcCompact=1;
+
+/* ═════ 1. УТИЛИТЫ ═════ */
+function H(i){return document.getElementById(i);}
+function E(s){try{return esc(s);}catch(e){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}}
+function nf(n){return Number(n||0).toLocaleString('ru-RU');}
+function AV(u,s,x){try{return avatarHTML(u,s,x);}catch(e){return '<span class="av" style="width:'+s+'px;height:'+s+'px;border-radius:7px"></span>';}}
+function LI(e){try{return levelInfo(e);}catch(x){return{lvl:1};}}
+function bl(f){try{if(typeof blip==='function')blip(f||900,.05,'sine',.035);}catch(e){}}
+function sfx(n){try{if(typeof window[n]==='function')window[n]();}catch(e){}}
+function hap(t){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+function say(m,err,label,fn,gold){try{toast(m,!!err,label||null,fn||null,!!gold);}catch(e){}}
+function adm(){try{return typeof isAdmin!=='undefined'&&isAdmin;}catch(e){return false;}}
+function meId(){try{return String(TG_ID);}catch(e){return '';}}
+function myTid(){try{return myTeam&&myTeam.id?String(myTeam.id):null;}catch(e){return null;}}
+function mine(id){if(!id)return false;id=String(id);return id===meId()||(myTid()&&id===myTid());}
+function need(f){return f==='5v5'?5:f==='2v2'?2:1;}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function key(a,b){return [String(a),String(b)].sort().join('|');}
+function dt(ts){if(!ts)return '';try{return new Date(ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function rname(ri,total){var l=total-ri;return l===1?'Финал':l===2?'Полуфинал':l===3?'Четвертьфинал':l===4?'1/8 финала':'Раунд '+(ri+1);}
+function stOf(m){return m.w?'fin':(m.a&&m.b)?'ready':(m.a||m.b)?'bye':'wait';}
+function stTx(s,live){return s==='fin'?'Сыгран':s==='ready'?(live?'Лобби':'Готов'):s==='bye'?'Проход':'Ожидание';}
+function mapName(id){if(!id)return '';try{var m=mapById(id);return m?m.name:id;}catch(e){return id;}}
+function LS(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+
+var M=null,BUSY=false,ERR='',POLL=null,CH=null,RENDERING=false;
+
+/* ═════ 2. ГАСИМ ПРОШЛЫЕ ВЕРСИИ ═════ */
+(function sink(){
+  var s=H('tcSink');
+  if(!s){s=document.createElement('div');s.id='tcSink';s.style.display='none';
+    s.innerHTML='<div id="taRoot"><div id="taBody"></div></div><div id="tbRoot"><div id="tbBody"></div></div><div id="tnRoot"><div id="tnBody"></div></div>';
+    document.body.appendChild(s);}
+  ['taDrawer','taScrim'].forEach(function(id){var n=H(id);if(n&&n.parentNode)n.parentNode.removeChild(n);});
+})();
+
+/* ═════ 3. МОДЕЛЬ ═════ */
+function build(t){
+  var b=t&&t.bracket;
+  if(!b||!b.rounds||!b.rounds.length)return null;
+  var rounds=b.rounds.map(function(r){return r.map(function(m){
+    return {a:m.a||null,b:m.b||null,w:m.w||null,lobby:m.lobby||null,map:m.map||null,score:m.score||null,at:m.at||null};});});
+  var seeds={},n=0,list=[],byId={};
+  rounds[0].forEach(function(m){[m.a,m.b].forEach(function(p){if(p){n++;seeds[String(p.id)]=n;}});});
+  var num=0;
+  rounds.forEach(function(r,ri){r.forEach(function(x,mi){
+    num++;
+    var lid=x.lobby&&x.lobby.id?x.lobby.id:LS('tcL:'+t.id+':'+ri+':'+mi);
+    var o={ri:ri,mi:mi,no:num,a:x.a,b:x.b,w:x.w,map:x.map,score:x.score,at:x.at,
+      lid:lid||null,lobby:x.lobby,state:stOf(x),mine:(x.a&&mine(x.a.id))||(x.b&&mine(x.b.id)),
+      key:(x.a&&x.b)?key(x.a.id,x.b.id):null,id:ri+':'+mi};
+    o.live=o.state==='ready'&&!!o.lid;
+    list.push(o);byId[o.id]=o;
+  });});
+  var real=list.filter(function(m){return m.a&&m.b;});
+  var mineL=list.filter(function(m){return m.mine&&(m.a||m.b);});
+  var champ=null;
+  if(b.champion){var f=rounds[rounds.length-1][0];
+    champ=(f.a&&String(f.a.id)===String(b.champion))?f.a:(f.b&&String(f.b.id)===String(b.champion))?f.b:null;}
+  return {t:t,rounds:rounds,list:list,byId:byId,seeds:seeds,
+    total:real.length,done:real.filter(function(m){return m.w;}).length,
+    mine:mineL,next:mineL.filter(function(m){return !m.w;})[0]||null,
+    champ:champ,places:Array.isArray(b.places)?b.places:[],
+    lids:list.map(function(m){return m.lid;}).filter(Boolean)};
+}
+
+/* ═════ 4. СОСТАВЫ ═════ */
+var UCACHE={};
+async function usersByIds(ids){
+  var miss=ids.filter(function(i){return i&&!UCACHE[i];});
+  if(miss.length&&typeof sb!=='undefined'&&sb){
+    try{var r=await sb.from('users').select('id,username,elo,photo_url,custom_avatar,equipped_frame,game_nick').in('id',miss.slice(0,200));
+      (r.data||[]).forEach(function(u){UCACHE[String(u.id)]=u;});}catch(e){}
+  }
+  return ids.map(function(i){return UCACHE[i]||{id:i,username:'Игрок',elo:1000};});
+}
+function mem(u){return {id:String(u.id),username:u.username||'Игрок',elo:u.elo||1000,
+  photo_url:u.photo_url||null,custom_avatar:u.custom_avatar||null,equipped_frame:u.equipped_frame||null};}
+async function roster(p){
+  if(!p)return [];
+  if(!p.isTeam){var a=await usersByIds([String(p.id)]);return [mem(a[0])];}
+  var ms=(p.members||[]).slice();
+  if(!ms.length&&typeof sb!=='undefined'&&sb){
+    try{var r=await sb.from('team_members').select('*').eq('team_id',String(p.id));ms=r.data||[];}catch(e){}
+  }
+  var ids=ms.map(function(x){return String(x.user_id||x.id);}).filter(Boolean);
+  if(!ids.length)return [];
+  var us=await usersByIds(ids);
+  return us.map(mem);
+}
+function sideIds(p){
+  if(!p)return [];
+  if(!p.isTeam)return [String(p.id)];
+  return (p.members||[]).map(function(x){return String(x.user_id||x.id);}).filter(Boolean);
+}
+
+/* ═════ 5. СОЗДАНИЕ ЛОББИ (устойчивое к схеме и RLS) ═════ */
+async function recentLobby(){
+  try{
+    var r=await sb.from('lobbies').select('id,team_a,team_b,created_at').order('created_at',{ascending:false}).limit(20);
+    var t=Date.now()-90000;
+    var rows=(r.data||[]).filter(function(l){
+      var ok=(l.team_a||[]).concat(l.team_b||[]).some(function(m){return String(m.id)===meId();});
+      var fresh=!l.created_at||new Date(l.created_at).getTime()>t;
+      return ok&&fresh;
+    });
+    return rows.length?rows[0].id:null;
+  }catch(e){return null;}
+}
+async function insertLobby(core){
+  var optional={veto_turn:'a',banned_maps:[],selected_map:null,server_data:'',claim_status:'none',report_a:null,report_b:null};
+  var order=['report_b','report_a','claim_status','server_data','selected_map','banned_maps','veto_turn'];
+  var p=Object.assign({},core,optional),last='';
+  for(var i=0;i<12;i++){
+    var r;
+    try{r=await sb.from('lobbies').insert(p).select('id');}catch(e){r={error:{message:String(e&&e.message||e)}};}
+    if(!r.error){
+      if(r.data&&r.data.length)return {id:r.data[0].id};
+      var f=await recentLobby();
+      if(f)return {id:f};
+      last='База не вернула id записи';break;
+    }
+    last=String(r.error.message||'Ошибка записи');
+    var mm=last.match(/'([a-zA-Z_]+)'/)||last.match(/"([a-zA-Z_]+)"/)||last.match(/column\s+([a-zA-Z_]+)/i);
+    var col=mm?mm[1]:null;
+    if(col&&Object.prototype.hasOwnProperty.call(p,col)&&col!=='team_a'&&col!=='team_b'){delete p[col];continue;}
+    if(/schema cache|PGRST204|does not exist|42703/i.test(last)){
+      var dropped=false;
+      for(var k=0;k<order.length;k++){if(Object.prototype.hasOwnProperty.call(p,order[k])){delete p[order[k]];dropped=true;break;}}
+      if(dropped)continue;
+    }
+    break;
+  }
+  var f2=await recentLobby();
+  if(f2)return {id:f2};
+  return {error:last||'Не удалось создать лобби'};
+}
+async function linkLobby(m,lid){
+  LS('tcL:'+M.t.id+':'+m.ri+':'+m.mi,lid);
+  try{
+    var nb=clone(curTour.bracket);
+    if(!nb.rounds||!nb.rounds[m.ri]||!nb.rounds[m.ri][m.mi])return;
+    nb.rounds[m.ri][m.mi].lobby={id:lid,at:new Date().toISOString(),by:meId()};
+    await sb.from('tournaments').update({bracket:nb,updated_at:new Date().toISOString()}).eq('id',curTour.id);
+    curTour.bracket=nb;
+  }catch(e){}
+}
+async function createLobby(m){
+  if(BUSY)return;
+  if(!m||!m.a||!m.b){say('Соперник ещё не определён',true);return;}
+  if(m.w){say('Этот матч уже сыгран',true);return;}
+  if(!(adm()||m.mine)){say('Лобби создаёт участник матча или админ',true);return;}
+  if(m.lid){openL(lid0(m));return;}
+  if(typeof sb==='undefined'||!sb){ERR='База не подключена';paint();return;}
+  BUSY=true;ERR='';paint();
+  try{
+    var A=await roster(m.a),B=await roster(m.b);
+    if(!A.length||!B.length){ERR='Не удалось собрать составы участников. Проверь, что у команды есть состав.';return;}
+    var now=new Date().toISOString();
+    var core={team_a:A,team_b:B,league:curTour.format||'1v1',platform:curTour.platform||'pc',
+      status:'veto',created_at:now,updated_at:now};
+    var res=await insertLobby(core);
+    if(!res.id){
+      ERR=/row-level security|RLS|permission|42501/i.test(res.error||'')
+        ? 'База отклонила создание лобби (правила доступа). Админ: разреши insert в таблицу lobbies для игроков.'
+        : 'Не удалось создать лобби: '+(res.error||'неизвестная ошибка');
+      return;
+    }
+    await linkLobby(m,res.id);
+    LS('tcSeen:'+res.id,'1');
+    sfx('teamSound');hap('success');
+    say('Лобби создано — соперник приглашён',false,null,null,true);
+    M=build(curTour);paint();
+    setTimeout(function(){openL(res.id);},350);
+  }catch(e){ERR=String(e&&e.message||e);}
+  finally{BUSY=false;paint();}
+}
+function lid0(m){return m&&m.lid;}
+function openL(lid){
+  if(!lid)return;
+  try{
+    if(typeof showSection==='function')showSection('play');
+    setTimeout(function(){try{if(typeof openLobby==='function')openLobby(lid);}catch(e){}},260);
+    bl(1080);hap('light');
+  }catch(e){}
+}
+
+/* ═════ 6. РЕЗУЛЬТАТ ИЗ ЛОББИ → СЕТКА ═════ */
+function put(rounds,r,mi,p){if(!rounds[r])return;var n=rounds[r][Math.floor(mi/2)];if(!n)return;if(mi%2===0)n.a=p;else n.b=p;}
+function settle(rounds){
+  var go=true,g=0;
+  while(go&&g++<12){go=false;
+    for(var r=0;r<rounds.length;r++)for(var mi=0;mi<rounds[r].length;mi++){
+      var m=rounds[r][mi];
+      if(m.w||(!m.a&&!m.b)||(m.a&&m.b))continue;
+      if(r>0){var f1=rounds[r-1][mi*2],f2=rounds[r-1][mi*2+1];
+        if(!((!f1||f1.w||(!f1.a&&!f1.b))&&(!f2||f2.w||(!f2.a&&!f2.b))))continue;}
+      var s=m.a||m.b;m.w=String(s.id);put(rounds,r+1,mi,s);go=true;
+    }}
+}
+function placesFor(rounds,champ,split){
+  var prize=+(curTour.prize_stars||0);split=split&&split.length?split:[50,30,10,10];
+  var last=rounds.length-1,f=rounds[last][0];
+  var lose=(f.a&&String(f.a.id)===String(champ.id))?f.b:f.a;
+  var out=[{place:1,user_id:champ.id,username:champ.username,isTeam:!!champ.isTeam},
+           {place:2,user_id:lose?lose.id:null,username:lose?lose.username:'—',isTeam:!!(lose&&lose.isTeam)}];
+  (rounds[last-1]||[]).forEach(function(x){
+    if(!x.w||!x.a||!x.b)return;
+    var l=String(x.a.id)===String(x.w)?x.b:x.a;
+    if(l)out.push({place:3,user_id:l.id,username:l.username,isTeam:!!l.isTeam});
+  });
+  return out.map(function(p,i){return Object.assign({},p,{stars:Math.round(prize*((split[i]||0)/100)),paid:false});});
+}
+async function advance(m,pid,score,map){
+  var nb=clone(curTour.bracket);
+  var mm=nb.rounds[m.ri]&&nb.rounds[m.ri][m.mi];
+  if(!mm||mm.w||!mm.a||!mm.b)return false;
+  var win=String(mm.a.id)===String(pid)?mm.a:(String(mm.b.id)===String(pid)?mm.b:null);
+  if(!win)return false;
+  mm.w=String(win.id);mm.at=new Date().toISOString();
+  if(score)mm.score=score;if(map)mm.map=map;
+  put(nb.rounds,m.ri+1,m.mi,win);
+  settle(nb.rounds);
+  var status=curTour.status,last=nb.rounds.length-1,fw=nb.rounds[last][0].w;
+  if(fw){
+    var f=nb.rounds[last][0];
+    var ch=String(f.a&&f.a.id)===String(fw)?f.a:f.b;
+    nb.champion=ch.id;
+    var old={};(nb.places||[]).forEach(function(p){old[p.user_id+':'+p.place]=!!p.paid;});
+    nb.places=placesFor(nb.rounds,ch,curTour.split);
+    nb.places.forEach(function(p){if(old[p.user_id+':'+p.place])p.paid=true;});
+    status='finished';
+  }
+  var prevB=curTour.bracket,prevS=curTour.status;
+  curTour.bracket=nb;curTour.status=status;M=build(curTour);paint();
+  var ok=false;
+  try{
+    var r=await sb.from('tournaments').update({bracket:nb,status:status,updated_at:new Date().toISOString()}).eq('id',curTour.id).select('id');
+    ok=!r.error&&(!r.data||r.data.length>0);
+    if(!ok&&!r.error){var r2=await sb.from('tournaments').update({bracket:nb,status:status}).eq('id',curTour.id);ok=!r2.error;}
+  }catch(e){ok=false;}
+  if(!ok){curTour.bracket=prevB;curTour.status=prevS;M=build(curTour);paint();
+    say('Результат не сохранён: нет прав на запись турнира',true);return false;}
+  if(status==='finished'){sfx('starSound');hap('success');say('🏆 Чемпион: '+win.username,false,null,null,true);}
+  else{sfx('pickSound');say(win.username+' проходит дальше',false,null,null,true);}
+  try{if(typeof loadTournaments==='function')await loadTournaments();}catch(e){}
+  return true;
+}
+async function syncLobby(lid){
+  if(!M||typeof sb==='undefined'||!sb)return;
+  var m=M.list.filter(function(x){return x.lid===lid;})[0];
+  if(!m||m.w||!m.a||!m.b)return;
+  try{
+    var lr=await sb.from('lobbies').select('*').eq('id',lid).single();
+    var l=lr.data;if(!l)return;
+    if(l.selected_map&&m.map!==l.selected_map){
+      try{var nb=clone(curTour.bracket);nb.rounds[m.ri][m.mi].map=l.selected_map;
+        await sb.from('tournaments').update({bracket:nb}).eq('id',curTour.id);curTour.bracket=nb;M=build(curTour);paint();}catch(e){}
+    }
+    if(l.status!=='completed')return;
+    var wid=null,score=null;
+    try{
+      var mr=await sb.from('matches').select('user_id,result,kills,deaths').eq('lobby_id',lid);
+      var rows=mr.data||[],w=rows.filter(function(x){return x.result==='win';})[0],lo=rows.filter(function(x){return x.result!=='win';})[0];
+      if(w)wid=String(w.user_id);
+      if(w&&lo)score=[w.kills,lo.kills];
+    }catch(e){}
+    if(!wid){
+      if(l.report_a==='win'&&l.report_b==='loss')wid=String((l.team_a[0]||{}).id);
+      else if(l.report_b==='win'&&l.report_a==='loss')wid=String((l.team_b[0]||{}).id);
+    }
+    if(!wid)return;
+    var pid=sideIds(m.a).indexOf(wid)>=0?m.a.id:(sideIds(m.b).indexOf(wid)>=0?m.b.id:null);
+    if(!pid)return;
+    if(score&&String(pid)!==String(m.a.id))score=[score[1],score[0]];
+    await advance(m,pid,score,l.selected_map||null);
+  }catch(e){}
+}
+function watch(){
+  if(typeof sb==='undefined'||!sb)return;
+  if(!CH){
+    try{CH=sb.channel('tcLobby').on('postgres_changes',{event:'UPDATE',schema:'public',table:'lobbies'},function(p){
+      var n=p.new;if(!n||!n.id||!M||M.lids.indexOf(n.id)<0)return;
+      if(n.status==='completed')syncLobby(n.id);
+    }).subscribe();}catch(e){}
+  }
+  if(POLL)clearInterval(POLL);
+  POLL=setInterval(async function(){
+    if(!M||!M.lids.length||document.visibilityState!=='visible')return;
+    try{
+      var r=await sb.from('lobbies').select('id,status').in('id',M.lids);
+      (r.data||[]).forEach(function(l){if(l.status==='completed')syncLobby(l.id);});
+    }catch(e){}
+    M.list.forEach(function(m){
+      if(!m.mine||m.w||!m.lid)return;
+      if(LS('tcSeen:'+m.lid)==='1')return;
+      LS('tcSeen:'+m.lid,'1');sfx('teamSound');
+      say('Тебя вызывают в матч турнира',false,'Открыть лобби',function(){openL(m.lid);},true);
+    });
+  },12000);
+}
+
+/* ═════ 7. РАЗМЕТКА ═════ */
+function pRow(m,p){
+  if(!p)return '<div class="tc-p tbd"><span class="tc-seed">?</span><span class="tc-pn">'+(m.state==='bye'?'проход без соперника':'ждём победителя')+'</span><span class="tc-r">–</span></div>';
+  var win=m.w&&String(m.w)===String(p.id),lose=m.w&&!win,me=mine(p.id);
+  var canPick=adm()&&curTour.status==='live'&&m.state==='ready'&&!BUSY;
+  var tail=canPick?'<button class="tc-pick" type="button" data-a="pick" data-mid="'+m.id+'" data-pid="'+E(p.id)+'" title="Засчитать победу"><i class="fas fa-trophy"></i></button>'
+    :win?'<span class="tc-r w"><i class="fas fa-check"></i></span>'
+    :lose?'<span class="tc-r l"><i class="fas fa-xmark"></i></span>'
+    :m.score?'<span class="tc-r">'+(String(p.id)===String(m.a.id)?m.score[0]:m.score[1])+'</span>':'<span class="tc-r">–</span>';
+  return '<div class="tc-p'+(win?' win':'')+(lose?' lose':'')+(me?' me':'')+'">'+
+    '<span class="tc-seed">'+(M.seeds[String(p.id)]||'–')+'</span>'+AV(p,22,'border-radius:7px;')+
+    '<span class="tc-pn">'+(p.isTeam&&p.tag?'<span class="tag">['+E(p.tag)+']</span>':'')+E(p.username||'Игрок')+'</span>'+tail+'</div>';
+}
+function mFoot(m){
+  var can=adm()||m.mine;
+  if(m.state==='fin'){
+    var b=[];if(m.score)b.push('<b>'+m.score[0]+':'+m.score[1]+'</b>');
+    if(m.map)b.push(E(mapName(m.map)));if(m.at)b.push(dt(m.at));
+    return '<div class="tc-mb"><span class="tc-mmeta"><i class="fas fa-flag-checkered"></i>'+(b.join(' · ')||'завершён')+'</span></div>';
+  }
+  if(m.state==='ready'){
+    if(m.lid)return '<div class="tc-mb"><button class="tc-mini gn" type="button" data-a="open" data-mid="'+m.id+'"><i class="fas fa-door-open"></i> Войти в лобби</button></div>';
+    if(can)return '<div class="tc-mb"><button class="tc-mini cy" type="button" data-a="lobby" data-mid="'+m.id+'"'+(BUSY?' disabled':'')+'>'+
+      (BUSY?'<i class="fas fa-circle-notch tc-spin"></i> Создаём…':'<i class="fas fa-bolt"></i> Создать лобби')+'</button></div>';
+    return '<div class="tc-mb"><span class="tc-mmeta"><i class="fas fa-hourglass-half"></i> ждём создание лобби</span></div>';
+  }
+  return '<div class="tc-mb"><span class="tc-mmeta"><i class="fas fa-hourglass-half"></i> '+(m.state==='bye'?'автопроход':'ждём соперника')+'</span></div>';
+}
+function mCard(m){
+  return '<div class="tc-m'+(m.mine?' mine':'')+(m.live?' live':'')+'">'+
+    '<div class="tc-mtop"><span class="tc-no">Матч '+m.no+'</span>'+(m.mine?'<span class="tc-you">ты</span>':'')+
+    '<span class="tc-pill '+(m.live?'live':m.state)+'">'+stTx(m.state,m.live)+'</span></div>'+
+    pRow(m,m.a)+pRow(m,m.b)+mFoot(m)+'</div>';
+}
+function champCard(){
+  if(!M.champ)return '<div class="tc-champ empty"><div class="cup"><i class="fas fa-trophy"></i></div><div><div class="n">Чемпион определится в финале</div></div></div>';
+  var pz=(M.places[0]||{});
+  return '<div class="tc-champ"><div class="cup"><i class="fas fa-trophy"></i></div>'+
+    AV(M.champ,30,'border-radius:9px;')+'<div style="min-width:0"><div class="n">'+E(M.champ.username)+'</div>'+
+    '<div class="s">Чемпион · '+nf(pz.stars)+' ⭐ '+(pz.paid?'выплачено':'ожидает выплаты')+'</div></div></div>';
+}
+function myCard(){
+  if(!M)return '';
+  var m=M.next;
+  if(!m){
+    if(M.champ&&mine(M.champ.id))return '<div class="tc-card tc-my"><div class="tc-mytop"><span class="l"><i class="fas fa-trophy"></i> Ты чемпион турнира</span></div>'+
+      '<div class="tc-note"><i class="fas fa-star"></i><div>Приз '+nf((M.places[0]||{}).stars)+' ⭐ '+((M.places[0]||{}).paid?'уже выплачен.':'ожидает выплаты.')+'</div></div></div>';
+    return '';
+  }
+  var meP=(m.a&&mine(m.a.id))?m.a:m.b,op=(m.a&&mine(m.a.id))?m.b:m.a;
+  var btn,note;
+  if(m.lid){btn='<button class="tc-btn cy" type="button" data-a="open" data-mid="'+m.id+'"><i class="fas fa-door-open"></i> Войти в лобби</button>';
+    note='Лобби готово. Внутри вы по очереди вычеркнете карты, получите код комнаты и сыграете. Результат вернётся в сетку сам.';}
+  else if(m.state==='ready'){btn='<button class="tc-btn pri" type="button" data-a="lobby" data-mid="'+m.id+'"'+(BUSY?' disabled':'')+'>'+
+      (BUSY?'<i class="fas fa-circle-notch tc-spin"></i> Создаём лобби…':'<i class="fas fa-bolt"></i> Создать лобби и играть')+'</button>';
+    note='Нажми — создастся лобби, соперник получит приглашение. Дальше карта, код комнаты и матч.';}
+  else{btn='<button class="tc-btn" disabled><i class="fas fa-hourglass-half"></i> Ждём соперника</button>';
+    note='Соперник определится после соседнего матча.';}
+  return '<div class="tc-card tc-my">'+
+    '<div class="tc-mytop"><span class="l"><i class="fas fa-crosshairs"></i> Твой матч</span>'+
+    '<span class="tc-pill">'+rname(m.ri,M.rounds.length)+' · №'+m.no+'</span><span class="tc-sp"></span>'+
+    '<span class="tc-pill '+(m.live?'live':m.state)+'">'+stTx(m.state,m.live)+'</span></div>'+
+    '<div class="tc-duel">'+
+      '<div class="tc-side me">'+AV(meP,30,'border-radius:9px;')+'<div class="tx"><div class="n">'+E(meP.username)+'</div>'+
+      '<div class="s">'+(meP.isTeam?'команда':'ур. '+LI(meP.elo||1000).lvl+' · '+nf(meP.elo||1000)+' ELO')+' · ты</div></div></div>'+
+      '<span class="tc-vs">VS</span>'+
+      '<div class="tc-side">'+(op?AV(op,30,'border-radius:9px;'):'')+'<div class="tx"><div class="n">'+(op?E(op.username):'Соперник TBD')+'</div>'+
+      '<div class="s">'+(op?(op.isTeam?'команда':'ур. '+LI(op.elo||1000).lvl+' · '+nf(op.elo||1000)+' ELO'):'определится позже')+'</div></div></div>'+
+    '</div>'+
+    '<div class="tc-myacts">'+btn+
+      (op?'<button class="tc-btn ico" type="button" data-a="profile" data-pid="'+E(op.id)+'" data-team="'+(op.isTeam?1:0)+'" title="Профиль соперника"><i class="fas fa-id-card"></i></button>'+
+          '<button class="tc-btn ico" type="button" data-a="copy" data-t="'+E(op.username)+'" title="Скопировать ник"><i class="fas fa-copy"></i></button>':'')+
+    '</div>'+
+    '<div class="tc-note"><i class="fas fa-circle-info"></i><div>'+note+'</div></div>'+
+    (ERR?'<div class="tc-err"><i class="fas fa-triangle-exclamation"></i><div>'+E(ERR)+'</div></div>':'')+
+  '</div>';
+}
+function bracketHtml(){
+  var h='';
+  M.rounds.forEach(function(r,ri){
+    var ms=M.list.filter(function(m){return m.ri===ri;});
+    var tot=ms.filter(function(m){return m.a&&m.b;}).length,dn=ms.filter(function(m){return m.w;}).length;
+    h+='<div class="tc-round"><div class="tc-rh"><b>'+rname(ri,M.rounds.length)+'</b><span>'+dn+'/'+tot+'</span></div>'+
+      '<div class="tc-grid">'+ms.map(mCard).join('')+'</div></div>';
+  });
+  return h+champCard();
+}
+function journalHtml(){
+  var fin=M.list.filter(function(m){return m.w&&m.a&&m.b;});
+  if(!fin.length)return '';
+  var rows=fin.slice().reverse().map(function(m){
+    var w=String(m.w)===String(m.a.id)?m.a:m.b,l=String(m.w)===String(m.a.id)?m.b:m.a;
+    return '<div class="tc-log"><span class="b"><i class="fas fa-check"></i></span>'+
+      AV(w,20,'border-radius:6px;')+'<div class="t"><b>'+E(w.username)+'</b>'+
+      '<span class="s">победил</span>'+E(l.username)+
+      '<span class="s">· '+rname(m.ri,M.rounds.length)+(m.score?' · '+m.score[0]+':'+m.score[1]:'')+(m.map?' · '+E(mapName(m.map)):'')+'</span></div>'+
+      (m.lid&&!m.w?'':'')+'</div>';
+  }).join('');
+  return '<div class="tc-card tc-sec"><div class="tc-sh"><b>Кто с кем играл</b><span class="tc-sp"></span><span class="tc-pill">'+fin.length+'</span></div>'+
+    '<div class="tc-scroll">'+rows+'</div></div>';
+}
+function partsHtml(){
+  var es=curTourEntries||[],t=curTour;
+  var rows=es.map(function(e,i){
+    var p=e.team_id?{id:String(e.team_id),username:e.team_name||e.username||'Команда',isTeam:true,tag:e.team_tag||'',custom_avatar:e.custom_avatar}
+      :{id:String(e.user_id),username:e.username,custom_avatar:e.custom_avatar,photo_url:e.photo_url,equipped_frame:e.equipped_frame};
+    var sd=M&&M.seeds[String(p.id)]?M.seeds[String(p.id)]:i+1;
+    return '<button class="tc-part'+(mine(p.id)?' me':'')+'" type="button" data-a="profile" data-pid="'+E(p.id)+'" data-team="'+(p.isTeam?1:0)+'">'+
+      '<span class="sd">'+sd+'</span>'+AV(p,20,'border-radius:6px;')+E(p.username)+'</button>';
+  }).join('');
+  return '<div class="tc-card tc-sec"><div class="tc-sh"><b>'+(t.format!=='1v1'?'Команды':'Участники')+'</b>'+
+    '<span class="tc-pill">'+es.length+' / '+(t.max_slots||8)+'</span></div>'+
+    (rows?'<div class="tc-parts">'+rows+'</div>':'<div class="tc-empty"><i class="fas fa-user-group"></i><b>Пока никого</b><span>Будь первым — участие бесплатное.</span></div>')+'</div>';
+}
+function prizesHtml(){
+  var t=curTour,pl=M&&M.places.length?M.places:null,split=t.split||[50,30,10,10],md=['🥇','🥈','🥉','🥉'];
+  var rows=pl?pl.map(function(p,i){
+    return '<div class="tc-pz p'+p.place+'"><span class="md">'+(md[p.place-1]||'🏅')+'</span>'+
+      '<span class="nm">'+E(p.username)+'</span><span class="st"><i class="fas fa-star"></i>'+nf(p.stars)+'</span>'+
+      (adm()?'<button class="tc-btn '+(p.paid?'':'gd')+'" style="padding:5px 9px;font-size:11px" type="button" data-a="paid" data-i="'+i+'">'+(p.paid?'✓ выплачено':'Выплатить')+'</button>'
+        :'<span class="tc-pill '+(p.paid?'fin':'reg')+'">'+(p.paid?'выплачено':'ожидает')+'</span>')+'</div>';
+  }).join(''):split.map(function(pc,i){
+    return '<div class="tc-pz p'+(i+1)+'"><span class="md">'+md[i]+'</span><span class="nm">'+(i+1)+'-е место</span>'+
+      '<span class="st"><i class="fas fa-star"></i>'+nf(Math.round((t.prize_stars||0)*pc/100))+'</span></div>';
+  }).join('');
+  return '<div class="tc-card tc-sec"><div class="tc-sh"><b>Призы · Telegram Stars</b></div>'+rows+'</div>';
+}
+function adminHtml(){
+  if(!adm())return '';
+  var t=curTour,c=(curTourEntries||[]).length,h='';
+  if(t.status==='registration')h+='<button class="tc-btn gd" type="button" data-a="start"'+(c<2?' disabled':'')+'><i class="fas fa-play"></i> Старт сетки ('+c+')</button>';
+  if(t.status==='live')h+='<button class="tc-btn" type="button" data-a="restart"><i class="fas fa-shuffle"></i> Пересобрать</button>';
+  if(t.status==='registration'||t.status==='live')h+='<button class="tc-btn bad" type="button" data-a="cancel"><i class="fas fa-ban"></i> Отменить</button>';
+  h+='<button class="tc-btn" type="button" data-a="del"><i class="fas fa-trash"></i> Удалить</button>';
+  return '<div class="tc-card tc-sec"><div class="tc-sh"><b>Управление</b><span class="tc-pill reg"><i class="fas fa-crown"></i> админ</span></div>'+
+    '<div class="tc-note" style="margin:0 0 9px"><i class="fas fa-circle-info"></i><div>Игроки создают лобби сами — результат вернётся в сетку автоматически. Можно засчитать победителя вручную значком 🏆 в строке игрока.</div></div>'+
+    '<div class="tc-admin">'+h+'</div></div>';
+}
+function regHtml(){
+  var t=curTour,es=curTourEntries||[],isT=t.format!=='1v1',nd=need(t.format);
+  var my=es.filter(function(e){return String(e.user_id)===meId()||(isT&&myTid()&&String(e.team_id)===myTid());})[0];
+  var full=es.length>=(t.max_slots||8),act='';
+  if(isT){
+    var ready=false,cap=false;
+    try{ready=myTeam&&myTeamMembers.length>=nd;cap=myTeam&&myTeam.captain_id===meId();}catch(e){}
+    if(my)act='<button class="tc-btn bad wide" type="button" data-a="leavet"><i class="fas fa-door-open"></i> Снять команду с турнира</button>';
+    else if(cap)act='<button class="tc-btn gd wide" type="button" data-a="joint"'+(!ready||full?' disabled':'')+'><i class="fas fa-star"></i> '+(full?'Мест нет':ready?'Зарегистрировать команду':'Нужно '+nd+' игроков')+'</button>';
+    else act='<button class="tc-btn wide" type="button" data-a="mkteam"><i class="fas fa-shield-halved"></i> Перейти к командам</button>';
+  }else{
+    act=my?'<button class="tc-btn bad wide" type="button" data-a="leave"><i class="fas fa-door-open"></i> Покинуть турнир</button>'
+      :'<button class="tc-btn pri wide" type="button" data-a="join"'+(full?' disabled':'')+'><i class="fas fa-bolt"></i> '+(full?'Мест нет':'Участвовать · бесплатно')+'</button>';
+  }
+  var slots=Math.pow(2,Math.max(1,Math.ceil(Math.log2(Math.max(2,es.length)))));
+  var pv='<div class="tc-slots">'+Array.from({length:Math.min(slots,8)},function(_,i){
+    var e=es[i],p=e?(e.team_id?{id:e.team_id,username:e.team_name||'Команда',isTeam:true,tag:e.team_tag,custom_avatar:e.custom_avatar}:{id:e.user_id,username:e.username,custom_avatar:e.custom_avatar,photo_url:e.photo_url,equipped_frame:e.equipped_frame}):null;
+    return '<div class="tc-m"><div class="tc-mtop"><span class="tc-no">Слот '+(i+1)+'</span><span class="tc-pill '+(p?'ready':'wait')+'">'+(p?'занят':'свободен')+'</span></div>'+
+      '<div class="tc-p'+(p?'':' tbd')+'"><span class="tc-seed">'+(i+1)+'</span>'+(p?AV(p,22,'border-radius:7px;'):'')+
+      '<span class="tc-pn">'+(p?E(p.username):'ждём участника')+'</span><span class="tc-r">–</span></div>'+
+      '<div class="tc-p tbd"><span class="tc-seed">?</span><span class="tc-pn">соперник по сетке</span><span class="tc-r">–</span></div></div>';
+  }).join('')+'</div>';
+  return '<div class="tc-card tc-sec"><div class="tc-sh"><b>Регистрация открыта</b><span class="tc-pill">'+es.length+' / '+(t.max_slots||8)+'</span>'+
+    '<span class="tc-sp"></span><span class="tc-pill">сетка на '+slots+'</span></div>'+act+pv+
+    '<div class="tc-note" style="margin-top:9px"><i class="fas fa-circle-info"></i><div>После старта здесь появится сетка и кнопка создания лобби.</div></div></div>';
+}
+function headHtml(){
+  var t=curTour,st={registration:['Регистрация','reg'],live:['Идёт','live'],finished:['Завершён','fin'],cancelled:['Отменён','can']}[t.status]||['—',''];
+  var isT=t.format!=='1v1';
+  return '<div class="tc-head">'+
+    '<button class="tc-back" type="button" data-a="back" title="К турнирам"><i class="fas fa-arrow-left"></i></button>'+
+    '<span class="tc-title">'+E(t.title)+'</span>'+
+    '<span class="tc-pill '+st[1]+'">'+st[0]+'</span>'+
+    '<span class="tc-prize"><i class="fas fa-star"></i>'+nf(t.prize_stars)+'</span></div>'+
+    '<div class="tc-meta"><b>'+E(t.format)+'</b><s>·</s>'+({pc:'ПК',mobile:'Телефон',cross:'Кроссплей'}[t.platform||'pc']||'ПК')+
+    '<s>·</s><i class="fas '+(isT?'fa-shield-halved':'fa-user')+'"></i> '+(curTourEntries||[]).length+'/'+(t.max_slots||8)+
+    '<s>·</s><i class="fas fa-clock"></i> '+dt(t.starts_at)+
+    (M?'<s>·</s>сыграно '+M.done+'/'+M.total:'')+'</div>';
+}
+
+/* ═════ 8. РЕНДЕР ═════ */
+function render(){
+  var host=H('tourDetailView');
+  if(!host||typeof curTour==='undefined'||!curTour)return;
+  RENDERING=true;
+  var lv=H('tourListView');if(lv)lv.style.display='none';
+  host.style.display='flex';host.style.flexDirection='column';host.style.gap='10px';
+  M=build(curTour);
+  var body=M?(myCard()+bracketHtml()+journalHtml()+partsHtml()+prizesHtml()+adminHtml())
+            :(regHtml()+partsHtml()+prizesHtml()+adminHtml());
+  host.innerHTML='<div id="tcRoot">'+headHtml()+body+'</div>';
+  watch();
+  setTimeout(function(){RENDERING=false;},60);
+}
+function paint(){
+  var host=H('tourDetailView');
+  if(!host||!curTour){render();return;}
+  if(!host.querySelector('#tcRoot')){render();return;}
+  RENDERING=true;
+  M=build(curTour);
+  var body=M?(myCard()+bracketHtml()+journalHtml()+partsHtml()+prizesHtml()+adminHtml())
+            :(regHtml()+partsHtml()+prizesHtml()+adminHtml());
+  host.innerHTML='<div id="tcRoot">'+headHtml()+body+'</div>';
+  setTimeout(function(){RENDERING=false;},60);
+}
+
+/* ═════ 9. ДЕЙСТВИЯ ═════ */
+document.addEventListener('click',function(e){
+  var t=e.target;if(!t.closest)return;
+  var root=t.closest('#tcRoot');if(!root)return;
+  var b=t.closest('[data-a]');if(!b)return;
+  var a=b.dataset.a,m=M&&b.dataset.mid?M.byId[b.dataset.mid]:null;
+  if(a==='lobby'){createLobby(m);return;}
+  if(a==='open'){openL(m&&m.lid);return;}
+  if(a==='pick'){
+    if(!m)return;
+    var p=String(m.a.id)===b.dataset.pid?m.a:m.b;
+    if(!confirm('Засчитать победу: '+p.username+'?'))return;
+    advance(m,b.dataset.pid);return;
+  }
+  if(a==='copy'){try{copyText(b.dataset.t,'Ник скопирован');}catch(x){}sfx('popSound');return;}
+  if(a==='profile'){try{b.dataset.team==='1'?openTeamFromProfile(b.dataset.pid):openPlayerProfile(b.dataset.pid);}catch(x){}return;}
+  if(a==='back'){try{closeTour();}catch(x){}bl(700);return;}
+  if(a==='paid'){try{markPaid(curTour.id,+b.dataset.i);}catch(x){}return;}
+  if(a==='join'){try{joinTour(curTour.id);}catch(x){}return;}
+  if(a==='joint'){try{joinTourTeam(curTour.id);}catch(x){}return;}
+  if(a==='leave'){try{leaveTour(curTour.id);}catch(x){}return;}
+  if(a==='leavet'){try{leaveTourTeam(curTour.id);}catch(x){}return;}
+  if(a==='mkteam'){try{showSection('team');setTeamTab('mine');}catch(x){}return;}
+  if(a==='start'){try{startTour(curTour.id);}catch(x){}return;}
+  if(a==='restart'){try{if(window.restartTour)restartTour(curTour.id);}catch(x){}return;}
+  if(a==='cancel'){try{cancelTour(curTour.id);}catch(x){}return;}
+  if(a==='del'){try{deleteTour(curTour.id);}catch(x){}return;}
+},false);
+
+/* ═════ 10. ИНТЕГРАЦИЯ + САМОВОССТАНОВЛЕНИЕ ═════ */
+function ensure(){
+  try{
+    if(typeof curTour==='undefined'||!curTour)return;
+    var host=H('tourDetailView');
+    if(host&&host.style.display!=='none'&&!host.querySelector('#tcRoot'))render();
+  }catch(e){}
+}
+window.renderTourDetail=render;
+['openTour','loadTournaments','startTour','restartTour','cancelTour','deleteTour','joinTour','joinTourTeam','leaveTour','leaveTourTeam','markPaid','tourSetWinner'].forEach(function(fn){
+  var base=window[fn];if(typeof base!=='function')return;
+  window[fn]=async function(){var r=await base.apply(this,arguments);try{if(typeof curTour!=='undefined'&&curTour)render();}catch(e){}return r;};
+});
+var _ct=window.closeTour;
+if(typeof _ct==='function'){window.closeTour=function(){M=null;ERR='';return _ct.apply(this,arguments);};}
+var _ss=window.showSection;
+if(typeof _ss==='function'){window.showSection=function(n){var r=_ss.apply(this,arguments);try{if(n==='tour')ensure();}catch(e){}return r;};}
+if(window.MutationObserver){
+  var host=H('tourDetailView');
+  if(host)new MutationObserver(function(){if(!RENDERING)ensure();}).observe(host,{childList:true});
+}
+setInterval(ensure,800);
+setTimeout(ensure,600);setTimeout(ensure,1800);setTimeout(ensure,3400);
+})();
+</script>
 </body>
 </html>
