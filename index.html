@@ -19462,5 +19462,487 @@ var _ss=window.showSection;
 if(typeof _ss==='function'){window.showSection=function(n){var r=_ss.apply(this,arguments);if(n==='profile')paintGuard();return r;};}
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · «QUIET STEEL» · дизайн очереди как в референсе
+     Вставь ЦЕЛИКОМ самым последним блоком перед </body>. Ничего не удаляй.
+
+     • Вкладка «Играть» переодевается в спокойный navy-стекло: компактная
+       полоса игрока, одна большая карточка очереди (сегменты лиг, счётчики,
+       5 слотов пати с короной и PRO-замками, светлая кнопка «Найти матч»,
+       строка сервера), ниже — «События»: общая цель, пиковый онлайн,
+       ладдер месяца. Нижняя навигация — с подсветкой активной вкладки.
+     • Вся механика сохранена: поиск, пати, вето, код комнаты, турниры,
+       магазин, профиль, новогодний модуль. Новые кнопки — зеркала старых ID.
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+/* ── палитра: navy-стекло + циан + золото + серебро ── */
+:root,body,body.fcx{
+  --qs-bg:#0a0f16;--qs-bg2:#0d141d;
+  --qs-s1:#151d29;--qs-s2:#1a2331;--qs-s3:#222d3d;--qs-s4:#2c394c;
+  --qs-ln:rgba(148,180,220,.10);--qs-ln2:rgba(148,180,220,.20);
+  --qs-tx:#eef3f9;--qs-t2:#93a0b4;--qs-t3:#5d6b80;
+  --qs-cyan:#35d6f4;--qs-cyan2:#7fdcff;--qs-gold:#f5c04a;--qs-green:#3ddc84;
+  --qs-red:#ff5566;--qs-warn:#f0b429;--qs-info:#5aa9e6;
+  --qs-btn1:#f4f7fb;--qs-btn2:#c9d3e0;--qs-btnInk:#0c1320;
+  --fxO:#35d6f4;--fxO2:#7fdcff;--fxEmber:#1fa8cc;--fxGold:#f5c04a;--fxGreen:#3ddc84;
+  --fx-o:#35d6f4;--fx-o2:#8fe3ff;--fx-ember:#1fa8cc;--fx-gold:#f5c04a;
+  --fx-win:#3ddc84;--fx-loss:#ff5566;--fx-cyan:#35d6f4;--fx-mag:#ff6a9c;
+}
+html{scrollbar-color:rgba(53,214,244,.45) rgba(148,180,220,.06)}
+body{background:var(--qs-bg)!important;color:var(--qs-tx)}
+body::before{background:
+  linear-gradient(rgba(148,180,220,.035) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(148,180,220,.035) 1px,transparent 1px),
+  radial-gradient(60% 40% at 50% -10%,rgba(53,214,244,.06),transparent 60%),
+  radial-gradient(50% 36% at 90% 100%,rgba(90,169,230,.05),transparent 60%),
+  linear-gradient(180deg,var(--qs-bg),var(--qs-bg2))!important;
+  background-size:44px 44px,44px 44px,auto,auto,auto!important}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:rgba(148,180,220,.06);border-radius:99px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#9fb4cc,#5d7690);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#c9d8ea,#7d97b3)}
+
+/* ── общие поверхности ── */
+.card,.pfx-card,.tour-card,.team-card,.shop-hero,.tour-hero,.team-hero,.modal-card,.sheet-card{
+  background:linear-gradient(180deg,var(--qs-s2),var(--qs-s1))!important;
+  border:1px solid var(--qs-ln)!important;border-radius:20px!important;
+  box-shadow:0 10px 30px rgba(3,8,16,.5),inset 0 1px 0 rgba(255,255,255,.05)!important}
+header{background:rgba(10,15,22,.82)!important;border-bottom:1px solid var(--qs-ln)!important;border-top:0!important;padding:10px 14px 8px!important}
+.logo-mark{background:linear-gradient(180deg,#f2f6fb,#c3cfdd)!important;color:#0c1320!important;box-shadow:0 0 16px rgba(148,180,220,.25)!important}
+.section-label,.pfx-cap{color:var(--qs-t3)!important;letter-spacing:1.6px!important}
+.btn-primary,.fcx-find{background:linear-gradient(180deg,var(--qs-btn1),var(--qs-btn2))!important;color:var(--qs-btnInk)!important;box-shadow:0 6px 20px rgba(3,8,16,.5),0 0 0 1px rgba(255,255,255,.12)!important;text-shadow:none!important}
+.btn-ghost{background:rgba(148,180,220,.07)!important;border:1px solid var(--qs-ln)!important;color:var(--qs-tx)!important}
+.btn-ghost:hover{background:rgba(148,180,220,.13)!important;border-color:var(--qs-ln2)!important}
+.chip{background:rgba(148,180,220,.07)!important;border-color:var(--qs-ln)!important;color:var(--qs-t2)!important}
+.chip.ok{color:var(--qs-green)!important;border-color:rgba(61,220,132,.35)!important;background:rgba(61,220,132,.08)!important}
+.chip.warn{color:var(--qs-warn)!important;border-color:rgba(240,180,41,.35)!important;background:rgba(240,180,41,.08)!important}
+.chip.bad{color:var(--qs-red)!important;border-color:rgba(255,85,102,.35)!important;background:rgba(255,85,102,.08)!important}
+.chip.info,.chip.team{color:var(--qs-cyan)!important;border-color:rgba(53,214,244,.35)!important;background:rgba(53,214,244,.08)!important}
+input,select,textarea{background:rgba(148,180,220,.06)!important;border:1px solid var(--qs-ln)!important;color:var(--qs-tx)!important}
+input:focus,select:focus,textarea:focus{border-color:rgba(53,214,244,.5)!important;box-shadow:0 0 0 3px rgba(53,214,244,.1)!important}
+.toast{background:rgba(21,29,41,.95)!important;border:1px solid var(--qs-ln2)!important;color:var(--qs-tx)!important}
+.seg-btn.active{background:linear-gradient(180deg,var(--qs-btn1),var(--qs-btn2))!important;color:var(--qs-btnInk)!important;box-shadow:0 2px 10px rgba(3,8,16,.4)!important}
+#playerCard{display:none!important}
+#fcxBar{display:none!important}
+#fcxHub.qs-off{display:none!important}
+
+/* ── полоса игрока ── */
+#qsTop{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:0 auto 12px;max-width:640px;width:100%;
+  border-radius:18px;border:1px solid var(--qs-ln);background:linear-gradient(180deg,var(--qs-s2),var(--qs-s1));
+  box-shadow:0 8px 24px rgba(3,8,16,.45);cursor:pointer;transition:border-color .2s;animation:qsIn .45s cubic-bezier(.22,1,.36,1) both}
+#qsTop:hover{border-color:var(--qs-ln2)}
+#qsTop .av{border-radius:12px!important;flex:0 0 auto}
+#qsTop .tx{flex:1;min-width:0}
+#qsTop .nm{font-size:15px;font-weight:800;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#qsTop .id{font-size:11px;color:var(--qs-t3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#qsTop .rg{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+#qsTop .ring{width:40px;height:40px;border-radius:50%;border:2px solid var(--qs-ln2);display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:900;color:var(--qs-t2);background:rgba(148,180,220,.05)}
+#qsTop .rgt{text-align:right}
+#qsTop .rgt b{display:block;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+#qsTop .rgt span{display:block;font-size:10px;color:var(--qs-t3);margin-top:1px}
+#qsTop .chev{color:var(--qs-t3);font-size:12px}
+
+/* ── корень экрана ── */
+#qsRoot{max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
+.qs-card{border-radius:22px;border:1px solid var(--qs-ln);padding:14px;
+  background:linear-gradient(180deg,rgba(26,35,49,.92),rgba(18,26,38,.96));
+  box-shadow:0 14px 40px rgba(3,8,16,.55),inset 0 1px 0 rgba(255,255,255,.06);
+  display:flex;flex-direction:column;gap:12px;animation:qsIn .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes qsIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* сегменты лиг */
+.qs-segrow{display:flex;align-items:center;gap:10px}
+#qsRoot .fcx-modes{flex:1;display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(9,14,21,.6);border:1px solid var(--qs-ln);justify-content:flex-start}
+#qsRoot .fcx-plat{display:none!important}
+#qsRoot .fcx-mode{flex:1;justify-content:center;padding:9px 6px;border-radius:10px;border:0;background:none;
+  font-family:Inter,sans-serif;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--qs-t3);transition:.18s}
+#qsRoot .fcx-mode .dot{display:none}
+#qsRoot .fcx-mode:hover{color:var(--qs-t2);background:none;transform:none}
+#qsRoot .fcx-mode.on{background:linear-gradient(180deg,var(--qs-btn1),var(--qs-btn2));color:var(--qs-btnInk);box-shadow:0 2px 10px rgba(3,8,16,.45)}
+.qs-cnt{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--qs-t2);flex:0 0 auto}
+.qs-cnt i{color:var(--qs-t3);font-size:12px}
+
+/* счётчики */
+#qsStats{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:rgba(9,14,21,.55);border:1px solid var(--qs-ln);font-size:11.5px;color:var(--qs-t2)}
+#qsStats b{color:var(--qs-tx);font-weight:800;font-variant-numeric:tabular-nums}
+#qsStats .sep{color:var(--qs-t3)}
+#qsStats .on{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:800;color:var(--qs-tx)}
+#qsStats .on i{width:7px;height:7px;border-radius:99px;background:var(--qs-green);box-shadow:0 0 8px var(--qs-green);animation:qsPing 2s infinite}
+@keyframes qsPing{0%{box-shadow:0 0 0 0 rgba(61,220,132,.5)}70%{box-shadow:0 0 0 6px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+
+/* слоты пати */
+#qsRoot .fcx-slots{display:flex;gap:8px;padding:0;overflow:visible;justify-content:stretch}
+#qsRoot .fcx-slot{flex:1 1 0;min-width:0;height:88px;border-radius:14px;border:1px solid var(--qs-ln);
+  background:rgba(9,14,21,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  padding:6px 4px;cursor:pointer;transition:.18s;position:relative;overflow:hidden;font-family:inherit;color:var(--qs-tx)}
+#qsRoot .fcx-slot:hover{transform:translateY(-2px);border-color:var(--qs-ln2);box-shadow:0 8px 20px rgba(3,8,16,.5)}
+#qsRoot .fcx-slot.empty{border-style:dashed;border-color:rgba(148,180,220,.22);background:rgba(9,14,21,.3)}
+#qsRoot .fcx-slot.empty .plus{font-size:20px;color:var(--qs-t3);font-weight:400}
+#qsRoot .fcx-slot.empty:hover .plus{color:var(--qs-cyan);transform:none}
+#qsRoot .fcx-slot.me{border-style:solid;border-color:rgba(238,243,249,.35);background:linear-gradient(180deg,rgba(148,180,220,.12),rgba(9,14,21,.5));box-shadow:0 0 0 1px rgba(238,243,249,.08)}
+#qsRoot .fcx-slot .av{border-radius:10px!important}
+#qsRoot .fcx-slot .nm{font-size:10.5px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#qsRoot .fcx-slot .rk{display:none}
+#qsRoot .fcx-slot .cap{display:none}
+#qsRoot .fcx-slot .qs-crown{position:absolute;top:5px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--qs-gold);filter:drop-shadow(0 0 6px rgba(245,192,74,.6))}
+#qsRoot .fcx-slot.me .av{margin-top:8px}
+#qsRoot .fcx-slot .qs-sub{font-size:9px;color:var(--qs-t3)}
+#qsRoot .fcx-slot.qs-locked{border-style:dashed;border-color:rgba(245,192,74,.3);background:rgba(245,192,74,.03)}
+#qsRoot .fcx-slot.qs-locked .lk{font-size:14px;color:var(--qs-t2)}
+#qsRoot .fcx-slot.qs-locked .cr{font-size:10px;color:var(--qs-gold)}
+#qsRoot .fcx-slot.qs-locked:hover{border-color:rgba(245,192,74,.55)}
+
+/* главная кнопка */
+#qsFind{width:100%;padding:16px;border:0;border-radius:16px;cursor:pointer;font-family:Inter,sans-serif;
+  font-size:15.5px;font-weight:800;letter-spacing:.01em;color:var(--qs-btnInk);
+  background:linear-gradient(180deg,var(--qs-btn1),var(--qs-btn2));
+  box-shadow:0 8px 24px rgba(3,8,16,.5),0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 #fff;
+  display:flex;align-items:center;justify-content:center;gap:10px;transition:.18s}
+#qsFind:hover{box-shadow:0 10px 30px rgba(148,180,220,.2),0 0 0 1px rgba(255,255,255,.2),inset 0 1px 0 #fff}
+#qsFind:active{transform:scale(.985)}
+#qsFind:disabled{opacity:.5;cursor:not-allowed}
+#qsFind.qs-search{background:linear-gradient(180deg,#232c3a,#1a2331);color:var(--qs-cyan2);box-shadow:inset 0 0 0 1px rgba(53,214,244,.35)}
+#qsFind.qs-lobby{background:linear-gradient(180deg,#59e6a0,#2fbf72);color:#04240f}
+
+/* сервер + ссылки */
+#qsServer{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--qs-t2);flex-wrap:wrap;justify-content:center}
+#qsServer .fl{font-size:13px}
+#qsServer b{color:var(--qs-tx);font-weight:800}
+#qsServer .opt{font-size:10px;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(148,180,220,.1);border:1px solid var(--qs-ln);color:var(--qs-t2)}
+#qsPlat{margin-left:auto;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:99px;cursor:pointer;
+  border:1px solid rgba(53,214,244,.35);background:rgba(53,214,244,.08);color:var(--qs-cyan2);font-family:inherit;transition:.18s}
+#qsPlat:hover{background:rgba(53,214,244,.16)}
+#qsLinks{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#qsLinks button{background:none;border:0;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;color:var(--qs-t3);
+  padding:6px 10px;border-radius:9px;display:flex;align-items:center;gap:6px;transition:.16s}
+#qsLinks button:hover{color:var(--qs-t2);background:rgba(148,180,220,.06)}
+#qsLinks button.on{color:var(--qs-cyan2);background:rgba(53,214,244,.08)}
+#qsRoot .fcx-panel .card{border-radius:16px!important}
+#qsRoot .fcx-shield{border-radius:12px;padding:9px 12px;font-size:11.5px;border:1px solid rgba(240,180,41,.4);background:rgba(240,180,41,.07);color:var(--qs-warn);justify-content:flex-start}
+#qsRoot .fcx-shield.ok{display:none}
+#qsRoot .fcx-shield button{color:var(--qs-warn);font-family:inherit;font-size:11px;letter-spacing:.04em}
+
+/* ── события ── */
+.qs-evlabel{font-size:10.5px;font-weight:800;letter-spacing:1.8px;color:var(--qs-t3);text-transform:uppercase;margin:6px 2px 0}
+.qs-goal{position:relative;overflow:hidden;border-radius:18px;border:1px solid rgba(53,214,244,.45);
+  background:linear-gradient(120deg,#0a1622,#0d2233 55%,#0a1a2a);padding:14px;
+  box-shadow:0 12px 34px rgba(3,8,16,.55),0 0 26px rgba(53,214,244,.08);animation:qsIn .55s .08s cubic-bezier(.22,1,.36,1) both}
+.qs-goal .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
+.qs-goal .scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,17,27,.94) 0%,rgba(8,17,27,.78) 46%,rgba(8,17,27,.25) 100%);pointer-events:none}
+.qs-goal .in{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px}
+.qs-goal .ey{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:900;letter-spacing:1.4px;color:var(--qs-cyan);text-transform:uppercase}
+.qs-goal .big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.qs-goal .big b{font-size:26px;font-weight:900;letter-spacing:-.02em;color:#fff}
+.qs-goal .big span{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--qs-t2);text-transform:uppercase}
+.qs-goal .bar{height:5px;border-radius:99px;background:rgba(148,180,220,.14);overflow:hidden}
+.qs-goal .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1fa8cc,var(--qs-cyan));box-shadow:0 0 10px rgba(53,214,244,.6);transition:width .6s cubic-bezier(.22,1,.36,1)}
+.qs-goal .nums{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800}
+.qs-goal .nums .cur{color:var(--qs-cyan)}
+.qs-goal .nums .left{margin-left:auto;color:var(--qs-gold)}
+.qs-goal .foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qs-goal .foot p{flex:1;min-width:120px;font-size:10px;color:var(--qs-t2);line-height:1.45}
+.qs-goal .inv{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:9px 14px;border:0;border-radius:11px;cursor:pointer;
+  font-family:inherit;font-size:10.5px;font-weight:900;letter-spacing:.08em;color:#032430;
+  background:linear-gradient(135deg,#6fe6ff,#22c3e6);box-shadow:0 4px 16px rgba(53,214,244,.35);transition:.18s}
+.qs-goal .inv:hover{box-shadow:0 6px 22px rgba(53,214,244,.5);transform:translateY(-1px)}
+.qs-goal .inv:active{transform:scale(.96)}
+.qs-ev{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;border:1px solid var(--qs-ln);
+  background:linear-gradient(180deg,var(--qs-s2),var(--qs-s1));box-shadow:0 8px 24px rgba(3,8,16,.45);
+  animation:qsIn .55s .14s cubic-bezier(.22,1,.36,1) both}
+.qs-ev .ic{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;
+  background:rgba(148,180,220,.08);border:1px solid var(--qs-ln);color:var(--qs-t2)}
+.qs-ev .ic.gold{color:var(--qs-gold);background:rgba(245,192,74,.08);border-color:rgba(245,192,74,.3)}
+.qs-ev .tx{flex:1;min-width:0}
+.qs-ev .tx b{display:block;font-size:13px;font-weight:800;letter-spacing:-.01em}
+.qs-ev .tx span{display:block;font-size:11px;color:var(--qs-t3);margin-top:3px;line-height:1.4}
+.qs-ev .st{flex:0 0 auto;font-size:10.5px;font-weight:800;padding:5px 11px;border-radius:99px;border:1px solid var(--qs-ln);background:rgba(148,180,220,.07);color:var(--qs-t2)}
+.qs-ev .st.hot{color:var(--qs-green);border-color:rgba(61,220,132,.4);background:rgba(61,220,132,.08)}
+.qs-ev.click{cursor:pointer;transition:border-color .18s,transform .18s}
+.qs-ev.click:hover{border-color:var(--qs-ln2);transform:translateY(-1px)}
+.qs-ev .chev{color:var(--qs-t3);font-size:12px;flex:0 0 auto}
+
+/* ── нижняя навигация ── */
+body>nav{background:linear-gradient(180deg,rgba(13,20,29,.96),rgba(8,13,20,.99))!important;border-top:1px solid var(--qs-ln)!important}
+body>nav::before{background:linear-gradient(90deg,transparent,rgba(53,214,244,.35) 30%,rgba(148,180,220,.3) 70%,transparent)!important}
+body>nav .nav-btn{color:var(--qs-t3)!important;font-size:9.5px!important;letter-spacing:.03em!important;border-radius:14px!important;border:1px solid transparent!important;text-transform:none!important}
+body>nav .nav-btn:hover{color:var(--qs-t2)!important;background:rgba(148,180,220,.05)!important}
+body>nav .nav-btn.active,body>nav .nav-btn.active[data-nav="tour"],body>nav .nav-btn.active[data-nav="team"],body>nav .nav-btn.active[data-nav="shop"]{
+  color:#fff!important;background:linear-gradient(180deg,rgba(148,180,220,.14),rgba(148,180,220,.05))!important;
+  border:1px solid rgba(148,180,220,.18)!important;box-shadow:0 4px 14px rgba(3,8,16,.4)}
+body>nav .nav-btn.active::before{display:none!important}
+body>nav .nav-btn.active i{color:#fff!important;filter:drop-shadow(0 0 10px rgba(53,214,244,.5))!important;transform:translateY(-1px)!important;text-shadow:none!important}
+body>nav .fr-badge{background:linear-gradient(135deg,var(--qs-cyan),#1fa8cc)!important;color:#032430!important;box-shadow:0 0 10px rgba(53,214,244,.5)!important}
+
+@media(max-width:400px){
+  #qsRoot .fcx-slot{height:80px}
+  #qsTop .rgt b{font-size:13px}
+  .qs-goal .big b{font-size:22px}
+}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__qsDesign)return;window.__qsDesign=1;
+function H(i){return document.getElementById(i);}
+function E(s){try{return esc(s);}catch(e){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}}
+function nf(n){return Number(n||0).toLocaleString('ru-RU');}
+function AV(u,s,x){try{return avatarHTML(u,s,x);}catch(e){return '<span class="av" style="width:'+s+'px;height:'+s+'px"></span>';}}
+function LV(e,s){try{return renderLevelBadge(e,s);}catch(x){return '';}}
+function LI(e){try{return levelInfo(e);}catch(x){return{lvl:1};}}
+function bl(f){try{if(typeof blip==='function')blip(f||900,.05,'sine',.035);}catch(e){}}
+function hap(t){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+function say(m,g){try{toast(m,false,null,null,!!g);}catch(e){}}
+function P(){try{return profile;}catch(e){return null;}}
+function SB(){try{return (typeof sb!=='undefined'&&sb)?sb:null;}catch(e){return null;}}
+function inLobby(){var mc=H('matchCard');return !!mc&&mc.style.display!=='none';}
+function isPrem(){var p=P();return !!(p&&p.premium);}
+
+var built=false,goalN=0,leader=null;
+
+/* ═══ 1. ПОСТРОЙКА ЭКРАНА ═══ */
+function build(){
+  var play=H('playSection'),main=document.querySelector('main');
+  var modes=H('fcxModes'),slots=H('fcxSlots'),shield=H('fcxShield');
+  var pM=H('fcxPanelMatch'),pP=H('fcxPanelParty'),pMap=H('fcxPanelMaps');
+  if(!play||!main||!modes||!slots||!pM)return false;
+
+  /* полоса игрока */
+  var top=document.createElement('div');top.id='qsTop';
+  top.innerHTML='<span id="qsAv"></span><div class="tx"><div class="nm" id="qsNm">—</div><div class="id" id="qsId">ID —</div></div>'+
+    '<div class="rg"><span class="ring" id="qsRing">?</span><div class="rgt"><b id="qsCal">0/10</b><span id="qsCalSub">Калибровка</span></div><i class="fas fa-chevron-right chev"></i></div>';
+  var pc=H('playerCard');
+  main.insertBefore(top,pc||main.firstChild);
+  top.addEventListener('click',function(){bl(940);hap();try{showSection('profile');}catch(e){}});
+
+  /* корень и карточка очереди */
+  var root=document.createElement('div');root.id='qsRoot';
+  play.insertBefore(root,play.firstChild);
+  var card=document.createElement('div');card.className='qs-card';
+  var seg=document.createElement('div');seg.className='qs-segrow';
+  seg.appendChild(modes);
+  var cnt=document.createElement('span');cnt.className='qs-cnt';cnt.id='qsPartyCnt';
+  cnt.innerHTML='<i class="fas fa-user-group"></i> <b>1/5</b>';
+  seg.appendChild(cnt);
+  card.appendChild(seg);
+
+  var st=document.createElement('div');st.id='qsStats';
+  st.innerHTML='<span><b id="qsInGame">0</b> в игре</span><span class="sep">·</span><span><b id="qsInQueue">0</b> в поиске</span><span class="sep">·</span><span><i class="far fa-clock" style="margin-right:4px"></i><b id="qsWait">—</b></span><span class="on"><i></i><b id="qsOnline">0</b></span>';
+  card.appendChild(st);
+
+  card.appendChild(slots);
+
+  var find=document.createElement('button');find.id='qsFind';find.type='button';
+  find.innerHTML='<i class="fas fa-magnifying-glass"></i> Найти матч';
+  find.addEventListener('click',function(){
+    hap('medium');bl(1080);
+    if(inLobby()){var mc=H('matchCard');if(mc)mc.scrollIntoView({behavior:'smooth',block:'start'});return;}
+    var src=H('findBtn');if(src&&!src.disabled)src.click();
+  });
+  card.appendChild(find);
+
+  var sv=document.createElement('div');sv.id='qsServer';
+  sv.innerHTML='<span class="fl">🇺🇿</span><span>Сервер · <b>Узбекистан</b></span><span class="opt">оптимальный</span><button id="qsPlat" type="button">ПК</button>';
+  card.appendChild(sv);
+  sv.querySelector('#qsPlat').addEventListener('click',function(){
+    var p=P();if(!p)return;
+    var order=['pc','mobile','cross'],i=order.indexOf(p.platform||'pc');
+    try{setPlatform(order[(i+1)%3]);}catch(e){}
+    bl(880);hap();mirror();
+  });
+
+  var links=document.createElement('div');links.id='qsLinks';
+  links.innerHTML='<button type="button" data-p="Match"><i class="fas fa-sliders"></i> Тип матча</button>'+
+    '<button type="button" data-p="Maps"><i class="fas fa-map"></i> Карты <span id="qsMapN"></span></button>'+
+    '<button type="button" data-p="Party"><i class="fas fa-users"></i> Пати</button>';
+  card.appendChild(links);
+  root.appendChild(card);
+
+  Array.prototype.forEach.call(links.querySelectorAll('button'),function(b){
+    b.addEventListener('click',function(){
+      var k=b.dataset.p,panel=H('fcxPanel'+k);if(!panel)return;
+      var open=panel.classList.contains('open');
+      ['Match','Maps','Party'].forEach(function(x){var pp=H('fcxPanel'+x);if(pp)pp.classList.remove('open');});
+      Array.prototype.forEach.call(links.querySelectorAll('button'),function(x){x.classList.remove('on');});
+      if(!open){panel.classList.add('open');b.classList.add('on');
+        setTimeout(function(){panel.scrollIntoView({behavior:'smooth',block:'nearest'});},80);}
+      bl(open?640:980);hap();
+    });
+  });
+
+  if(shield)root.appendChild(shield);
+  if(pM)root.appendChild(pM);
+  if(pMap)root.appendChild(pMap);
+  if(pP)root.appendChild(pP);
+
+  /* события */
+  var lbl=document.createElement('div');lbl.className='qs-evlabel';lbl.textContent='События';
+  root.appendChild(lbl);
+
+  var goal=document.createElement('div');goal.className='qs-goal';
+  goal.innerHTML=
+    '<svg class="art" viewBox="0 0 320 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+
+    '<defs><linearGradient id="qsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e2a3f"/><stop offset="1" stop-color="#081420"/></linearGradient>'+
+    '<radialGradient id="qsGlow" cx="72%" cy="34%" r="46%"><stop offset="0" stop-color="#35d6f4" stop-opacity=".55"/><stop offset="1" stop-color="#35d6f4" stop-opacity="0"/></radialGradient>'+
+    '<linearGradient id="qsScr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123a52"/><stop offset="1" stop-color="#0a2233"/></linearGradient></defs>'+
+    '<rect width="320" height="150" fill="url(#qsSky)"/><rect width="320" height="150" fill="url(#qsGlow)"/>'+
+    '<g stroke="#35d6f4" stroke-opacity=".35" stroke-width="1"><path d="M210 40 L250 70 L290 52"/><path d="M230 96 L268 78 L300 92"/><path d="M180 70 L214 92"/></g>'+
+    '<g fill="#35d6f4" fill-opacity=".8"><circle cx="210" cy="40" r="2"/><circle cx="250" cy="70" r="2"/><circle cx="290" cy="52" r="2"/><circle cx="230" cy="96" r="1.6"/><circle cx="268" cy="78" r="1.6"/><circle cx="300" cy="92" r="1.6"/><circle cx="180" cy="70" r="1.6"/><circle cx="214" cy="92" r="1.6"/></g>'+
+    '<rect x="228" y="18" width="44" height="86" rx="8" fill="#0b1826" stroke="#35d6f4" stroke-opacity=".7" stroke-width="1.4"/>'+
+    '<rect x="233" y="26" width="34" height="66" rx="4" fill="url(#qsScr)"/>'+
+    '<path d="M244 52 l8 -8 8 8 -8 14 z" fill="#35d6f4" fill-opacity=".9"/>'+
+    '<g fill="#050d16"><path d="M0 150 V118 q10 -12 20 0 q8 -14 18 -2 q10 -12 20 0 q8 -14 18 -2 q10 -12 20 0 q8 -14 18 -2 q10 -12 20 0 q8 -14 18 -2 q10 -12 20 0 q8 -14 18 -2 q10 -12 20 0 q8 -14 18 -2 q10 -12 20 0 q8 -14 18 -2 q10 -12 20 0 q8 -14 18 -2 V150 z"/></g>'+
+    '<g fill="#0a1a2a"><circle cx="30" cy="112" r="7"/><circle cx="66" cy="108" r="7"/><circle cx="104" cy="112" r="7"/><circle cx="142" cy="108" r="7"/><circle cx="180" cy="112" r="7"/><circle cx="218" cy="108" r="7"/><circle cx="256" cy="112" r="7"/><circle cx="294" cy="108" r="7"/></g>'+
+    '</svg><div class="scrim"></div>'+
+    '<div class="in"><div class="ey"><i class="fas fa-users"></i> Общая цель</div>'+
+    '<div class="big"><b>5 000</b><span>активных игроков</span></div>'+
+    '<div class="bar"><i id="qsGoalBar" style="width:0%"></i></div>'+
+    '<div class="nums"><span class="cur" id="qsGoalCur">0 / 5 000</span><span class="left" id="qsGoalLeft">Осталось 5 000</span></div>'+
+    '<div class="foot"><p>Минимум 2 друга. После достижения цели — кейс каждому участнику лиги.</p>'+
+    '<button class="inv" id="qsInvite" type="button"><i class="fas fa-user-plus"></i> Пригласить друга</button></div></div>';
+  root.appendChild(goal);
+  goal.querySelector('#qsInvite').addEventListener('click',function(){
+    bl(1180);hap('medium');
+    try{copyRef();}catch(e){try{copyText('https://t.me/ph_faceit_bot?start=ref_'+TG_ID,'Ссылка скопирована');}catch(x){}}
+    say('Ссылка-приглашение скопирована · +10 PHC за друга',true);
+  });
+
+  var peak=document.createElement('div');peak.className='qs-ev';
+  peak.innerHTML='<span class="ic"><i class="far fa-clock"></i></span><div class="tx"><b>Пиковый онлайн · 21:00–22:00</b><span>местное время · соперники находятся быстрее</span></div><span class="st" id="qsPeak">сейчас тихо</span>';
+  root.appendChild(peak);
+
+  var lad=document.createElement('div');lad.className='qs-ev click';
+  lad.innerHTML='<span class="ic gold"><i class="fas fa-trophy"></i></span><div class="tx"><b>Ладдер месяца</b><span id="qsLad">Лидер: — · до конца —</span></div><i class="fas fa-chevron-right chev"></i>';
+  lad.addEventListener('click',function(){bl(940);hap();try{showSection('ladder');}catch(e){}});
+  root.appendChild(lad);
+
+  /* старую оболочку и нижний док убираем из вида */
+  var hub=H('fcxHub');if(hub)hub.classList.add('qs-off');
+  var bar=H('fcxBar');if(bar&&bar.parentNode)bar.parentNode.removeChild(bar);
+
+  built=true;
+  mirror();decorateSlots();pullData();
+  watch();
+  return true;
+}
+
+/* ═══ 2. ЗЕРКАЛА СОСТОЯНИЯ ═══ */
+function mirror(){
+  if(!built)return;
+  var p=P();if(!p)return;
+  var av=H('qsAv');if(av)av.innerHTML=AV(p,44,'border-radius:12px;');
+  var nm=H('qsNm');if(nm)nm.textContent=p.username||'Игрок';
+  var id=H('qsId');if(id)id.textContent='ID '+(p.gameNick||TG_ID);
+  var m=p.matches||0,ring=H('qsRing'),cal=H('qsCal'),sub=H('qsCalSub');
+  if(m<10){if(ring){ring.innerHTML='?';ring.style.borderColor='';}
+    if(cal)cal.textContent=m+'/10';if(sub)sub.textContent='Калибровка';}
+  else{var L=LI(p.elo);if(ring){ring.innerHTML=LV(p.elo,26);ring.style.borderColor='transparent';}
+    if(cal)cal.textContent='Ур. '+L.lvl;if(sub)sub.textContent=nf(p.elo)+' ELO';}
+  var cnt=H('qsPartyCnt');if(cnt)cnt.innerHTML='<i class="fas fa-user-group"></i> <b>'+(p.partySize||1)+'/5</b>';
+  var g=H('inGameCount'),q=H('searchingCount'),o=H('onlineCount'),w=H('queueTime');
+  if(g&&H('qsInGame'))H('qsInGame').textContent=g.textContent;
+  if(q&&H('qsInQueue'))H('qsInQueue').textContent=q.textContent;
+  if(o&&H('qsOnline'))H('qsOnline').textContent=o.textContent;
+  if(w&&H('qsWait'))H('qsWait').textContent=w.textContent;
+  var plat=H('qsPlat');if(plat)plat.textContent={pc:'ПК',mobile:'Телефон',cross:'Кроссплей'}[p.platform||'pc']||'ПК';
+  var pool=H('poolCount'),mn=H('qsMapN');if(pool&&mn)mn.textContent='· '+pool.textContent;
+  /* кнопка */
+  var f=H('qsFind'),src=H('findBtn');if(!f||!src)return;
+  var srch=false;try{srch=!!searching;}catch(e){}
+  if(inLobby()){f.className='qs-lobby';f.disabled=false;f.innerHTML='<i class="fas fa-door-open"></i> Открыть лобби';}
+  else if(srch){f.className='qs-search';f.disabled=false;f.innerHTML='<i class="fas fa-circle-notch spinning"></i> Поиск… отменить';}
+  else{f.className='';f.disabled=src.disabled;f.innerHTML='<i class="fas fa-magnifying-glass"></i> Найти матч';}
+  /* пик */
+  var pk=H('qsPeak');
+  if(pk){var h=new Date().getHours(),hot=h>=21&&h<22;
+    pk.textContent=hot?'сейчас пик':'сейчас тихо';pk.classList.toggle('hot',hot);}
+}
+
+/* ═══ 3. СЛОТЫ: корона + PRO-замки ═══ */
+function decorateSlots(){
+  var box=H('fcxSlots');if(!box)return;
+  var kids=Array.prototype.slice.call(box.children);
+  var sig=kids.map(function(c){return c.classList.contains('empty')?'e':'f';}).join('')+(isPrem()?'P':'');
+  if(box.dataset.qsSig===sig)return;
+  box.dataset.qsSig=sig;
+  kids.forEach(function(c,i){
+    Array.prototype.forEach.call(c.querySelectorAll('.qs-crown,.lk,.cr,.qs-sub'),function(n){n.remove();});
+    c.classList.remove('qs-locked');
+    var empty=c.classList.contains('empty');
+    if(!empty&&i===0){
+      var cr=document.createElement('i');cr.className='fas fa-crown qs-crown';c.appendChild(cr);
+    }
+    if(empty&&i>=3&&!isPrem()){
+      c.classList.add('qs-locked');
+      var plus=c.querySelector('.plus');if(plus)plus.style.display='none';
+      c.insertAdjacentHTML('beforeend','<i class="fas fa-lock lk"></i><i class="fas fa-crown cr"></i>');
+      c.onclick=function(ev){ev.stopPropagation();bl(760);hap();
+        say('Слоты 4–5 открываются с PREMIUM · 100 PHC',true);
+        try{showSection('shop');}catch(e){}};
+    }else if(empty){
+      var pl2=c.querySelector('.plus');if(pl2)pl2.style.display='';
+    }
+  });
+}
+
+/* ═══ 4. ДАННЫЕ СОБЫТИЙ ═══ */
+async function pullData(){
+  var s=SB();
+  try{
+    if(s){var r=await s.from('users').select('id',{count:'exact',head:true});goalN=r.count||0;}
+  }catch(e){}
+  if(!goalN){try{goalN=allLadderRows.length||1;}catch(e){goalN=1;}}
+  var bar=H('qsGoalBar'),cur=H('qsGoalCur'),left=H('qsGoalLeft');
+  var pct=Math.min(100,goalN/5000*100);
+  if(bar)bar.style.width=Math.max(1.5,pct)+'%';
+  if(cur)cur.textContent=nf(goalN)+' / 5 000';
+  if(left)left.textContent='Осталось '+nf(Math.max(0,5000-goalN));
+  try{
+    if(s){var t=await s.from('users').select('username,elo').eq('is_banned',false).order('elo',{ascending:false}).limit(1);
+      if(t.data&&t.data[0])leader=t.data[0];}
+  }catch(e){}
+  if(!leader){try{leader=allLadderRows[0];}catch(e){}}
+  var lad=H('qsLad');
+  if(lad){
+    var now=new Date(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),dl=Math.max(0,dim-now.getDate());
+    lad.textContent=leader?('Лидер: '+leader.username+' · '+nf(leader.elo)+' ELO · до конца '+dl+' дн.'):'Лидер определяется · до конца '+dl+' дн.';
+  }
+}
+
+/* ═══ 5. НАБЛЮДАТЕЛИ И ЦИКЛ ═══ */
+function watch(){
+  if(window.MutationObserver){
+    var box=H('fcxSlots');
+    if(box)new MutationObserver(function(){decorateSlots();}).observe(box,{childList:true});
+    var src=H('findBtn');
+    if(src)new MutationObserver(mirror).observe(src,{childList:true,subtree:true,characterData:true,attributes:true});
+    var mc=H('matchCard');
+    if(mc)new MutationObserver(mirror).observe(mc,{attributes:true,attributeFilter:['style']});
+    ['inGameCount','searchingCount','onlineCount','queueTime','plElo'].forEach(function(id){
+      var el=H(id);if(el)new MutationObserver(mirror).observe(el,{childList:true,characterData:true,subtree:true});
+    });
+  }
+  setInterval(mirror,700);
+  setInterval(pullData,60000);
+  var _ss=window.showSection;
+  if(typeof _ss==='function'){
+    window.showSection=function(n){var r=_ss.apply(this,arguments);try{mirror();if(n==='play')pullData();}catch(e){}return r;};
+  }
+  var _rh=window.renderHeader;
+  if(typeof _rh==='function'){
+    window.renderHeader=function(){var r=_rh.apply(this,arguments);try{mirror();decorateSlots();}catch(e){}return r;};
+  }
+}
+
+/* ═══ 6. СТАРТ ═══ */
+var tries=0;
+(function boot(){
+  if(build())return;
+  if(++tries<90)setTimeout(boot,250);
+})();
+setTimeout(function(){if(built){mirror();decorateSlots();pullData();}},1500);
+setTimeout(function(){if(built){mirror();pullData();}},3500);
+})();
+</script>
 </body>
 </html>
