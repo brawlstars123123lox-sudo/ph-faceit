@@ -19293,5 +19293,174 @@ setInterval(ensure,800);
 setTimeout(ensure,600);setTimeout(ensure,1800);setTimeout(ensure,3400);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+PLACEHOLDER HUB · ACCOUNT GUARD · защита аккаунта от «обнуления»
+• Блокирует syncUser, пока профиль НЕ загружен из базы — дефолты (1000 ELO,
+0 побед, 0 PHC) больше не смогут перезаписать реальную статистику.
+• Чинит «пустой» экран: если имя «—», сам перезагружает профиль и шапку.
+• Восстанавливает username/game_nick/stars из базы (loadProfile их не читал).
+• Диагностика в профиле: кто я (Telegram ID / гость), что в базе.
+• Админ-поиск аккаунта по нику → открыть в редакторе и вернуть ELO/баланс.
+═══════════════════════════════════════════════════════════════════════════ -->
+<script>
+(function(){
+'use strict';
+if(window.__phAccountGuard)return;window.__phAccountGuard=1;
+var LOADED=false,DBROW=null,tries=0;
+function H(i){return document.getElementById(i);}
+function E(s){try{return esc(s);}catch(e){return String(s==null?'':s);}}
+function say(m,err,gold){try{toast(m,!!err,null,null,!!gold);}catch(e){}}
+function REAL(){try{return !!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user&&Telegram.WebApp.initDataUnsafe.user.id);}catch(e){return false;}}
+function GUEST(){return String(TG_ID).indexOf('g')===0;}
+function adm(){try{return isAdmin;}catch(e){return false;}}
+function SB(){try{return sb;}catch(e){return null;}}
+
+/* запоминаем последний «настоящий» Telegram ID */
+try{if(REAL())localStorage.setItem('ph_last_real_id',String(TG_ID));}catch(e){}
+
+/* ═══ 1. loadProfile: флаг успеха + добор полей из базы ═══ */
+var _lp=window.loadProfile;
+if(typeof _lp==='function'){
+window.loadProfile=async function(){
+var r;
+try{r=await _lp.apply(this,arguments);}catch(e){r=undefined;}
+try{
+var s=SB();
+if(s){
+var u=await s.from('users').select('*').eq('id',TG_ID).single();
+if(u.data){
+DBROW=u.data;LOADED=true;
+/* то, что штатный loadProfile не восстанавливает */
+if(u.data.game_nick)profile.gameNick=u.data.game_nick;
+if(u.data.stars!=null)profile.stars=Number(u.data.stars)||0;
+/* ник: если это реальный Telegram — доверяем Telegram (мог сменить username),
+   иначе (гость/сбой) — берём из базы, чтобы не показывать чужой из кэша */
+if(REAL()){try{profile.username=TG_USERNAME;}catch(e){}}
+else if(u.data.username)profile.username=u.data.username;
+try{saveLocal();}catch(e){}
+}else{LOADED=false;}
+}
+}catch(e){LOADED=false;}
+paintGuard();
+return r;
+};
+}
+
+/* ═══ 2. ГЛАВНАЯ ЗАЩИТА: не писать в базу, пока не загрузились ═══ */
+var _su=window.syncUser;
+if(typeof _su==='function'){
+window.syncUser=async function(){
+if(!LOADED){
+try{await window.loadProfile();}catch(e){}
+}
+if(!LOADED){
+say('⚠ Профиль не загружен из базы — запись пропущена, чтобы не стереть твою статистику',true);
+return;
+}
+return _su.apply(this,arguments);
+};
+}
+
+/* ═══ 3. Автовосстановление «пустого» экрана ═══ */
+async function rescue(){
+if(tries++>10)return;
+try{await window.loadProfile();}catch(e){}
+if(LOADED){
+try{renderHeader();}catch(e){}
+try{renderProfile();}catch(e){}
+try{if(typeof renderStarsChip==='function')renderStarsChip();}catch(e){}
+}
+}
+setInterval(function(){
+var n=H('plName');
+var empty=n&&(n.textContent==='—'||!n.textContent.trim());
+if(empty||!LOADED){rescue();}
+},4000);
+setTimeout(rescue,1500);
+setTimeout(rescue,4000);
+
+/* ═══ 4. Диагностика + админ-поиск ═══ */
+function ensureCard(){
+if(H('agCard'))return H('agCard');
+var sec=H('profileSection');if(!sec)return null;
+var c=document.createElement('div');c.className='card';c.id='agCard';
+c.style.cssText='border-color:rgba(154,199,232,.35);margin-bottom:14px';
+c.innerHTML='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">'+
+'<h3 style="font-size:13px;font-weight:700;color:var(--info)"><i class="fas fa-id-badge"></i> Аккаунт · диагностика</h3>'+
+'<button class="btn btn-ghost" style="padding:6px 12px;font-size:11px;margin-left:auto" id="agReload"><i class="fas fa-rotate"></i> Перезагрузить профиль</button></div>'+
+'<div id="agInfo" style="font-size:12px;color:var(--text2);line-height:1.6"></div>'+
+(adm()?'<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">'+
+'<div class="section-label" style="color:var(--star)">Найти аккаунт (админ)</div>'+
+'<div style="display:flex;gap:8px"><input type="text" id="agQ" placeholder="@username или игровой ID (напр. CEMEN_BAKIN)">'+
+'<button class="btn btn-star" style="padding:10px 14px;flex-shrink:0" id="agFind"><i class="fas fa-search"></i></button></div>'+
+'<div id="agRes" style="margin-top:10px"></div></div>':'');
+sec.insertBefore(c,sec.firstChild);
+H('agReload').onclick=async function(){
+LOADED=false;tries=0;await rescue();
+say(LOADED?'✅ Профиль загружен из базы':'База не ответила — пробуем ещё',!LOADED,LOADED);
+paintGuard();
+};
+if(adm()){
+H('agFind').onclick=findAcc;
+H('agQ').addEventListener('keydown',function(e){if(e.key==='Enter')findAcc();});
+}
+return c;
+}
+function paintGuard(){
+var c=ensureCard();if(!c)return;
+var box=H('agInfo');if(!box)return;
+var mode=REAL()?'<span class="chip ok">Telegram</span>':(GUEST()?'<span class="chip bad">ГОСТЬ (открыто вне Telegram)</span>':'<span class="chip warn">нет initData</span>');
+var db=LOADED&&DBROW
+?'<span class="chip ok">загружено</span> · в базе: <b>'+DBROW.elo+' ELO</b> · '+DBROW.matches+' матчей · '+Number(DBROW.balance||0).toFixed(2)+' PHC · '+ (DBROW.stars||0) +' ⭐'
+:'<span class="chip warn">не загружено</span> — показаны временные значения, запись в базу заблокирована';
+var last='';try{last=localStorage.getItem('ph_last_real_id')||'';}catch(e){}
+var warn='';
+if(!REAL()&&last&&last!==String(TG_ID)){
+warn='<div style="margin-top:8px;padding:9px 11px;border-radius:11px;background:rgba(232,154,154,.08);border:1px solid rgba(232,154,154,.3);color:var(--danger);font-size:11.5px">'+
+'⚠ Ты открыл приложение вне Telegram или с другого аккаунта. Твой основной ID: <b>'+E(last)+'</b>. Открой мини-апп через бота @ph_faceit_bot с того же аккаунта — старый профиль вернётся сам.</div>';
+}
+box.innerHTML='Режим: '+mode+' · Telegram ID: <b>'+E(String(TG_ID))+'</b><br>База: '+db+warn;
+}
+async function findAcc(){
+var s=SB();if(!s)return;
+var q=(H('agQ').value||'').trim();if(!q)return;
+var box=H('agRes');
+box.innerHTML='<div style="font-size:12px;color:var(--text3)"><i class="fas fa-circle-notch spinning"></i> Ищем…</div>';
+var r=await s.from('users').select('id,username,game_nick,elo,wins,losses,matches,balance,stars').or('username.ilike.%'+q+'%,game_nick.ilike.%'+q+'%').limit(10);
+var rows=r.data||[];
+if(!rows.length){box.innerHTML='<div style="font-size:12px;color:var(--text3)">Никого не найдено. Попробуй часть ника.</div>';return;}
+box.innerHTML=rows.map(function(u){
+return '<div class="adm-row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+
+'<div style="flex:1;min-width:150px"><div style="font-weight:700;font-size:12.5px">'+E(u.username||'—')+'</div>'+
+'<div style="font-size:10.5px;color:var(--text3)">ID '+E(u.id)+' · '+(u.game_nick?E(u.game_nick)+' · ':'')+u.elo+' ELO · '+u.matches+' матчей · '+Number(u.balance||0).toFixed(2)+' PHC</div></div>'+
+'<button class="btn btn-ghost" style="padding:6px 10px;font-size:11px" onclick="copyText(\''+E(u.id)+'\',\'ID скопирован\')"><i class="fas fa-copy"></i></button>'+
+'<button class="btn btn-star" style="padding:6px 10px;font-size:11px" onclick="agEdit(\''+E(u.id)+'\','+(u.elo||1000)+','+(u.balance||0)+')"><i class="fas fa-pen"></i> В редактор</button></div>';
+}).join('');
+}
+window.agEdit=function(id,elo,bal){
+try{
+openModal('adminEditorModal');
+H('admTargetId').value=id;H('admElo').value=elo;H('admBalance').value=bal;
+say('Правь ELO/баланс и жми «Применить». Победы/матчи правятся через SQL.',false,true);
+}catch(e){}
+};
+
+/* ═══ 5. Старт ═══ */
+function boot(){
+if(!H('profileSection'))return false;
+paintGuard();
+if(!REAL()&&GUEST()){
+try{
+var last=localStorage.getItem('ph_last_real_id');
+if(last)say('⚠ Гостевой режим: открой мини-апп через Telegram — там твой настоящий аккаунт',true);
+}catch(e){}
+}
+return true;
+}
+var t=0;(function init(){if(boot())return;if(++t<60)setTimeout(init,250);})();
+var _ss=window.showSection;
+if(typeof _ss==='function'){window.showSection=function(n){var r=_ss.apply(this,arguments);if(n==='profile')paintGuard();return r;};}
+})();
+</script>
 </body>
 </html>
