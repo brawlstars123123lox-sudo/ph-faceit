@@ -19293,5 +19293,527 @@ setInterval(ensure,800);
 setTimeout(ensure,600);setTimeout(ensure,1800);setTimeout(ensure,3400);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · «BANNER FORGE» · живые баннеры профиля
+     Вставь ЦЕЛИКОМ самым последним блоком перед </body>. Ничего не удаляй.
+
+     • Карточка игрока сверху и карточка профиля больше не чёрные: под ними
+       настоящий многослойный баннер — меш-градиенты, свечение, зерно, блик
+       и медленный дрейф света. Если баннер не надет, берётся родной цвет
+       твоего уровня (8 → красный FACEIT) + золото лиги.
+     • Прямо в карточке — постоянная студия баннера: 8 живых регуляторов
+       (стиль, два цвета, угол, свечение, глубина, зерно, движение), лента
+       готовых баннеров и кнопки Сброс / Рандом / PNG / Надеть.
+     • «Надеть» кладёт баннер в инвентарь и экипирует его через штатный
+       syncUser — он остаётся с тобой после перезагрузки и виден в профиле.
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+:root{
+  --bn-ink:#07080b;--bn-s1:#101216;--bn-s2:#171a20;--bn-s3:#20242c;
+  --bn-ln:rgba(255,255,255,.10);--bn-ln2:rgba(255,255,255,.20);
+  --bn-tx:#f4f6f9;--bn-t2:#a7b0bb;--bn-t3:#78828e;
+  --bn-red:#e80000;--bn-orange:#ff6309;--bn-gold:#ffc800;--bn-acid:#1ce400;
+  --bn-cyan:#22d3ee;--bn-mag:#ff3d81;--bn-violet:#7c3aed;--bn-ice:#9ac7e8;
+}
+/* ── холст баннера ── */
+.phbn-card{position:relative!important;overflow:hidden!important;background-color:var(--bn-ink)!important}
+.phbn-card>*{position:relative;z-index:2}
+.phbn-card::after{z-index:4!important}
+.phbn-aura{position:absolute!important;inset:-18%;z-index:1!important;pointer-events:none;
+  mix-blend-mode:screen;will-change:transform,opacity;filter:blur(6px)}
+.phbn-aura.on{animation:phbnDrift 22s ease-in-out infinite alternate}
+@keyframes phbnDrift{
+  0%{transform:translate3d(-3%,-2%,0) scale(1.04) rotate(-1.5deg)}
+  50%{transform:translate3d(4%,3%,0) scale(1.12) rotate(1.5deg)}
+  100%{transform:translate3d(-2%,4%,0) scale(1.06) rotate(-.5deg)}
+}
+.phbn-sheen{position:absolute!important;top:0;bottom:0;width:34%;left:-40%;z-index:3!important;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.13),transparent);transform:skewX(-16deg)}
+.phbn-sheen.on{animation:phbnSheen 7.5s ease-in-out infinite}
+@keyframes phbnSheen{0%,62%{left:-40%}92%,100%{left:120%}}
+@media (prefers-reduced-motion:reduce){.phbn-aura.on,.phbn-sheen.on{animation:none}}
+
+/* ── студия внутри карточки ── */
+.phbn-studio{margin-top:14px;padding:9px 10px 10px;border-radius:14px;
+  border:1px solid var(--bn-ln2);background:rgba(7,8,11,.62);
+  backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);
+  display:flex;flex-direction:column;gap:8px;font-family:Inter,-apple-system,sans-serif}
+.phbn-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.phbn-head .lb{font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--bn-t2);
+  display:flex;align-items:center;gap:6px}
+.phbn-head .lb i{color:var(--bn-gold);font-size:11px}
+.phbn-head .lb em{font-style:normal;color:var(--bn-t3);letter-spacing:.02em;text-transform:none;font-weight:600;font-size:10.5px}
+.phbn-head .sp{flex:1}
+.phbn-ib{width:28px;height:28px;flex:0 0 28px;border-radius:9px;border:1px solid var(--bn-ln);
+  background:rgba(255,255,255,.06);color:var(--bn-t2);cursor:pointer;font-size:11px;padding:0;
+  display:flex;align-items:center;justify-content:center;transition:.16s;font-family:inherit}
+.phbn-ib:hover{background:rgba(255,255,255,.14);color:#fff;border-color:var(--bn-ln2);transform:translateY(-1px)}
+.phbn-ib:active{transform:scale(.93)}
+.phbn-ib.hot{background:linear-gradient(135deg,var(--bn-gold),var(--bn-orange));border-color:transparent;color:#2a1500;
+  box-shadow:0 0 14px rgba(255,200,0,.3)}
+.phbn-ib.hot:hover{box-shadow:0 0 20px rgba(255,200,0,.5);color:#2a1500}
+
+.phbn-presets{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 5px;
+  scrollbar-width:thin;scrollbar-color:rgba(255,200,0,.55) rgba(255,255,255,.06)}
+.phbn-presets::-webkit-scrollbar{height:4px}
+.phbn-presets::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:99px}
+.phbn-presets::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--bn-gold),var(--bn-orange));border-radius:99px}
+.phbn-presets::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#ffe08a,#ff8a3d)}
+.phbn-sw{position:relative;flex:0 0 auto;width:70px;height:34px;border-radius:9px;cursor:pointer;padding:0;
+  border:1px solid var(--bn-ln);overflow:hidden;transition:.18s;font-family:inherit}
+.phbn-sw:hover{transform:translateY(-2px);border-color:var(--bn-ln2);box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.phbn-sw.on{border-color:var(--bn-gold);box-shadow:0 0 0 1px rgba(255,200,0,.5),0 0 14px rgba(255,200,0,.25)}
+.phbn-sw span{position:absolute;left:0;right:0;bottom:0;font-size:8px;font-weight:800;letter-spacing:.04em;
+  color:#fff;padding:2px 4px;background:linear-gradient(180deg,transparent,rgba(4,5,8,.82));text-align:left;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phbn-sw i{position:absolute;top:3px;right:4px;font-size:8px;color:#fff;opacity:0;transition:.18s;
+  filter:drop-shadow(0 0 4px rgba(0,0,0,.8))}
+.phbn-sw.on i{opacity:1}
+
+.phbn-rail{display:flex;align-items:flex-end;gap:12px;overflow-x:auto;padding:2px 1px 5px;
+  scrollbar-width:thin;scrollbar-color:rgba(34,211,238,.55) rgba(255,255,255,.06)}
+.phbn-rail::-webkit-scrollbar{height:4px}
+.phbn-rail::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:99px}
+.phbn-rail::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--bn-cyan),var(--bn-violet));border-radius:99px}
+.phbn-rail::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#7ee8ff,#a78bfa)}
+.phbn-c{flex:0 0 auto;display:flex;flex-direction:column;gap:4px}
+.phbn-c>span{font-size:8px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--bn-t3);
+  white-space:nowrap;display:flex;align-items:center;gap:4px}
+.phbn-c>span b{color:var(--bn-gold);font-variant-numeric:tabular-nums;letter-spacing:0}
+.phbn-c>span i{font-size:9px;color:var(--bn-t2);width:10px;text-align:center}
+.phbn-studio select{width:104px;padding:5px 7px;font-size:10.5px;border-radius:8px;font-family:inherit;
+  background:rgba(10,12,16,.9)!important;border:1px solid var(--bn-ln)!important;color:var(--bn-tx)!important}
+.phbn-studio input[type=color]{width:34px;height:22px;padding:1px;border-radius:7px;cursor:pointer;
+  border:1px solid var(--bn-ln)!important;background:none!important}
+.phbn-studio input[type=range]{-webkit-appearance:none;appearance:none;width:86px;height:16px;padding:0;
+  background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer;--f:50%}
+.phbn-studio input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:99px;
+  background:linear-gradient(90deg,var(--bn-orange),var(--bn-gold) var(--f),rgba(255,255,255,.15) var(--f))}
+.phbn-studio input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;
+  margin-top:-4.5px;border:0;background:radial-gradient(circle at 34% 30%,#fff,#ffd76a 62%,#ffab2e);
+  box-shadow:0 0 0 3px rgba(255,200,0,.15),0 2px 5px rgba(0,0,0,.6)}
+.phbn-studio input[type=range]::-moz-range-track{height:3px;border-radius:99px;background:rgba(255,255,255,.15)}
+.phbn-studio input[type=range]::-moz-range-progress{height:3px;border-radius:99px;background:linear-gradient(90deg,var(--bn-orange),var(--bn-gold))}
+.phbn-studio input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#ffd76a}
+.phbn-tg{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:10px;font-weight:700;color:var(--bn-t2);white-space:nowrap}
+.phbn-tg input{appearance:none;-webkit-appearance:none;width:30px;height:17px;border-radius:99px;padding:0!important;
+  flex:0 0 auto;background:rgba(255,255,255,.14)!important;border:1px solid var(--bn-ln)!important;
+  position:relative;cursor:pointer;transition:.2s;box-shadow:none!important}
+.phbn-tg input::after{content:'';position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;
+  background:var(--bn-t3);transition:.2s}
+.phbn-tg input:checked{background:linear-gradient(90deg,var(--bn-acid),var(--bn-cyan))!important;border-color:transparent!important}
+.phbn-tg input:checked::after{left:15px;background:#fff}
+@media(max-width:640px){
+  .phbn-studio{padding:8px 9px 9px}
+  .phbn-sw{width:62px;height:31px}
+  .phbn-studio input[type=range]{width:78px}
+  .phbn-head .lb em{display:none}
+}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__phBannerForge)return;window.__phBannerForge=1;
+
+/* ═══ 1. ПАЛИТРА ЛИГИ ═══ */
+var HUES={red:'#e80000',orange:'#ff6309',gold:'#ffc800',acid:'#1ce400',cyan:'#22d3ee',mag:'#ff3d81',violet:'#7c3aed',ice:'#9ac7e8'};
+var STYLES=[
+  {k:'aurora',n:'Аврора'},{k:'mesh',n:'Меш'},{k:'peaks',n:'Пики'},
+  {k:'carbon',n:'Карбон'},{k:'prism',n:'Призма'},{k:'nebula',n:'Небула'}
+];
+var PRESETS=[
+  {n:'Авто',   c1:'',        c2:'',        st:'aurora', auto:true},
+  {n:'Ур. 8',  c1:'#e80000', c2:'#ffc800', st:'aurora'},
+  {n:'Неон',   c1:'#ff3d81', c2:'#22d3ee', st:'prism'},
+  {n:'Лава',   c1:'#e80000', c2:'#ff6309', st:'nebula'},
+  {n:'Ночь',   c1:'#22d3ee', c2:'#7c3aed', st:'mesh'},
+  {n:'Кислота',c1:'#1ce400', c2:'#22d3ee', st:'peaks'},
+  {n:'Золото', c1:'#ffc800', c2:'#ff6309', st:'prism'},
+  {n:'Лёд',    c1:'#9ac7e8', c2:'#22d3ee', st:'mesh'},
+  {n:'Карбон', c1:'#3a3f4a', c2:'#e80000', st:'carbon'}
+];
+var DEF={style:'aurora',c1:'#e80000',c2:'#ffc800',angle:135,glow:70,depth:52,grain:true,motion:true,preset:0,img:''};
+var S=Object.assign({},DEF);
+try{var raw=localStorage.getItem('phBannerForge');if(raw)Object.assign(S,JSON.parse(raw));}catch(e){}
+function save(){try{localStorage.setItem('phBannerForge',JSON.stringify(S));}catch(e){}}
+
+function H(i){return document.getElementById(i);}
+function P(){try{return profile;}catch(e){return null;}}
+function bl(f){try{if(typeof blip==='function')blip(f||900,.05,'sine',.035);}catch(e){}}
+function hap(t){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+function say(m,g){try{toast(m,false,null,null,!!g);}catch(e){}}
+function LI(e){try{return levelInfo(e);}catch(x){return{lvl:1,color:'#e80000'};}}
+function nf(n){return Number(n||0).toLocaleString('ru-RU');}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function rgb(h){h=String(h||'#000').replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  return[parseInt(h.slice(0,2),16)||0,parseInt(h.slice(2,4),16)||0,parseInt(h.slice(4,6),16)||0];}
+function al(h,a){var c=rgb(h);return'rgba('+c[0]+','+c[1]+','+c[2]+','+(+a).toFixed(3)+')';}
+function mix(h1,h2,t){var a=rgb(h1),b=rgb(h2);
+  return'rgb('+Math.round(a[0]+(b[0]-a[0])*t)+','+Math.round(a[1]+(b[1]-a[1])*t)+','+Math.round(a[2]+(b[2]-a[2])*t)+')';}
+function autoColors(){
+  var p=P(),L=LI(p?p.elo:1000);
+  var c1=L.color||'#e80000';
+  var c2=L.lvl>=8?'#ffc800':L.lvl>=6?'#ff6309':L.lvl>=4?'#ffc800':'#1ce400';
+  return[c1,c2];
+}
+function C1(){return S.c1||autoColors()[0];}
+function C2(){return S.c2||autoColors()[1];}
+
+/* ═══ 2. ГЕНЕРАТОР СЛОЁВ БАННЕРА ═══ */
+var NOISE="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E";
+function peaksSVG(c1,c2){
+  var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 140" preserveAspectRatio="none">'+
+    '<path d="M0 104 L58 62 L112 92 L168 48 L226 88 L288 54 L344 90 L400 66 L400 140 L0 140 Z" fill="'+al(c1,.5)+'"/>'+
+    '<path d="M0 120 L52 92 L104 116 L162 84 L220 114 L280 86 L338 116 L400 94 L400 140 L0 140 Z" fill="'+al(c2,.42)+'"/>'+
+    '<path d="M0 132 L64 112 L128 130 L196 108 L262 130 L330 110 L400 128 L400 140 L0 140 Z" fill="rgba(4,5,8,.55)"/></svg>';
+  return'url("data:image/svg+xml;utf8,'+encodeURIComponent(s)+'")';
+}
+function layers(){
+  var c1=C1(),c2=C2(),g=S.glow/100,d=S.depth/100,st=S.style,L=[];
+  if(S.grain)L.push({i:'url("'+NOISE+'")',s:'120px 120px',p:'0 0',r:'repeat'});
+  if(st==='carbon')L.push({i:'repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 11px)',s:'auto',p:'0 0',r:'repeat'});
+  if(st==='prism')L.push({i:'repeating-linear-gradient('+((S.angle+70)%360)+'deg,'+al(c2,.14)+' 0 3px,transparent 3px 26px)',s:'auto',p:'0 0',r:'repeat'});
+  if(st==='peaks')L.push({i:peaksSVG(c1,c2),s:'100% 62%',p:'bottom center',r:'no-repeat'});
+  /* затемнение под текст — читаемость важнее красоты */
+  L.push({i:'linear-gradient(180deg,rgba(5,6,9,'+(0.42+d*0.34).toFixed(2)+') 0%,rgba(5,6,9,'+(0.16+d*0.26).toFixed(2)+') 46%,rgba(5,6,9,'+(0.44+d*0.36).toFixed(2)+') 100%)',s:'auto',p:'0 0',r:'no-repeat'});
+  if(S.img)L.push({i:'url("'+S.img+'")',s:'cover',p:'center',r:'no-repeat'});
+  /* световые поля */
+  if(st==='nebula'){
+    L.push({i:'radial-gradient(46% 70% at 18% 8%,'+al(c1,.85*g)+',transparent 62%)',s:'auto',p:'0 0',r:'no-repeat'});
+    L.push({i:'radial-gradient(52% 78% at 84% 22%,'+al(c2,.72*g)+',transparent 64%)',s:'auto',p:'0 0',r:'no-repeat'});
+    L.push({i:'radial-gradient(70% 90% at 50% 128%,'+al(mix(c1,c2,.5),.6*g)+',transparent 66%)',s:'auto',p:'0 0',r:'no-repeat'});
+  }else if(st==='mesh'){
+    L.push({i:'radial-gradient(38% 62% at 8% 0%,'+al(c1,.8*g)+',transparent 60%)',s:'auto',p:'0 0',r:'no-repeat'});
+    L.push({i:'radial-gradient(34% 58% at 92% 4%,'+al(c2,.78*g)+',transparent 60%)',s:'auto',p:'0 0',r:'no-repeat'});
+    L.push({i:'radial-gradient(40% 66% at 62% 118%,'+al(mix(c2,'#ffffff',.18),.5*g)+',transparent 62%)',s:'auto',p:'0 0',r:'no-repeat'});
+    L.push({i:'radial-gradient(30% 54% at 34% 96%,'+al(mix(c1,'#000000',.15),.46*g)+',transparent 60%)',s:'auto',p:'0 0',r:'no-repeat'});
+  }else if(st==='prism'){
+    L.push({i:'conic-gradient(from '+(S.angle)+'deg at 26% 12%,'+al(c1,.72*g)+','+al(c2,.62*g)+','+al(mix(c1,c2,.5),.5*g)+','+al(c1,.72*g)+')',s:'auto',p:'0 0',r:'no-repeat'});
+    L.push({i:'radial-gradient(60% 90% at 88% 100%,'+al(c2,.5*g)+',transparent 64%)',s:'auto',p:'0 0',r:'no-repeat'});
+  }else if(st==='carbon'){
+    L.push({i:'radial-gradient(52% 80% at 12% -10%,'+al(c1,.55*g)+',transparent 62%)',s:'auto',p:'0 0',r:'no-repeat'});
+    L.push({i:'radial-gradient(46% 74% at 96% 6%,'+al(c2,.42*g)+',transparent 62%)',s:'auto',p:'0 0',r:'no-repeat'});
+  }else{ /* aurora */
+    L.push({i:'radial-gradient(56% 84% at 14% -14%,'+al(c1,.88*g)+',transparent 64%)',s:'auto',p:'0 0',r:'no-repeat'});
+    L.push({i:'radial-gradient(50% 80% at 90% 2%,'+al(c2,.74*g)+',transparent 62%)',s:'auto',p:'0 0',r:'no-repeat'});
+    L.push({i:'radial-gradient(66% 96% at 50% 126%,'+al(mix(c1,c2,.42),.56*g)+',transparent 66%)',s:'auto',p:'0 0',r:'no-repeat'});
+  }
+  L.push({i:'linear-gradient('+S.angle+'deg,'+mix(c1,'#05060a',.62)+' 0%,'+mix(c2,'#05060a',.72)+' 52%,#05060a 100%)',s:'auto',p:'0 0',r:'no-repeat'});
+  return L;
+}
+function cssLayers(L){
+  return{
+    image:L.map(function(x){return x.i;}).join(','),
+    size:L.map(function(x){return x.s;}).join(','),
+    pos:L.map(function(x){return x.p;}).join(','),
+    rep:L.map(function(x){return x.r;}).join(',')
+  };
+}
+function auraCSS(){
+  var c1=C1(),c2=C2(),g=S.glow/100;
+  return{
+    image:'radial-gradient(38% 56% at 24% 26%,'+al(c1,.42*g)+',transparent 62%),'+
+          'radial-gradient(34% 52% at 76% 62%,'+al(c2,.36*g)+',transparent 62%),'+
+          'radial-gradient(26% 40% at 52% 12%,'+al(mix(c1,c2,.5),.26*g)+',transparent 60%)',
+    opacity:S.motion?'1':'0'
+  };
+}
+
+/* ═══ 3. ПОКРАСКА КАРТОЧЕК ═══ */
+var painting=false,hash='';
+function targets(){
+  var out=[],a=H('playerCard'),b=H('profileCard'),c=H('pfxBn');
+  if(a)out.push(a);if(b)out.push(b);if(c)out.push(c);
+  return out;
+}
+function ensureOverlay(el){
+  var au=el.querySelector(':scope > .phbn-aura'),sh=el.querySelector(':scope > .phbn-sheen');
+  if(!au){au=document.createElement('div');au.className='phbn-aura';el.insertBefore(au,el.firstChild);}
+  if(!sh){sh=document.createElement('div');sh.className='phbn-sheen';el.insertBefore(sh,au.nextSibling);}
+  return[au,sh];
+}
+function paint(){
+  if(painting)return;painting=true;
+  try{
+    var L=cssLayers(layers()),A=auraCSS();
+    hash=[S.style,C1(),C2(),S.angle,S.glow,S.depth,S.grain,S.motion,S.img].join('|');
+    targets().forEach(function(el){
+      el.classList.add('phbn-card');
+      el.style.setProperty('background-image',L.image,'important');
+      el.style.setProperty('background-size',L.size,'important');
+      el.style.setProperty('background-position',L.pos,'important');
+      el.style.setProperty('background-repeat',L.rep,'important');
+      el.style.setProperty('background-color','#07080b','important');
+      var ov=ensureOverlay(el);
+      ov[0].style.setProperty('background-image',A.image,'important');
+      ov[0].style.setProperty('opacity',A.opacity,'important');
+      ov[0].classList.toggle('on',!!S.motion);
+      ov[1].classList.toggle('on',!!S.motion);
+      el.dataset.phbn=hash;
+    });
+    var st=H('phbnStudio');if(st)st.dataset.phbn=hash;
+  }catch(e){}
+  painting=false;
+}
+
+/* ═══ 4. ПОДХВАТ НАДЕТОГО БАННЕРА ═══ */
+var lastEquip='__init__';
+function resolveEquipped(){
+  var p=P();if(!p||!p.equippedBanner)return null;
+  var id=p.equippedBanner,it=null;
+  try{it=(p.inventory||[]).find(function(x){return x.id===id;})||null;}catch(e){}
+  if(!it){try{it=findShopItem(id);}catch(e){}}
+  return it;
+}
+function adoptEquipped(){
+  var it=resolveEquipped(),id=it?it.id:(P()&&P().equippedBanner)||'';
+  if(id===lastEquip)return;
+  lastEquip=id;
+  if(!it){S.img='';return;}
+  S.img=it.image_url||'';
+  if(it.css){
+    S.c1=it.css.c1||S.c1;S.c2=it.css.c2||S.c2;
+    S.angle=it.css.angle!=null?it.css.angle:S.angle;
+    S.glow=it.css.glow?78:44;
+  }
+  S.preset=-1;save();syncUI();
+}
+
+/* ═══ 5. СТУДИЯ ═══ */
+function presetBG(p){
+  var c1=p.auto?autoColors()[0]:p.c1,c2=p.auto?autoColors()[1]:p.c2;
+  return'radial-gradient(70% 100% at 14% 0%,'+al(c1,.9)+',transparent 64%),'+
+        'radial-gradient(66% 96% at 90% 12%,'+al(c2,.8)+',transparent 62%),'+
+        'linear-gradient(135deg,'+mix(c1,'#05060a',.55)+','+mix(c2,'#05060a',.7)+')';
+}
+function buildStudio(){
+  var card=H('playerCard');if(!card||H('phbnStudio'))return;
+  var w=document.createElement('div');w.className='phbn-studio';w.id='phbnStudio';
+  w.innerHTML=
+    '<div class="phbn-head"><span class="lb"><i class="fas fa-panorama"></i> Баннер профиля <em>· меняется сразу</em></span>'+
+    '<span class="sp"></span>'+
+    '<button class="phbn-ib" type="button" data-a="reset" title="Сбросить к цвету уровня"><i class="fas fa-rotate-left"></i></button>'+
+    '<button class="phbn-ib" type="button" data-a="rand" title="Случайный баннер"><i class="fas fa-dice"></i></button>'+
+    '<button class="phbn-ib" type="button" data-a="png" title="Скачать баннер PNG"><i class="fas fa-download"></i></button>'+
+    '<button class="phbn-ib hot" type="button" data-a="wear" title="Надеть баннер permanently"><i class="fas fa-check"></i></button></div>'+
+    '<div class="phbn-presets" id="phbnPresets"></div>'+
+    '<div class="phbn-rail" id="phbnRail"></div>';
+  card.appendChild(w);
+
+  var pr=w.querySelector('#phbnPresets');
+  pr.innerHTML=PRESETS.map(function(p,i){
+    return'<button class="phbn-sw" type="button" data-p="'+i+'" style="background-image:'+presetBG(p)+'" title="'+p.n+'">'+
+      '<i class="fas fa-check"></i><span>'+p.n+'</span></button>';
+  }).join('');
+  pr.addEventListener('click',function(e){
+    var b=e.target.closest('.phbn-sw');if(!b)return;
+    var i=+b.dataset.p,p=PRESETS[i];
+    S.preset=i;S.img='';S.style=p.st;
+    if(p.auto){S.c1='';S.c2='';}else{S.c1=p.c1;S.c2=p.c2;}
+    save();syncUI();paint();bl(1080);hap('light');
+  });
+
+  var rail=w.querySelector('#phbnRail');
+  rail.innerHTML=
+    ctl('style','Стиль','fa-layer-group','<select id="phbnStyle">'+STYLES.map(function(s){return'<option value="'+s.k+'">'+s.n+'</option>';}).join('')+'</select>')+
+    ctl('c1','Цвет A','fa-droplet','<input type="color" id="phbnC1">')+
+    ctl('c2','Цвет B','fa-droplet','<input type="color" id="phbnC2">')+
+    ctl('angle','Угол','fa-rotate','<input type="range" id="phbnAngle" min="0" max="360" step="5"><b></b>')+
+    ctl('glow','Свечение','fa-sun','<input type="range" id="phbnGlow" min="0" max="100" step="2"><b></b>')+
+    ctl('depth','Глубина','fa-circle-half-stroke','<input type="range" id="phbnDepth" min="0" max="100" step="2"><b></b>')+
+    ctl('grain','Зерно','fa-braille','<label class="phbn-tg"><input type="checkbox" id="phbnGrain"></label>')+
+    ctl('motion','Движение','fa-wind','<label class="phbn-tg"><input type="checkbox" id="phbnMotion"></label>');
+
+  function ctl(k,label,icon,inner){
+    return'<div class="phbn-c" data-k="'+k+'"><span><i class="fas '+icon+'"></i>'+label+'</span>'+inner+'</div>';
+  }
+  H('phbnStyle').addEventListener('change',function(){S.style=this.value;S.preset=-1;save();syncUI();paint();bl(940);});
+  H('phbnC1').addEventListener('input',function(){S.c1=this.value;S.preset=-1;save();paint();markPreset();});
+  H('phbnC2').addEventListener('input',function(){S.c2=this.value;S.preset=-1;save();paint();markPreset();});
+  [['phbnAngle','angle'],['phbnGlow','glow'],['phbnDepth','depth']].forEach(function(x){
+    var el=H(x[0]);
+    el.addEventListener('input',function(){S[x[1]]=+this.value;save();fill(this);val(x[1]);paint();});
+    el.addEventListener('change',function(){bl(1180);hap('light');});
+  });
+  H('phbnGrain').addEventListener('change',function(){S.grain=this.checked;save();paint();bl(this.checked?1240:640);});
+  H('phbnMotion').addEventListener('change',function(){S.motion=this.checked;save();paint();bl(this.checked?1320:640);});
+
+  w.addEventListener('click',function(e){
+    var b=e.target.closest('[data-a]');if(!b)return;
+    var a=b.dataset.a;
+    if(a==='reset'){S=Object.assign({},DEF);S.c1='';S.c2='';S.preset=0;save();syncUI();paint();bl(760);hap('light');say('Баннер сброшен к цвету уровня');}
+    if(a==='rand'){randomize();}
+    if(a==='png'){exportPNG();}
+    if(a==='wear'){wear();}
+  });
+  syncUI();
+}
+function fill(el){var mn=+el.min||0,mx=+el.max||100;el.style.setProperty('--f',((+el.value-mn)/(mx-mn)*100).toFixed(1)+'%');}
+function val(k){
+  var map={angle:'°',glow:'%',depth:'%'};
+  var c=document.querySelector('.phbn-c[data-k="'+k+'"] b');
+  if(c)c.textContent=S[k]+(map[k]||'');
+}
+function markPreset(){
+  var pr=H('phbnPresets');if(!pr)return;
+  Array.prototype.forEach.call(pr.children,function(b,i){b.classList.toggle('on',i===S.preset);});
+}
+function syncUI(){
+  if(!H('phbnStudio'))return;
+  var st=H('phbnStyle');if(st)st.value=S.style;
+  var a=H('phbnC1'),b=H('phbnC2');
+  if(a)a.value=toHex(C1());if(b)b.value=toHex(C2());
+  [['phbnAngle','angle'],['phbnGlow','glow'],['phbnDepth','depth']].forEach(function(x){
+    var el=H(x[0]);if(el){el.value=S[x[1]];fill(el);val(x[1]);}
+  });
+  var g=H('phbnGrain'),m=H('phbnMotion');
+  if(g)g.checked=!!S.grain;if(m)m.checked=!!S.motion;
+  markPreset();
+}
+function toHex(c){
+  if(/^#/.test(c))return c.length===4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c;
+  var m=String(c).match(/\d+/g);if(!m)return'#e80000';
+  return'#'+m.slice(0,3).map(function(n){return('0'+(+n).toString(16)).slice(-2);}).join('');
+}
+function randomize(){
+  var ks=Object.keys(HUES),i=Math.floor(Math.random()*ks.length),j=(i+1+Math.floor(Math.random()*(ks.length-1)))%ks.length;
+  S.c1=HUES[ks[i]];S.c2=HUES[ks[j]];
+  S.style=STYLES[Math.floor(Math.random()*STYLES.length)].k;
+  S.angle=Math.floor(Math.random()*24)*15;
+  S.glow=52+Math.floor(Math.random()*46);
+  S.depth=34+Math.floor(Math.random()*36);
+  S.grain=Math.random()<.75;S.motion=true;S.preset=-1;S.img='';
+  save();syncUI();paint();
+  try{if(typeof pickSound==='function')pickSound();}catch(e){}
+  hap('medium');
+}
+async function wear(){
+  var p=P();if(!p)return;
+  var id='bn_forge_'+Date.now();
+  var item={id:id,name:'Баннер · '+ (STYLES.find(function(s){return s.k===S.style;})||{n:'Свой'}).n,
+    value:20,kind:'banner',rarity:'rare',icon:'fa-panorama',
+    css:{c1:toHex(C1()),c2:toHex(C2()),angle:S.angle,glow:S.glow>50},image_url:S.img||null};
+  try{
+    p.inventory=Array.isArray(p.inventory)?p.inventory:[];
+    p.inventory.push(item);
+    p.equippedBanner=id;
+    lastEquip=id;
+    if(typeof saveLocal==='function')saveLocal();
+    if(typeof syncUser==='function')await syncUser();
+    if(typeof renderShopHero==='function')renderShopHero();
+    if(typeof renderHeader==='function')renderHeader();
+  }catch(e){}
+  paint();
+  try{if(typeof starSound==='function')starSound();}catch(e){}
+  hap('success');say('🖼 Баннер надет и сохранён в инвентарь',true);
+}
+
+/* ═══ 6. ЭКСПОРТ PNG ═══ */
+function exportPNG(){
+  var p=P()||{username:'PLAYER',elo:1000};
+  var W=1600,Hh=520,c=document.createElement('canvas');c.width=W;c.height=Hh;
+  var g=c.getContext('2d'),c1=toHex(C1()),c2=toHex(C2()),gl=S.glow/100,d=S.depth/100;
+  var base=g.createLinearGradient(0,0,W,Hh);
+  base.addColorStop(0,mix(c1,'#05060a',.62));base.addColorStop(.52,mix(c2,'#05060a',.72));base.addColorStop(1,'#05060a');
+  g.fillStyle=base;g.fillRect(0,0,W,Hh);
+  function glowAt(x,y,r,col,a){
+    var rg=g.createRadialGradient(x,y,0,x,y,r);
+    rg.addColorStop(0,al(col,a));rg.addColorStop(.55,al(col,a*.35));rg.addColorStop(1,al(col,0));
+    g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+  }
+  g.globalCompositeOperation='lighter';
+  glowAt(W*.16,Hh*.04,W*.42,c1,.82*gl);
+  glowAt(W*.88,Hh*.10,W*.36,c2,.72*gl);
+  glowAt(W*.52,Hh*1.14,W*.46,mix(c1,c2,.45),.55*gl);
+  g.globalCompositeOperation='source-over';
+  if(S.style==='peaks'){
+    g.fillStyle=al(c1,.5);g.beginPath();g.moveTo(0,Hh*.74);
+    [[58,.44],[112,.66],[168,.34],[226,.63],[288,.39],[344,.64],[400,.47]].forEach(function(pt){g.lineTo(pt[0]/400*W,pt[1]*Hh);});
+    g.lineTo(W,Hh);g.lineTo(0,Hh);g.closePath();g.fill();
+    g.fillStyle=al(c2,.42);g.beginPath();g.moveTo(0,Hh*.86);
+    [[52,.66],[104,.83],[162,.60],[220,.81],[280,.61],[338,.83],[400,.67]].forEach(function(pt){g.lineTo(pt[0]/400*W,pt[1]*Hh);});
+    g.lineTo(W,Hh);g.lineTo(0,Hh);g.closePath();g.fill();
+  }
+  if(S.style==='prism'||S.style==='carbon'){
+    g.save();g.globalAlpha=S.style==='prism'?.14:.06;g.strokeStyle='#fff';g.lineWidth=2;
+    for(var x=-Hh;x<W+Hh;x+=S.style==='prism'?26:11){g.beginPath();g.moveTo(x,0);g.lineTo(x+Hh*.5,Hh);g.stroke();}
+    g.restore();
+  }
+  var sc=g.createLinearGradient(0,0,0,Hh);
+  sc.addColorStop(0,'rgba(5,6,9,'+(0.42+d*0.34)+')');sc.addColorStop(.46,'rgba(5,6,9,'+(0.16+d*0.26)+')');sc.addColorStop(1,'rgba(5,6,9,'+(0.44+d*0.36)+')');
+  g.fillStyle=sc;g.fillRect(0,0,W,Hh);
+  if(S.grain){g.save();g.globalAlpha=.05;g.fillStyle='#fff';
+    for(var i=0;i<5200;i++)g.fillRect(Math.random()*W,Math.random()*Hh,1.4,1.4);g.restore();}
+  var L=LI(p.elo);
+  g.save();
+  g.strokeStyle=L.color;g.lineWidth=7;g.fillStyle='rgba(6,7,10,.82)';
+  g.beginPath();g.arc(112,Hh/2,52,0,Math.PI*2);g.fill();g.stroke();
+  g.fillStyle=L.color;g.font='900 52px Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(String(L.lvl),112,Hh/2+2);
+  g.restore();
+  g.textAlign='left';g.textBaseline='alphabetic';
+  g.fillStyle='#ffffff';g.font='900 62px Inter, sans-serif';
+  g.fillText(String(p.username||'PLAYER').slice(0,22),196,Hh/2-6);
+  g.fillStyle='#a7b0bb';g.font='700 28px Inter, sans-serif';
+  var wr=p.matches?Math.round(p.wins/p.matches*100):0;
+  g.fillText(nf(p.elo)+' ELO   ·   W/R '+wr+'%   ·   PLACEHOLDER HUB',196,Hh/2+44);
+  g.fillStyle=al(c2,.95);g.font='900 20px Inter, sans-serif';g.textAlign='right';
+  g.fillText('@ph_faceit_bot',W-48,Hh-40);
+  try{
+    var a=document.createElement('a');
+    a.download='ph-banner-'+String(p.username||'player').replace(/[^\w.-]/g,'')+'.png';
+    a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
+    try{if(typeof popSound==='function')popSound();}catch(e){}
+    say('Баннер сохранён в PNG',true);
+  }catch(e){say('Не удалось сохранить PNG',true);}
+}
+
+/* ═══ 7. ЖИЗНЕННЫЙ ЦИКЛ ═══ */
+function tick(){
+  adoptEquipped();
+  buildStudio();
+  var need=false;
+  targets().forEach(function(el){if(el.dataset.phbn!==hash)need=true;});
+  if(need)paint();
+}
+var _ac=window.applyCosmetics;
+if(typeof _ac==='function'){
+  window.applyCosmetics=function(){var r=_ac.apply(this,arguments);try{adoptEquipped();paint();}catch(e){}return r;};
+}
+['renderHeader','renderProfile','equipItem','buyItem','loadProfile'].forEach(function(fn){
+  var base=window[fn];if(typeof base!=='function')return;
+  window[fn]=async function(){var r=await base.apply(this,arguments);try{tick();}catch(e){}return r;};
+});
+var _ss=window.showSection;
+if(typeof _ss==='function'){
+  window.showSection=function(n){var r=_ss.apply(this,arguments);try{setTimeout(tick,80);}catch(e){}return r;};
+}
+if(window.MutationObserver){
+  var mo=new MutationObserver(function(muts){
+    if(painting)return;
+    var dirty=muts.some(function(m){
+      var t=m.target;
+      return t&&t.classList&&t.classList.contains('phbn-card')&&t.dataset.phbn!==hash;
+    });
+    if(dirty)paint();
+  });
+  ['playerCard','profileCard','pfxBn'].forEach(function(id){
+    var el=H(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['style','class']});
+  });
+}
+var tries=0;
+(function boot(){
+  if(H('playerCard')&&typeof profile!=='undefined'&&profile){
+    if(!localStorage.getItem('phBannerForge')){S.c1='';S.c2='';S.preset=0;}
+    adoptEquipped();buildStudio();paint();syncUI();
+    return;
+  }
+  if(++tries<90)setTimeout(boot,200);
+})();
+setInterval(tick,900);
+[400,1200,2600,4200].forEach(function(ms){setTimeout(tick,ms);});
+addEventListener('resize',function(){paint();});
+})();
+</script>
 </body>
 </html>
