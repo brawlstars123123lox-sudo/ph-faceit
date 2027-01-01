@@ -20167,5 +20167,48 @@ if(typeof _ss==='function'&&!_ss.__ac){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){var m=H('acModal');if(m)m.classList.remove('on');}});
 })();
 </script>
+  <!-- ═══ PH LOGO · новый хромовый знак везде в приложении ═══ -->
+<script>
+(function(){
+'use strict';
+if(window.__phLogo)return;window.__phLogo=1;
+var n=0;
+function svg(){var i='pl'+(++n);
+return '<svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+i+'" gradientUnits="userSpaceOnUse" x1="110" y1="228" x2="620" y2="500">'+
+'<stop offset="0" stop-color="#fff"/><stop offset=".16" stop-color="#f4f8fc"/><stop offset=".34" stop-color="#ccd6e0"/><stop offset=".46" stop-color="#fff"/>'+
+'<stop offset=".58" stop-color="#a9b5c2"/><stop offset=".74" stop-color="#798593"/><stop offset=".88" stop-color="#9fabb8"/><stop offset="1" stop-color="#e3e9ef"/></linearGradient></defs>'+
+'<g fill="url(#'+i+')"><path fill-rule="evenodd" d="M64 274L350 260L402 292L392 340L344 376L254 384L224 424L104 452L176 336L126 316Z M246 296L330 292L352 312L340 338L300 352L250 356L268 320Z"/>'+
+'<path d="M444 234L482 250L410 424L356 498L372 410L340 398L404 262Z"/><path d="M592 234L630 250L566 404L512 448L540 356L562 300Z"/>'+
+'<path d="M396 310L668 316L616 344L392 346Z"/></g></svg>';}
+var st=document.createElement('style');
+st.textContent='.ph-mark{background:#05070a!important;color:transparent!important;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.10)!important}'+
+'.ph-mark svg{width:100%;height:100%;display:block}'+
+'.ph-mark::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.32) 49%,transparent 58%);transform:translateX(-130%);animation:plSh 7s ease-in-out infinite}'+
+'@keyframes plSh{0%,74%{transform:translateX(-130%)}90%,100%{transform:translateX(130%)}}';
+document.head.appendChild(st);
+function paint(){
+ try{
+  document.querySelectorAll('.logo-mark,.lmark,.ac-mark,.gate-mark,.tmark,.il-mark,.brand-mark,.mark').forEach(function(e){
+   if(e.dataset.phlogo)return;var r=e.getBoundingClientRect();
+   if(r.width>=12&&r.width<=140&&r.height>=12&&r.height<=140){e.dataset.phlogo='1';e.innerHTML=svg();e.classList.add('ph-mark');}
+  });
+  document.querySelectorAll('div,span,b,i').forEach(function(e){
+   if(e.dataset.phlogo||e.childElementCount||(e.textContent||'').trim()!=='PH')return;
+   var r=e.getBoundingClientRect();
+   if(r.width>=14&&r.width<=110&&r.height>=14&&r.height<=110){e.dataset.phlogo='1';e.innerHTML=svg();e.classList.add('ph-mark');}
+  });
+ }catch(e){}
+}
+try{
+ var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="220" fill="#05070a"/><g transform="translate(512 512) scale(1.2) translate(-366 -366)" fill="#e9eff6"><path fill-rule="evenodd" d="M64 274L350 260L402 292L392 340L344 376L254 384L224 424L104 452L176 336L126 316Z M246 296L330 292L352 312L340 338L300 352L250 356L268 320Z"/><path d="M444 234L482 250L410 424L356 498L372 410L340 398L404 262Z"/><path d="M592 234L630 250L566 404L512 448L540 356L562 300Z"/><path d="M396 310L668 316L616 344L392 346Z"/></g></svg>';
+ var l=document.querySelector('link[rel="icon"]')||document.createElement('link');
+ l.rel='icon';l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(s);document.head.appendChild(l);
+}catch(e){}
+paint();
+var q=false;
+new MutationObserver(function(){if(q)return;q=true;requestAnimationFrame(function(){q=false;paint();});}).observe(document.body,{childList:true,subtree:true});
+setInterval(paint,1500);
+})();
+</script>
 </body>
 </html>
