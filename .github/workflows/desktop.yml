@@ -1,0 +1,50 @@
+name: Build PH HUB Desktop
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ph-desktop
+  cancel-in-progress: true
+
+jobs:
+  win:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Icons
+        run: npm run icons
+      - name: Build
+        run: npx electron-builder --win --publish never
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PH-HUB-Windows
+          path: |
+            desktop/dist/PH-HUB-Setup-*.exe
+            desktop/dist/PH-HUB-Portable-*.exe
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-${{ github.run_number }}
+          name: PH HUB для ПК · сборка ${{ github.run_number }}
+          files: |
+            desktop/dist/PH-HUB-Setup-*.exe
+            desktop/dist/PH-HUB-Portable-*.exe
+          body: |
+            🖥 **PH HUB для Windows**
+            • `PH-HUB-Setup-1.0.0.exe` — установка с ярлыком на рабочем столе
+            • `PH-HUB-Portable-1.0.0.exe` — без установки, запускается сразу
+            Обновления лиги прилетают в приложение сами.
