@@ -19645,5 +19645,527 @@ setTimeout(function(){if(!isStandalone&&!inTelegram&&!deferred&&swOK&&!localStor
 }},5200);
 })();
 </script>
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · ACCOUNTS · регистрация + вход + сохранение аккаунтов
+     • Вне Telegram (APK / браузер) — экран входа: логин+пароль, регистрация,
+       гость. Сессия запоминается, аккаунт тот же при каждом запуске.
+     • Внутри Telegram — карточка «Привязать логин и пароль» в профиле:
+       тот же аккаунт (ELO, матчи, инвентарь, друзья) открывается в APK.
+     • PBKDF2-SHA256 150k итераций, соль на аккаунт, пароль не хранится.
+     • Защита: запись в базу блокируется, пока профиль не загружен, и при
+       попытке записать нули поверх живой статистики.
+     • Админ может выдать логин/пароль любому игроку (восстановление доступа).
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+:root{
+  --ac-bg:#07080a;--ac-s1:#101216;--ac-s2:#171a20;--ac-s3:#1f242c;--ac-s4:#2a303a;
+  --ac-ln:rgba(255,255,255,.09);--ac-ln2:rgba(255,255,255,.19);
+  --ac-tx:#f3f5f8;--ac-t2:#a6aeb9;--ac-t3:#717a86;
+  --ac-or:#ff5500;--ac-or2:#ff8a3d;--ac-ember:#e04000;
+  --ac-gold:#ffc800;--ac-cyan:#22d3ee;--ac-acid:#1ce400;--ac-mag:#ff3d81;
+  --ac-ok:#4ade80;--ac-bad:#ff5566;--ac-info:#5aa9e6;
+}
+#acGate{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:18px;overflow-y:auto;
+  background:radial-gradient(70% 55% at 16% -6%,rgba(255,85,0,.15),transparent 60%),
+             radial-gradient(56% 46% at 90% 6%,rgba(34,211,238,.10),transparent 60%),
+             radial-gradient(80% 60% at 50% 112%,rgba(255,61,129,.09),transparent 62%),
+             linear-gradient(180deg,#05070a,#0a0e14);
+  font-family:Inter,-apple-system,'Segoe UI',sans-serif;color:var(--ac-tx)}
+#acGate.on{display:flex}
+#acGate::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+#acGate::after{content:'';position:absolute;inset:-30%;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 40%,rgba(255,85,0,.05) 47%,transparent 55% 100%);animation:acSweep 22s linear infinite}
+@keyframes acSweep{to{transform:rotate(360deg)}}
+.ac-wrap{position:relative;z-index:1;width:100%;max-width:940px;display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;margin:auto}
+.ac-brand{animation:acUp .5s cubic-bezier(.22,1,.36,1) both}
+.ac-logo{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+.ac-mark{width:52px;height:52px;border-radius:15px;flex:0 0 52px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(150deg,#fff,#c9d0d9);color:#0a0c0f;font:900 18px Oswald,Inter,sans-serif;
+  box-shadow:0 0 34px rgba(255,255,255,.16),0 8px 22px rgba(0,0,0,.5)}
+.ac-logo b{font:700 16px Oswald,Inter,sans-serif;letter-spacing:.08em}
+.ac-brand h1{font-size:33px;font-weight:900;letter-spacing:-.035em;line-height:1.1;margin-bottom:12px}
+.ac-brand h1 em{font-style:normal;background:linear-gradient(96deg,var(--ac-or2),var(--ac-gold) 48%,var(--ac-mag));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ac-brand>p{font-size:13.5px;color:var(--ac-t2);line-height:1.6;max-width:44ch;margin-bottom:18px}
+.ac-feats{display:flex;flex-direction:column;gap:11px;margin-bottom:18px}
+.ac-feat{display:flex;gap:11px;font-size:12.5px;color:var(--ac-t2);line-height:1.45;animation:acUp .5s cubic-bezier(.22,1,.36,1) both}
+.ac-feat:nth-child(2){animation-delay:.06s}.ac-feat:nth-child(3){animation-delay:.12s}.ac-feat:nth-child(4){animation-delay:.18s}
+.ac-feat .ic{width:30px;height:30px;flex:0 0 30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.ac-feat.a .ic{background:rgba(255,85,0,.13);border:1px solid rgba(255,85,0,.35);color:var(--ac-or2)}
+.ac-feat.b .ic{background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);color:var(--ac-cyan)}
+.ac-feat.c .ic{background:rgba(255,200,0,.12);border:1px solid rgba(255,200,0,.35);color:var(--ac-gold)}
+.ac-feat.d .ic{background:rgba(28,228,0,.11);border:1px solid rgba(28,228,0,.32);color:var(--ac-acid)}
+.ac-feat b{display:block;color:var(--ac-tx);font-size:13px}
+.ac-live{display:flex;gap:8px;flex-wrap:wrap}
+.ac-live span{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;padding:5px 11px;border-radius:99px;
+  border:1px solid var(--ac-ln);background:rgba(255,255,255,.04);color:var(--ac-t2)}
+.ac-live i{width:6px;height:6px;border-radius:99px;background:var(--ac-acid);box-shadow:0 0 8px var(--ac-acid)}
+.ac-card{border-radius:22px;border:1px solid var(--ac-ln2);background:linear-gradient(180deg,rgba(23,26,32,.95),rgba(11,13,16,.97));
+  padding:22px;box-shadow:0 26px 76px rgba(0,0,0,.65);backdrop-filter:blur(18px);animation:acUp .55s .08s cubic-bezier(.22,1,.36,1) both;position:relative}
+@keyframes acUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.ac-tabs{display:flex;gap:3px;padding:3px;border-radius:12px;background:rgba(0,0,0,.42);border:1px solid var(--ac-ln);margin-bottom:16px}
+.ac-tabs button{flex:1;padding:10px;border:0;border-radius:9px;background:none;color:var(--ac-t3);font:800 13px Inter,sans-serif;cursor:pointer;transition:.18s}
+.ac-tabs button.on{background:var(--ac-s4);color:#fff;box-shadow:inset 0 0 0 1px var(--ac-ln2)}
+.ac-pane{display:none;flex-direction:column;gap:11px}
+.ac-pane.on{display:flex;animation:acUp .3s cubic-bezier(.22,1,.36,1)}
+.ac-f{position:relative}
+.ac-f>i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ac-t3);font-size:12px;pointer-events:none}
+.ac-f input{width:100%;padding:12px 42px 12px 36px;border-radius:12px;background:rgba(255,255,255,.05);
+  border:1px solid var(--ac-ln);color:var(--ac-tx);font:600 13.5px Inter,sans-serif;outline:none;transition:.18s}
+.ac-f input:focus{border-color:rgba(255,85,0,.55);box-shadow:0 0 0 3px rgba(255,85,0,.11);background:rgba(255,255,255,.08)}
+.ac-f input::placeholder{color:var(--ac-t3);font-weight:500}
+.ac-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:8px;
+  background:none;color:var(--ac-t3);cursor:pointer;font-size:12px}
+.ac-eye:hover{color:#fff;background:rgba(255,255,255,.08)}
+.ac-str{display:flex;gap:4px;margin-top:-4px}
+.ac-str i{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.09);transition:.25s}
+.ac-str.s1 i:nth-child(1){background:var(--ac-bad)}
+.ac-str.s2 i:nth-child(-n+2){background:var(--ac-gold)}
+.ac-str.s3 i:nth-child(-n+3){background:var(--ac-acid)}
+.ac-str.s4 i{background:var(--ac-cyan)}
+.ac-loginst{font-size:11px;font-weight:700;margin-top:-4px;min-height:14px}
+.ac-loginst.ok{color:var(--ac-ok)}.ac-loginst.bad{color:var(--ac-bad)}.ac-loginst.wait{color:var(--ac-t3)}
+.ac-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px;border-radius:13px;border:1px solid var(--ac-ln2);
+  background:var(--ac-s3);color:var(--ac-tx);font:800 14px Inter,sans-serif;cursor:pointer;transition:.18s}
+.ac-btn:hover{background:var(--ac-s4)}
+.ac-btn:active{transform:scale(.985)}
+.ac-btn:disabled{opacity:.5;cursor:not-allowed}
+.ac-btn.pri{background:linear-gradient(135deg,var(--ac-or2),var(--ac-ember));border-color:transparent;color:#fff;box-shadow:0 8px 26px rgba(255,85,0,.32)}
+.ac-btn.pri:hover{box-shadow:0 12px 34px rgba(255,85,0,.48)}
+.ac-btn.tg{background:linear-gradient(135deg,#2AABEE,#1c8fd0);border-color:transparent;color:#fff}
+.ac-msg{display:none;font-size:12px;line-height:1.5;padding:10px 12px;border-radius:11px}
+.ac-msg.on{display:block;animation:acUp .25s}
+.ac-msg.err{background:rgba(255,85,102,.11);border:1px solid rgba(255,85,102,.35);color:#ffc0c5}
+.ac-msg.ok{background:rgba(74,222,128,.11);border:1px solid rgba(74,222,128,.35);color:#a5f0c6}
+.ac-msg.info{background:rgba(90,169,230,.1);border:1px solid rgba(90,169,230,.3);color:#bcdcf5}
+.ac-foot{margin-top:15px;padding-top:13px;border-top:1px solid var(--ac-ln);font-size:11px;color:var(--ac-t3);text-align:center;line-height:1.55}
+.ac-foot a{color:var(--ac-cyan);text-decoration:none}
+.ac-snd{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:10px;border:1px solid var(--ac-ln2);
+  background:rgba(255,255,255,.06);color:var(--ac-t2);cursor:pointer;font-size:12px;z-index:2}
+.ac-snd:hover{color:#fff}
+.ac-snd.off{color:var(--ac-t3)}
+@media(max-width:860px){.ac-wrap{grid-template-columns:1fr;max-width:440px;gap:18px}.ac-brand{text-align:center}.ac-logo{justify-content:center}.ac-brand h1{font-size:26px}.ac-brand>p{margin-inline:auto}.ac-feats{display:none}.ac-live{justify-content:center}}
+/* чип аккаунта в шапке */
+#acChip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;border:1px solid var(--ac-ln);
+  background:rgba(255,255,255,.06);color:var(--ac-t2);font:800 11.5px Inter,sans-serif;cursor:pointer;transition:.18s;white-space:nowrap}
+#acChip:hover{border-color:var(--ac-ln2);color:#fff}
+#acChip.login{border-color:rgba(28,228,0,.4);color:#9df0c0;background:rgba(28,228,0,.08)}
+#acChip.guest{border-color:rgba(255,200,0,.45);color:#ffd08a;background:rgba(255,200,0,.08)}
+#acChip.telegram{border-color:rgba(42,171,238,.45);color:#9bd8f7;background:rgba(42,171,238,.08)}
+/* модалка аккаунта */
+#acModal{position:fixed;inset:0;z-index:320;display:none;align-items:center;justify-content:center;padding:16px;
+  background:rgba(3,4,6,.74);backdrop-filter:blur(14px)}
+#acModal.on{display:flex}
+#acModal .box{width:100%;max-width:420px;max-height:88vh;overflow-y:auto;border-radius:20px;border:1px solid var(--ac-ln2);
+  background:linear-gradient(180deg,var(--ac-s2),#0a0c0f);padding:18px;font-family:Inter,sans-serif;color:var(--ac-tx);
+  animation:acUp .3s;scrollbar-width:thin;scrollbar-color:rgba(255,85,0,.55) rgba(255,255,255,.06)}
+#acModal .box::-webkit-scrollbar{width:6px}
+#acModal .box::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--ac-or2),var(--ac-ember));border-radius:99px}
+#acModal h3{font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+#acModal h3 .x{margin-left:auto;width:30px;height:30px;border-radius:9px;border:1px solid var(--ac-ln2);background:rgba(255,255,255,.06);color:var(--ac-t2);cursor:pointer}
+.ac-kv{font-size:12.5px;color:var(--ac-t2);line-height:1.7;margin-bottom:12px}
+.ac-kv b{color:var(--ac-tx)}
+.ac-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* карточка привязки в профиле */
+#acLinkCard{border-color:rgba(34,211,238,.3)!important}
+#acLinkCard .lbl{color:var(--ac-cyan)}
+#acLinkCard input{width:100%;padding:11px 12px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid var(--ac-ln);color:var(--ac-tx);font:600 13px Inter,sans-serif;outline:none}
+#acLinkCard input:focus{border-color:rgba(34,211,238,.5);box-shadow:0 0 0 3px rgba(34,211,238,.1)}
+#acLinkCard .hint{font-size:11.5px;color:var(--ac-t3);line-height:1.55;margin-top:9px}
+#acLinkCard .hint b{color:var(--ac-t2)}
+#acLinkCard .bound{display:flex;align-items:center;gap:9px;padding:11px 13px;border-radius:12px;border:1px solid rgba(28,228,0,.35);background:rgba(28,228,0,.07);font-size:12.5px;color:#9df0c0;font-weight:700;margin-bottom:10px}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__phAccounts)return;window.__phAccounts=1;
+
+/* ═══ 1. БАЗА ═══ */
+function H(i){return document.getElementById(i);}
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function SB(){try{return (typeof sb!=='undefined'&&sb)?sb:null;}catch(e){return null;}}
+function TG(){try{return (typeof tg!=='undefined'&&tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)?tg.initDataUnsafe.user:null;}catch(e){return null;}}
+function ME(){try{return String(TG_ID);}catch(e){return '';}}
+function ADM(){try{return typeof isAdmin!=='undefined'&&isAdmin;}catch(e){return false;}}
+function bl(f){try{if(typeof blip==='function')blip(f||900,.05,'sine',.035);}catch(e){}}
+function hap(t){try{if(typeof tg!=='undefined'&&tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+function say(m,err,lbl,fn,gold){try{if(typeof toast==='function')toast(m,!!err,lbl||null,fn||null,!!gold);}catch(e){}}
+function sfx(n){try{if(typeof window[n]==='function')window[n]();}catch(e){}}
+var SKEY='phAuthV1',HOP='phAuthHop',GKEY='phGuestKey';
+function sess(){try{return JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){return null;}}
+function setSess(s){try{localStorage.setItem(SKEY,JSON.stringify(s));}catch(e){}}
+function delSess(){try{localStorage.removeItem(SKEY);}catch(e){}}
+function guestKeys(){
+  var found=null,id=ME();
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+    if(/guest/i.test(k)&&localStorage.getItem(k)===id){found=k;break;}}}catch(e){}
+  var saved=null;try{saved=localStorage.getItem(GKEY);}catch(e){}
+  var list=[found,saved,'ph_guest_id','ph_guest','phGuestId','guest_id'].filter(Boolean);
+  return list.filter(function(v,i){return list.indexOf(v)===i;});
+}
+function applyId(id){var ks=guestKeys();try{localStorage.setItem(GKEY,ks[0]||'ph_guest_id');
+  ks.forEach(function(k){localStorage.setItem(k,id);});}catch(e){}}
+async function hash(pass,salt){
+  if(!crypto||!crypto.subtle)throw new Error('Нужен защищённый контекст (https)');
+  var enc=new TextEncoder();
+  var key=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);
+  var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},key,256);
+  return Array.from(new Uint8Array(bits)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+}
+function salt(){return Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}
+function okLogin(l){return /^[a-zA-Z0-9_.-]{3,32}$/.test(l);}
+function genId(){return 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function genParty(){return 'PH-'+Math.floor(1000+Math.random()*9000);}
+async function cleanGuest(gid,keep){
+  if(!gid||gid.charAt(0)!=='g'||gid===keep)return;
+  var s=SB();if(!s)return;
+  try{await s.from('matchmaking_queue').delete().eq('user_id',gid);}catch(e){}
+  try{await s.from('users').delete().eq('id',gid).eq('matches',0).eq('elo',1000);}catch(e){}
+}
+
+/* ═══ 2. ЭКРАН ВХОДА ═══ */
+var gateOn=false;
+function gate(){
+  if(H('acGate'))return H('acGate');
+  var g=document.createElement('div');g.id='acGate';
+  g.innerHTML=
+  '<div class="ac-wrap">'+
+   '<div class="ac-brand">'+
+    '<div class="ac-logo"><div class="ac-mark">PH</div><b>PLACEHOLDER HUB</b></div>'+
+    '<h1>Лига <em>Placeholder Shooter</em> — теперь отдельное приложение</h1>'+
+    '<p>Входи по логину и паролю с любого устройства — без Telegram и без VPN. Привяжи существующий аккаунт, и весь твой ELO, матчи, инвентарь и друзья останутся с тобой.</p>'+
+    '<div class="ac-feats">'+
+     '<div class="ac-feat a"><span class="ic"><i class="fas fa-bolt"></i></span><div><b>Мгновенный вход</b>Сессия запоминается — открывай приложение как обычное.</div></div>'+
+     '<div class="ac-feat b"><span class="ic"><i class="fas fa-link"></i></span><div><b>Один аккаунт везде</b>Привязка логина к Telegram-ID: те же данные в Mini App и в APK.</div></div>'+
+     '<div class="ac-feat c"><span class="ic"><i class="fas fa-trophy"></i></span><div><b>Вся лига внутри</b>Очередь, лобби, турниры, команды, магазин, Stars и админка.</div></div>'+
+     '<div class="ac-feat d"><span class="ic"><i class="fas fa-shield-halved"></i></span><div><b>Прогресс защищён</b>Пароль хешируется, запись в базу блокируется до загрузки профиля.</div></div>'+
+    '</div>'+
+    '<div class="ac-live"><span><i></i><b id="acOnline">—</b> онлайн</span><span><i class="fas fa-users" style="width:auto;height:auto;background:none;box-shadow:none;color:var(--ac-cyan)"></i><b id="acTotal">—</b> игроков</span><span>Сезон 1 · Replay 2026</span></div>'+
+   '</div>'+
+   '<div class="ac-card">'+
+    '<button class="ac-snd" id="acSnd" type="button" title="Звук"><i class="fas fa-volume-high"></i></button>'+
+    '<div class="ac-tabs"><button id="acTabL" class="on" type="button">Вход</button><button id="acTabR" type="button">Регистрация</button></div>'+
+    '<div class="ac-pane on" id="acPaneL">'+
+     '<div class="ac-f"><i class="fas fa-user"></i><input id="acLLogin" placeholder="Логин" autocomplete="username" maxlength="32"></div>'+
+     '<div class="ac-f"><i class="fas fa-lock"></i><input id="acLPass" type="password" placeholder="Пароль" autocomplete="current-password" maxlength="64"><button class="ac-eye" type="button" data-eye="acLPass"><i class="fas fa-eye"></i></button></div>'+
+     '<button class="ac-btn pri" id="acLGo" type="button"><i class="fas fa-right-to-bracket"></i> Войти</button>'+
+    '</div>'+
+    '<div class="ac-pane" id="acPaneR">'+
+     '<div class="ac-f"><i class="fas fa-id-badge"></i><input id="acRNick" placeholder="Никнейм в лиге" maxlength="24"></div>'+
+     '<div class="ac-f"><i class="fas fa-user"></i><input id="acRLogin" placeholder="Логин (латиница, 3–32)" autocomplete="username" maxlength="32"></div>'+
+     '<div class="ac-loginst" id="acRLoginSt"></div>'+
+     '<div class="ac-f"><i class="fas fa-lock"></i><input id="acRPass" type="password" placeholder="Пароль (мин. 6)" autocomplete="new-password" maxlength="64"><button class="ac-eye" type="button" data-eye="acRPass"><i class="fas fa-eye"></i></button></div>'+
+     '<div class="ac-str" id="acStr"><i></i><i></i><i></i><i></i></div>'+
+     '<div class="ac-f"><i class="fas fa-lock"></i><input id="acRPass2" type="password" placeholder="Повтори пароль" autocomplete="new-password" maxlength="64"></div>'+
+     '<button class="ac-btn pri" id="acRGo" type="button"><i class="fas fa-user-plus"></i> Создать аккаунт</button>'+
+    '</div>'+
+    '<div class="ac-msg" id="acMsg"></div>'+
+    '<button class="ac-btn" id="acGuest" type="button" style="margin-top:10px"><i class="fas fa-user-secret"></i> Продолжить как гость</button>'+
+    '<div class="ac-foot">Гость играет сразу, но данные хранятся только на этом устройстве, пока не создашь логин.<br>Уже играешь в Telegram? Открой <a href="https://t.me/ph_faceit_bot" target="_blank" rel="noopener">@ph_faceit_bot</a> → Профиль → «Привязать логин».</div>'+
+   '</div>'+
+  '</div>';
+  document.body.appendChild(g);
+  H('acTabL').onclick=function(){tab('L');};
+  H('acTabR').onclick=function(){tab('R');};
+  H('acLGo').onclick=doLogin;
+  H('acRGo').onclick=doRegister;
+  H('acGuest').onclick=doGuest;
+  H('acSnd').onclick=function(){
+    var on=true;try{on=typeof soundOn!=='undefined'?soundOn:true;}catch(e){}
+    try{if(typeof toggleSound==='function')toggleSound();else if(typeof soundOn!=='undefined')soundOn=!on;}catch(e){}
+    var now=true;try{now=typeof soundOn!=='undefined'?soundOn:!on;}catch(e){}
+    this.classList.toggle('off',!now);
+    this.innerHTML='<i class="fas fa-volume-'+(now?'high':'xmark')+'"></i>';
+    if(now)bl(880,.08);
+  };
+  Array.prototype.forEach.call(g.querySelectorAll('.ac-eye'),function(b){
+    b.onclick=function(){var i=H(b.dataset.eye);var show=i.type==='password';i.type=show?'text':'password';
+      b.innerHTML='<i class="fas fa-eye'+(show?'-slash':'')+'"></i>';bl(760);};
+  });
+  H('acRPass').addEventListener('input',function(){
+    var v=this.value,s=0;
+    if(v.length>=6)s++;if(v.length>=10)s++;if(/[A-Z]/.test(v)&&/[a-z]/.test(v))s++;if(/\d/.test(v)&&/[^A-Za-z0-9]/.test(v))s++;
+    H('acStr').className='ac-str s'+Math.min(4,s);
+  });
+  H('acRLogin').addEventListener('input',function(){
+    var st=H('acRLoginSt'),v=this.value.trim().toLowerCase();
+    clearTimeout(st._t);
+    if(!v){st.textContent='';st.className='ac-loginst';return;}
+    if(!okLogin(v)){st.textContent='Логин: 3–32, латиница / цифры / _ . -';st.className='ac-loginst bad';return;}
+    st.textContent='Проверяем…';st.className='ac-loginst wait';
+    st._t=setTimeout(async function(){
+      var s=SB();if(!s)return;
+      try{var r=await s.from('users').select('id').ilike('auth_login',v).limit(1);
+        if(r.data&&r.data.length){st.textContent='Логин занят';st.className='ac-loginst bad';}
+        else{st.textContent='Логин свободен ✓';st.className='ac-loginst ok';}}catch(e){st.textContent='';}
+    },420);
+  });
+  ['acLLogin','acLPass'].forEach(function(id){H(id).addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});});
+  ['acRNick','acRLogin','acRPass','acRPass2'].forEach(function(id){H(id).addEventListener('keydown',function(e){if(e.key==='Enter')doRegister();});});
+  return g;
+}
+function tab(k){
+  H('acTabL').classList.toggle('on',k==='L');H('acTabR').classList.toggle('on',k==='R');
+  H('acPaneL').classList.toggle('on',k==='L');H('acPaneR').classList.toggle('on',k==='R');
+  msg('');bl(k==='L'?820:1020);hap();
+}
+function msg(t,k){var m=H('acMsg');if(!m)return;m.textContent=t||'';m.className='ac-msg'+(t?' on '+(k||'info'):'');}
+function busy(id,on,label){var b=H(id);if(!b)return;b.disabled=on;
+  b.innerHTML=on?'<i class="fas fa-circle-notch fa-spin"></i> '+(label||'Подожди…'):b.dataset.orig||b.innerHTML;
+  if(!on&&b.dataset.orig)b.innerHTML=b.dataset.orig;}
+function showGate(){
+  gate();gateOn=true;H('acGate').classList.add('on');document.body.style.overflow='hidden';
+  var s=SB();if(s){
+    s.from('users').select('id',{count:'exact',head:true}).then(function(r){var e=H('acTotal');if(e&&r.count!=null)e.textContent=r.count;}).catch(function(){});
+    s.from('users').select('id',{count:'exact',head:true}).gt('last_seen',new Date(Date.now()-75000).toISOString()).then(function(r){var e=H('acOnline');if(e&&r.count!=null)e.textContent=Math.max(1,r.count);}).catch(function(){});
+  }
+}
+function hideGate(){gateOn=false;var g=H('acGate');if(g)g.classList.remove('on');document.body.style.overflow='';}
+
+/* ═══ 3. ДЕЙСТВИЯ ═══ */
+async function doLogin(){
+  var l=H('acLLogin').value.trim().toLowerCase(),p=H('acLPass').value;
+  if(!l||!p)return msg('Введи логин и пароль','err');
+  var s=SB();if(!s)return msg('База не подключена — проверь интернет','err');
+  H('acLGo').dataset.orig=H('acLGo').innerHTML;busy('acLGo',true,'Входим…');
+  try{
+    var r=await s.from('users').select('id,username,auth_login,auth_hash,auth_salt').ilike('auth_login',l).limit(1);
+    var u=r.data&&r.data[0];
+    if(!u){busy('acLGo',false);return msg('Аккаунт не найден. Проверь логин или создай новый.','err');}
+    if(!u.auth_hash){busy('acLGo',false);return msg('У этого аккаунта нет пароля. Войди через Telegram и привяжи пароль в профиле.','err');}
+    var h=await hash(p,u.auth_salt);
+    if(h!==u.auth_hash){busy('acLGo',false);return msg('Неверный пароль','err');}
+    var old=ME();
+    setSess({id:String(u.id),login:u.auth_login,mode:'login',ts:Date.now()});
+    applyId(String(u.id));
+    msg('Добро пожаловать, '+(u.username||l)+'!','ok');sfx('starSound');hap('success');
+    await cleanGuest(old,String(u.id));
+    try{await s.from('users').update({last_seen:new Date().toISOString()}).eq('id',String(u.id));}catch(e){}
+    setTimeout(function(){location.reload();},450);
+  }catch(e){busy('acLGo',false);msg('Ошибка: '+(e.message||e),'err');}
+}
+async function doRegister(){
+  var nick=H('acRNick').value.trim(),l=H('acRLogin').value.trim().toLowerCase(),p=H('acRPass').value,p2=H('acRPass2').value;
+  if(!nick)return msg('Введи никнейм','err');
+  if(!okLogin(l))return msg('Логин: 3–32 символа, латиница / цифры / _ . -','err');
+  if(p.length<6)return msg('Пароль минимум 6 символов','err');
+  if(p!==p2)return msg('Пароли не совпадают','err');
+  var s=SB();if(!s)return msg('База не подключена','err');
+  H('acRGo').dataset.orig=H('acRGo').innerHTML;busy('acRGo',true,'Создаём…');
+  try{
+    var ex=await s.from('users').select('id').ilike('auth_login',l).limit(1);
+    if(ex.data&&ex.data.length){busy('acRGo',false);return msg('Логин занят — выбери другой','err');}
+    var id=genId(),sa=salt(),ha=await hash(p,sa),old=ME();
+    var row={id:id,username:nick,auth_login:l,auth_hash:ha,auth_salt:sa,elo:1000,balance:0,stars:0,
+      wins:0,losses:0,matches:0,kills:0,deaths:0,streak:0,platform:'pc',party_code:genParty(),
+      inventory:[],friends:[],cases:1,case_progress:0,drops:[],premium:false,is_banned:false,
+      last_seen:new Date().toISOString(),updated_at:new Date().toISOString()};
+    var ins=await s.from('users').insert(row);
+    if(ins.error&&/column|schema|PGRST204|42703/i.test(String(ins.error.message||''))){
+      ['stars','premium','drops','case_progress'].forEach(function(k){delete row[k];});
+      ins=await s.from('users').insert(row);
+    }
+    if(ins.error){busy('acRGo',false);return msg('Ошибка: '+ins.error.message,'err');}
+    setSess({id:id,login:l,mode:'login',ts:Date.now()});
+    applyId(id);
+    msg('Аккаунт создан! Загружаем лигу…','ok');sfx('starSound');hap('success');
+    await cleanGuest(old,id);
+    setTimeout(function(){location.reload();},450);
+  }catch(e){busy('acRGo',false);msg('Ошибка: '+(e.message||e),'err');}
+}
+function doGuest(){
+  var id=ME();
+  setSess({id:id,login:null,mode:'guest',ts:Date.now()});
+  applyId(id);hideGate();mountChip();mountLink();
+  bl(700);hap();
+  say('Гостевой режим: привяжи логин в профиле, чтобы сохранить аккаунт',false,null,null,true);
+}
+
+/* ═══ 4. ЧИП + МОДАЛКА АККАУНТА ═══ */
+function mountChip(){
+  var hr=document.querySelector('.hdr-right');if(!hr||H('acChip'))return;
+  var s=sess();if(!s)return;
+  var b=document.createElement('button');b.id='acChip';b.type='button';
+  var icon=s.mode==='telegram'?'fa-telegram':s.mode==='login'?'fa-key':'fa-user-secret';
+  var fab=s.mode==='telegram'?'fab':'fas';
+  var label=s.mode==='telegram'?'Telegram':s.mode==='login'?(s.login||'Аккаунт'):'Гость';
+  b.className=s.mode;
+  b.innerHTML='<i class="'+fab+' '+icon+'"></i><span>'+E(label)+'</span>';
+  b.title='Аккаунт и вход';
+  b.onclick=openModal;
+  hr.insertBefore(b,hr.firstChild);
+}
+function openModal(){
+  var m=H('acModal');
+  if(!m){m=document.createElement('div');m.id='acModal';m.innerHTML='<div class="box" id="acBox"></div>';
+    document.body.appendChild(m);m.addEventListener('click',function(e){if(e.target===m)m.classList.remove('on');});}
+  var s=sess()||{mode:'telegram',id:ME()};
+  var modeTx={telegram:'Telegram Mini App',login:'Логин + пароль',guest:'Гость (только это устройство)'}[s.mode]||s.mode;
+  var h='<h3><i class="fas fa-user-shield" style="color:var(--ac-cyan)"></i> Аккаунт<button class="x" type="button" id="acX"><i class="fas fa-xmark"></i></button></h3>'+
+   '<div class="ac-kv">Режим входа: <b>'+E(modeTx)+'</b><br>ID: <b>'+E(ME())+'</b>'+(s.login?'<br>Логин: <b>'+E(s.login)+'</b>':'')+'</div>';
+  if(s.mode==='guest')h+='<button class="ac-btn pri" type="button" id="acGoLink" style="margin-bottom:9px"><i class="fas fa-link"></i> Привязать логин и пароль</button>';
+  h+='<div class="ac-grid2">'+
+   '<button class="ac-btn" type="button" id="acSwitch"><i class="fas fa-right-left"></i> Сменить аккаунт</button>'+
+   '<button class="ac-btn" type="button" id="acOut" style="border-color:rgba(255,85,102,.4);color:#ffb3ba"><i class="fas fa-right-from-bracket"></i> Выйти</button></div>'+
+   '<div class="ac-kv" style="margin-top:12px;font-size:11.5px;color:var(--ac-t3)">Прогресс хранится в базе лиги. После привязки логина аккаунт открывается с любого устройства — в APK, браузере и Telegram.</div>';
+  H('acBox').innerHTML=h;
+  m.classList.add('on');
+  H('acX').onclick=function(){m.classList.remove('on');};
+  H('acSwitch').onclick=logout;H('acOut').onclick=logout;
+  var gl=H('acGoLink');if(gl)gl.onclick=function(){m.classList.remove('on');
+    try{if(typeof showSection==='function')showSection('profile');}catch(e){}
+    setTimeout(function(){var c=H('acLinkCard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},250);};
+  bl(940);hap();
+}
+function logout(){
+  delSess();applyId('');
+  try{sessionStorage.removeItem(HOP);}catch(e){}
+  location.reload();
+}
+
+/* ═══ 5. КАРТОЧКА ПРИВЯЗКИ В ПРОФИЛЕ ═══ */
+async function mountLink(){
+  var sec=H('profileSection');if(!sec||H('acLinkCard'))return;
+  var s=SB();if(!s)return;
+  var bound=null;
+  try{var r=await s.from('users').select('auth_login').eq('id',ME()).single();bound=r.data&&r.data.auth_login;}catch(e){}
+  var c=document.createElement('div');c.className='card';c.id='acLinkCard';
+  var h='<div class="lbl"><i class="fas fa-link"></i> Вход без Telegram · логин и пароль</div>';
+  if(bound){
+    h+='<div class="bound"><i class="fas fa-circle-check"></i> Логин привязан: <b>'+E(bound)+'</b> — входи с любого устройства</div>'+
+     '<div class="ac-grid2" style="margin-bottom:8px"><input id="acNP1" type="password" placeholder="Новый пароль (мин. 6)" maxlength="64"><input id="acNP2" type="password" placeholder="Повтори пароль" maxlength="64"></div>'+
+     '<button class="btn btn-ghost btn-block" id="acPassGo" type="button"><i class="fas fa-key"></i> Сменить пароль</button>';
+  }else{
+    h+='<div class="ac-grid2" style="margin-bottom:8px"><input id="acLL" placeholder="Логин (латиница, 3–32)" maxlength="32"><input id="acLP" type="password" placeholder="Пароль (мин. 6)" maxlength="64"></div>'+
+     '<button class="btn btn-primary btn-block" id="acLinkGo" type="button"><i class="fas fa-link"></i> Привязать — входить без Telegram</button>';
+  }
+  h+='<div class="hint">Привязка сохраняет <b>тот же аккаунт</b>: ELO, матчи, инвентарь, друзья и Stars. Пароль хешируется (PBKDF2, 150 000 итераций) и не хранится в открытом виде.</div>';
+  if(ADM()){
+    h+='<div style="margin-top:13px;padding-top:12px;border-top:1px solid var(--ac-ln)">'+
+     '<div class="lbl" style="color:var(--ac-gold)"><i class="fas fa-crown"></i> Выдать доступ игроку · админ</div>'+
+     '<input id="acGI" placeholder="ID игрока (например 1420737087)" style="margin-bottom:8px">'+
+     '<div class="ac-grid2" style="margin-bottom:8px"><input id="acGL" placeholder="Логин" maxlength="32"><input id="acGP" placeholder="Пароль" maxlength="64"></div>'+
+     '<button class="btn btn-star btn-block" id="acGrantGo" type="button"><i class="fas fa-user-shield"></i> Выдать логин и пароль</button></div>';
+  }
+  c.innerHTML=h;
+  var anchor=H('adminBox')||sec.lastElementChild;
+  sec.insertBefore(c,anchor);
+  var lg=H('acLinkGo');
+  if(lg)lg.onclick=async function(){
+    var l=H('acLL').value.trim().toLowerCase(),p=H('acLP').value;
+    if(!okLogin(l))return say('Логин: 3–32, латиница / цифры / _ . -',true);
+    if(p.length<6)return say('Пароль минимум 6 символов',true);
+    lg.disabled=true;lg.innerHTML='<i class="fas fa-circle-notch fa-spin"></i> Привязываем…';
+    try{
+      var ex=await s.from('users').select('id').ilike('auth_login',l).limit(1);
+      if(ex.data&&ex.data.length&&String(ex.data[0].id)!==ME()){lg.disabled=false;lg.innerHTML='<i class="fas fa-link"></i> Привязать — входить без Telegram';return say('Логин занят другим аккаунтом',true);}
+      var sa=salt(),ha=await hash(p,sa);
+      var r=await s.from('users').update({auth_login:l,auth_hash:ha,auth_salt:sa,updated_at:new Date().toISOString()}).eq('id',ME());
+      if(r.error){lg.disabled=false;lg.innerHTML='<i class="fas fa-link"></i> Привязать — входить без Telegram';return say('Ошибка: '+r.error.message,true);}
+      var cur=sess()||{id:ME(),mode:'guest'};
+      cur.login=l;cur.mode=cur.mode==='guest'?'login':cur.mode;setSess(cur);applyId(ME());
+      sfx('starSound');hap('success');
+      say('🔐 Логин привязан! Теперь входи с любого устройства без Telegram.',false,null,null,true);
+      c.remove();mountLink();var chip=H('acChip');if(chip)chip.remove();mountChip();
+    }catch(e){lg.disabled=false;lg.innerHTML='<i class="fas fa-link"></i> Привязать — входить без Telegram';say('Ошибка: '+(e.message||e),true);}
+  };
+  var pg=H('acPassGo');
+  if(pg)pg.onclick=async function(){
+    var p=H('acNP1').value,p2=H('acNP2').value;
+    if(p.length<6)return say('Пароль минимум 6 символов',true);
+    if(p!==p2)return say('Пароли не совпадают',true);
+    pg.disabled=true;
+    try{var sa=salt(),ha=await hash(p,sa);
+      var r=await s.from('users').update({auth_hash:ha,auth_salt:sa,updated_at:new Date().toISOString()}).eq('id',ME());
+      pg.disabled=false;
+      if(r.error)return say('Ошибка: '+r.error.message,true);
+      H('acNP1').value='';H('acNP2').value='';sfx('pickSound');say('Пароль обновлён',false,null,null,true);
+    }catch(e){pg.disabled=false;say('Ошибка: '+(e.message||e),true);}
+  };
+  var gg=H('acGrantGo');
+  if(gg)gg.onclick=async function(){
+    var id=H('acGI').value.trim(),l=H('acGL').value.trim().toLowerCase(),p=H('acGP').value;
+    if(!id)return say('Укажи ID игрока',true);
+    if(!okLogin(l))return say('Логин: 3–32, латиница',true);
+    if(p.length<6)return say('Пароль минимум 6 символов',true);
+    gg.disabled=true;
+    try{
+      var ex=await s.from('users').select('id').ilike('auth_login',l).limit(1);
+      if(ex.data&&ex.data.length&&String(ex.data[0].id)!==id){gg.disabled=false;return say('Логин занят',true);}
+      var sa=salt(),ha=await hash(p,sa);
+      var r=await s.from('users').update({auth_login:l,auth_hash:ha,auth_salt:sa}).eq('id',id).select('id');
+      gg.disabled=false;
+      if(r.error)return say('Ошибка: '+r.error.message,true);
+      if(!r.data||!r.data.length)return say('Игрок не найден',true);
+      H('acGI').value='';H('acGL').value='';H('acGP').value='';
+      sfx('starSound');say('Доступ выдан: '+l+' → '+id,false,null,null,true);
+    }catch(e){gg.disabled=false;say('Ошибка: '+(e.message||e),true);}
+  };
+}
+
+/* ═══ 6. ЗАЩИТА ОТ ОБНУЛЕНИЯ ═══ */
+var LOADED=false,SNAP=null;
+function guard(){
+  var _lp=window.loadProfile;
+  if(typeof _lp==='function'&&!_lp.__ac){
+    var w=async function(){
+      var r=await _lp.apply(this,arguments);
+      try{var s=SB();if(s){var q=await s.from('users').select('id,matches,balance,stars,kills,elo').eq('id',ME()).single();
+        LOADED=!!(q&&q.data);SNAP=q&&q.data;}}catch(e){LOADED=false;}
+      return r;
+    };w.__ac=1;window.loadProfile=w;
+  }
+  var _su=window.syncUser;
+  if(typeof _su==='function'&&!_su.__ac){
+    var w2=async function(){
+      if(!LOADED){try{await window.loadProfile();}catch(e){}}
+      if(!LOADED){say('⛔ Профиль не загружен — запись пропущена, чтобы не стереть статистику',true);return;}
+      try{var p=window.profile;
+        if(SNAP&&(SNAP.matches>0||SNAP.balance>0||SNAP.stars>0||SNAP.kills>0)&&
+           !p.matches&&!p.balance&&!p.stars&&!p.kills){
+          say('⛔ Попытка записать пустой профиль поверх живого — заблокировано',true);return;}
+      }catch(e){}
+      return _su.apply(this,arguments);
+    };w2.__ac=1;window.syncUser=w2;
+  }
+}
+
+/* ═══ 7. ЗАПУСК ═══ */
+function boot(){
+  if(!H('profileSection')&&!document.querySelector('.hdr-right'))return false;
+  var u=TG(),s=sess();
+  if(u&&u.id){
+    if(!s||s.id!==String(u.id))setSess({id:String(u.id),login:(s&&s.id===String(u.id)&&s.login)||null,mode:'telegram',ts:Date.now()});
+    guard();mountChip();mountLink();
+    return true;
+  }
+  if(s&&s.id){
+    if(ME()===s.id){guard();mountChip();mountLink();return true;}
+    var hop=0;try{hop=+sessionStorage.getItem(HOP)||0;}catch(e){}
+    if(Date.now()-hop<4000){
+      try{TG_ID=s.id;}catch(e){}
+      guard();mountChip();mountLink();
+      say('Аккаунт восстановлен из сессии',false,null,null,true);
+      try{if(typeof loadProfile==='function')loadProfile().then(function(){try{renderHeader();}catch(e){}});}catch(e){}
+      return true;
+    }
+    try{sessionStorage.setItem(HOP,String(Date.now()));}catch(e){}
+    applyId(s.id);
+    location.reload();
+    return true;
+  }
+  guard();showGate();
+  return true;
+}
+var tries=0;
+(function init(){if(boot())return;if(++tries<90)setTimeout(init,200);})();
+var _ss=window.showSection;
+if(typeof _ss==='function'&&!_ss.__ac){
+  var w=function(n){var r=_ss.apply(this,arguments);try{if(n==='profile')mountLink();}catch(e){}return r;};
+  w.__ac=1;window.showSection=w;
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var m=H('acModal');if(m)m.classList.remove('on');}});
+})();
+</script>
 </body>
 </html>
