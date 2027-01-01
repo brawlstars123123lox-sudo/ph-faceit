@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px;
+ font-family:Inter,'Segoe UI',sans-serif;color:#f3f5f8;background:#05070a;
+ background-image:radial-gradient(60% 45% at 20% -10%,rgba(255,106,31,.13),transparent 60%),
+ radial-gradient(50% 40% at 90% 100%,rgba(34,211,238,.09),transparent 60%)}
+.b{max-width:430px}
+.mk{width:230px;height:130px;margin:0 auto 20px;opacity:.55;filter:grayscale(.25)}
+.mk svg{width:100%;height:100%}
+h1{font-size:23px;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+p{font-size:13.5px;color:#9aa5b2;line-height:1.65;margin-bottom:22px}
+.dot{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;padding:6px 13px;border-radius:99px;
+ border:1px solid rgba(255,85,102,.4);background:rgba(255,85,102,.1);color:#ffb3ba;margin-bottom:20px}
+.dot i{width:7px;height:7px;border-radius:50%;background:#ff5566}
+.dot.on{border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.1);color:#9df0c0}
+.dot.on i{background:#4ade80;box-shadow:0 0 9px #4ade80}
+button{width:100%;padding:14px;border-radius:13px;border:0;font:800 14px Inter,sans-serif;color:#fff;cursor:pointer;
+ background:linear-gradient(135deg,#ff8a3d,#e04000);box-shadow:0 8px 26px rgba(255,106,31,.3)}
+button:hover{box-shadow:0 12px 34px rgba(255,106,31,.45)}
+.gh{margin-top:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#c9d2dc;box-shadow:none}
+.gh:hover{background:rgba(255,255,255,.12);box-shadow:none}
+</style></head><body><div class="b">
+<div class="mk"><svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="c" gradientUnits="userSpaceOnUse" x1="110" y1="228" x2="620" y2="500">
+<stop offset="0" stop-color="#fff"/><stop offset=".34" stop-color="#ccd6e0"/><stop offset=".5" stop-color="#fff"/><stop offset=".74" stop-color="#798593"/><stop offset="1" stop-color="#e3e9ef"/></linearGradient></defs>
+<g fill="url(#c)"><path fill-rule="evenodd" d="M64 274L350 260L402 292L392 340L344 376L254 384L224 424L104 452L176 336L126 316Z M246 296L330 292L352 312L340 338L300 352L250 356L268 320Z"/>
+<path d="M444 234L482 250L410 424L356 498L372 410L340 398L404 262Z"/><path d="M592 234L630 250L566 404L512 448L540 356L562 300Z"/><path d="M396 310L668 316L616 344L392 346Z"/></g></svg></div>
+<div class="dot" id="d"><i></i><span id="dt">Нет соединения</span></div>
+<h1>Лига недоступна</h1>
+<p>Не удалось связаться с сервером. Твой ELO, инвентарь, матчи и друзья в безопасности — они хранятся в базе лиги, а не в приложении.</p>
+<button onclick="PHDesktop.retry()">Повторить подключение</button>
+<button class="gh" onclick="PHDesktop.openExternal('https://brawlstars123123lox-sudo.github.io/ph-faceit/')">Открыть в браузере</button>
+</div><script>
+function paint(){var on=navigator.onLine,d=document.getElementById('d');d.classList.toggle('on',on);
+document.getElementById('dt').textContent=on?'Сеть появилась — переподключаем…':'Нет соединения';if(on)setTimeout(function(){PHDesktop.retry();},900);}
+addEventListener('online',paint);addEventListener('offline',paint);paint();
+</script></body></html>
