@@ -1,0 +1,48 @@
+name: Build PH HUB APK
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android/**', '.github/workflows/app.yml']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
+      - name: SDK
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: Signing key (создаётся один раз, чтобы обновления ставились поверх)
+        run: |
+          cd android/app
+          if [ ! -f ph.jks ]; then
+            keytool -genkeypair -keystore ph.jks -alias ph -keyalg RSA -keysize 2048 \
+              -validity 10000 -storepass phhub2027 -keypass phhub2027 \
+              -dname "CN=PH HUB, O=Placeholder League, C=RU"
+            git config user.name "ph-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add ph.jks
+            git commit -m "signing key [skip ci]"
+            git push
+          fi
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: '8.7' }
+      - name: Build APK
+        run: gradle -p android assembleRelease --no-daemon -Pvc=${{ github.run_number }}
+      - name: Rename
+        run: cp android/app/build/outputs/apk/release/app-release.apk PH-HUB.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: PH-HUB-APK, path: PH-HUB.apk }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-${{ github.run_number }}
+          name: PH HUB · сборка ${{ github.run_number }}
+          files: PH-HUB.apk
+          body: |
+            📱 Установка: скачай PH-HUB.apk на Android → открой файл → разреши установку из неизвестных источников.
+            Обновления сайта появляются в приложении сами.
