@@ -20299,27 +20299,5 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 setTimeout(fixName,1200);setTimeout(fixName,3500);setTimeout(fixName,8000);
 })();
 </script>
-<script>
-(function(){
-if(window.__phLogoSite)return;window.__phLogoSite=1;
-var P='<path fill-rule="evenodd" d="M64 274L350 260L402 292L392 340L344 376L254 384L224 424L104 452L176 336L126 316Z M246 296L330 292L352 312L340 338L300 352L250 356L268 320Z"/><path d="M444 234L482 250L410 424L356 498L372 410L340 398L404 262Z"/><path d="M592 234L630 250L566 404L512 448L540 356L562 300Z"/><path d="M396 310L668 316L616 344L392 346Z"/>';
-var n=0;
-function svg(id){return '<svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="110" y1="228" x2="620" y2="500"><stop offset="0" stop-color="#fff"/><stop offset=".34" stop-color="#ccd6e0"/><stop offset=".5" stop-color="#fff"/><stop offset=".74" stop-color="#798593"/><stop offset="1" stop-color="#e3e9ef"/></linearGradient></defs><g fill="url(#'+id+')">'+P+'</g></svg>';}
-function paint(){
- try{
-  document.querySelectorAll('.logo-mark,.lmark,.ac-mark,.gate-mark,.tmark,.il-mark,.brand-mark').forEach(function(el){
-   if(el.dataset.phl)return;
-   var r=el.getBoundingClientRect();
-   if(r.width<12||r.width>140||r.height<12||r.height>140)return;
-   el.dataset.phl='1';el.innerHTML=svg('plg'+(++n));
-   el.style.background='#05070a';el.style.color='transparent';el.style.overflow='hidden';el.style.position='relative';
-  });
- }catch(e){}
-}
-paint();
-new MutationObserver(function(){requestAnimationFrame(paint);}).observe(document.body,{childList:true,subtree:true});
-setInterval(paint,2000);
-})();
-</script>
 </body>
 </html>
