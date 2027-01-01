@@ -19293,5 +19293,357 @@ setInterval(ensure,800);
 setTimeout(ensure,600);setTimeout(ensure,1800);setTimeout(ensure,3400);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+     PLACEHOLDER HUB · INSTALL LAYER · приложение на телефон и ПК
+     Требует рядом с index.html: manifest.webmanifest · sw.js · icon.svg
+     • Установка на Android / iOS / Windows / macOS, ярлык, полный экран
+     • Офлайн-оболочка, быстрый повторный запуск, обновление без переустановки
+     • Кнопка установки в шапке, гид по платформам, индикатор сети
+     • Работа вне Telegram: гостевой вход уже в коде, ссылка «Открыть в браузере»
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<style>
+:root{
+  --il-bg:#07080a;--il-s1:#101216;--il-s2:#171a20;--il-s3:#1f242c;--il-s4:#2a303a;
+  --il-ln:rgba(255,255,255,.09);--il-ln2:rgba(255,255,255,.19);
+  --il-tx:#f3f5f8;--il-t2:#a6aeb9;--il-t3:#717a86;
+  --il-or:#ff5500;--il-or2:#ff8a3d;--il-ember:#e04000;
+  --il-gold:#ffc800;--il-cyan:#22d3ee;--il-acid:#1ce400;--il-mag:#ff3d81;
+  --il-ok:#4ade80;--il-bad:#ff5566;--il-info:#5aa9e6;
+}
+#ilBtn{width:34px;height:34px;flex:0 0 34px;border-radius:10px;border:1px solid rgba(255,85,0,.42);
+  background:linear-gradient(135deg,rgba(255,85,0,.16),rgba(255,200,0,.08));color:#ffb27a;
+  display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;transition:.2s;padding:0}
+#ilBtn:hover{color:#fff;border-color:rgba(255,85,0,.75);box-shadow:0 0 18px rgba(255,85,0,.3);transform:translateY(-1px)}
+#ilBtn.ready{animation:ilPulse 2.4s ease-out infinite}
+@keyframes ilPulse{0%{box-shadow:0 0 0 0 rgba(255,85,0,.5)}70%{box-shadow:0 0 0 10px rgba(255,85,0,0)}100%{box-shadow:0 0 0 0 rgba(255,85,0,0)}}
+#ilNet{position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:290;display:none;align-items:center;gap:8px;
+  padding:7px 14px;border-radius:99px;font-size:11.5px;font-weight:800;font-family:Inter,-apple-system,sans-serif;
+  background:rgba(255,85,102,.14);border:1px solid rgba(255,85,102,.5);color:#ffc2c8;backdrop-filter:blur(14px)}
+#ilNet.on{display:flex;animation:ilDown .3s cubic-bezier(.22,1,.36,1)}
+@keyframes ilDown{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+#ilScrim{position:fixed;inset:0;z-index:320;display:none;align-items:center;justify-content:center;padding:16px;
+  background:rgba(3,4,6,.76);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#ilScrim.on{display:flex}
+#ilCard{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:22px;border:1px solid var(--il-ln2);
+  background:linear-gradient(180deg,var(--il-s2),#0a0c0f);box-shadow:0 26px 76px rgba(0,0,0,.75);
+  font-family:Inter,-apple-system,'Segoe UI',sans-serif;color:var(--il-tx);animation:ilUp .34s cubic-bezier(.22,1,.36,1);
+  scrollbar-width:thin;scrollbar-color:rgba(255,85,0,.55) rgba(255,255,255,.06)}
+@keyframes ilUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+#ilCard::-webkit-scrollbar{width:7px}
+#ilCard::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:99px}
+#ilCard::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--il-or2),var(--il-ember));border-radius:99px}
+.il-hero{position:relative;overflow:hidden;padding:20px 20px 18px;border-bottom:1px solid var(--il-ln);
+  background:radial-gradient(110% 130% at 0% -20%,rgba(255,85,0,.18),transparent 58%),
+             radial-gradient(90% 120% at 100% 0%,rgba(34,211,238,.12),transparent 55%)}
+.il-hero::after{content:'';position:absolute;top:0;bottom:0;width:50px;left:-70px;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-18deg);animation:ilSheen 5.5s ease-in-out infinite}
+@keyframes ilSheen{0%,58%{left:-70px}92%,100%{left:130%}}
+.il-hrow{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.il-mark{width:56px;height:56px;flex:0 0 56px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(150deg,#ffb066,var(--il-or) 48%,var(--il-ember));color:#0a0c0f;
+  font:900 19px Oswald,Inter,sans-serif;box-shadow:0 0 30px rgba(255,85,0,.4),0 8px 22px rgba(0,0,0,.5)}
+.il-hero h2{font-size:20px;font-weight:900;letter-spacing:-.03em;line-height:1.2}
+.il-hero p{font-size:12px;color:var(--il-t2);margin-top:5px;line-height:1.5}
+.il-x{position:absolute;top:14px;right:14px;z-index:2;width:32px;height:32px;border-radius:10px;
+  border:1px solid var(--il-ln2);background:rgba(255,255,255,.06);color:var(--il-t2);cursor:pointer;font-size:13px;padding:0}
+.il-x:hover{color:#fff;background:rgba(255,255,255,.14)}
+.il-body{padding:16px 20px 20px}
+.il-tabs{display:flex;gap:3px;padding:3px;border-radius:12px;background:rgba(0,0,0,.42);border:1px solid var(--il-ln);margin-bottom:14px}
+.il-tabs button{flex:1;padding:9px 5px;border:0;border-radius:9px;background:none;color:var(--il-t3);
+  font:800 11.5px Inter,sans-serif;cursor:pointer;transition:.18s;display:flex;align-items:center;justify-content:center;gap:6px}
+.il-tabs button:hover{color:var(--il-t2)}
+.il-tabs button.on{background:var(--il-s4);color:#fff;box-shadow:inset 0 0 0 1px var(--il-ln2)}
+.il-tabs button.on i{color:var(--il-or2)}
+.il-pane{display:none;flex-direction:column;gap:10px}
+.il-pane.on{display:flex;animation:ilFade .3s cubic-bezier(.22,1,.36,1)}
+@keyframes ilFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.il-step{display:flex;gap:12px;align-items:flex-start;padding:12px 13px;border-radius:13px;
+  border:1px solid var(--il-ln);background:rgba(255,255,255,.035)}
+.il-n{width:26px;height:26px;flex:0 0 26px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font:900 12px Oswald,Inter,sans-serif;background:linear-gradient(135deg,var(--il-or2),var(--il-ember));color:#fff}
+.il-step .t{flex:1;min-width:0;font-size:12.5px;line-height:1.55;color:var(--il-t2)}
+.il-step .t b{display:block;color:var(--il-tx);font-size:13px;font-weight:800;margin-bottom:2px}
+.il-step .t code{font-family:ui-monospace,monospace;font-size:11.5px;color:var(--il-gold);
+  background:rgba(255,200,0,.1);padding:1px 6px;border-radius:5px}
+.il-note{display:flex;gap:9px;padding:11px 13px;border-radius:12px;font-size:11.5px;line-height:1.55;color:var(--il-t2);
+  border:1px solid rgba(90,169,230,.3);background:rgba(90,169,230,.07)}
+.il-note i{color:var(--il-info);margin-top:2px}
+.il-note.warn{border-color:rgba(255,200,0,.35);background:rgba(255,200,0,.07)}
+.il-note.warn i{color:var(--il-gold)}
+.il-note b{color:var(--il-tx)}
+.il-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;
+  border-radius:13px;border:1px solid var(--il-ln2);background:var(--il-s3);color:var(--il-tx);
+  font:800 14px Inter,sans-serif;cursor:pointer;transition:.18s}
+.il-btn:hover{background:var(--il-s4);border-color:rgba(255,255,255,.32)}
+.il-btn:active{transform:scale(.985)}
+.il-btn.pri{background:linear-gradient(135deg,var(--il-or2),var(--il-ember));border-color:transparent;color:#fff;
+  box-shadow:0 8px 26px rgba(255,85,0,.32)}
+.il-btn.pri:hover{box-shadow:0 12px 34px rgba(255,85,0,.48)}
+.il-btn.cy{background:linear-gradient(135deg,#7fe6ff,var(--il-cyan));border-color:transparent;color:#03222b}
+.il-btn:disabled{opacity:.45;cursor:not-allowed}
+.il-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px}
+.il-perks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.il-perk{display:flex;gap:9px;align-items:center;padding:10px 11px;border-radius:12px;
+  border:1px solid var(--il-ln);background:rgba(255,255,255,.03)}
+.il-perk i{width:26px;height:26px;flex:0 0 26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px}
+.il-perk.a i{background:rgba(28,228,0,.13);color:var(--il-acid)}
+.il-perk.b i{background:rgba(34,211,238,.13);color:var(--il-cyan)}
+.il-perk.c i{background:rgba(255,200,0,.13);color:var(--il-gold)}
+.il-perk.d i{background:rgba(255,61,129,.13);color:var(--il-mag)}
+.il-perk span{font-size:11.5px;font-weight:700;color:var(--il-t2);line-height:1.35}
+.il-state{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--il-t3);
+  padding:9px 12px;border-radius:11px;border:1px solid var(--il-ln);background:rgba(255,255,255,.03);margin-bottom:12px}
+.il-state .dot{width:8px;height:8px;border-radius:50%;background:var(--il-t3);flex:0 0 8px}
+.il-state.ok{color:#9df0c0;border-color:rgba(74,222,128,.35)}
+.il-state.ok .dot{background:var(--il-ok);box-shadow:0 0 9px var(--il-ok)}
+.il-state.wait{color:#ffd08a;border-color:rgba(255,200,0,.35)}
+.il-state.wait .dot{background:var(--il-gold);box-shadow:0 0 9px var(--il-gold)}
+@media(max-width:520px){.il-perks{grid-template-columns:1fr}.il-grid{grid-template-columns:1fr}.il-tabs button span{display:none}}
+body.il-standalone #ilBtn{display:none}
+body.il-standalone{padding-top:env(safe-area-inset-top,0px)}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__phInstall)return;window.__phInstall=1;
+
+var deferred=null,swReg=null,isStandalone=false,inTelegram=false,platform='desktop';
+function H(i){return document.getElementById(i);}
+function bl(f){try{if(typeof blip==='function')blip(f||900,.05,'sine',.035);}catch(e){}}
+function hap(t){try{if(window.tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+function say(m,err,lbl,fn,gold){try{if(typeof toast==='function')toast(m,!!err,lbl||null,fn||null,!!gold);}catch(e){}}
+
+/* ── 1. окружение ── */
+try{inTelegram=!!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user);}catch(e){}
+isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
+(function(){
+  var ua=navigator.userAgent||'';
+  if(/android/i.test(ua))platform='android';
+  else if(/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document))platform='ios';
+  else if(/Macintosh|Mac OS X/i.test(ua))platform='mac';
+  else platform='windows';
+})();
+document.body.classList.toggle('il-standalone',isStandalone);
+
+/* ── 2. мета + иконки ── */
+function meta(n,c){var m=document.querySelector('meta[name="'+n+'"]');if(!m){m=document.createElement('meta');m.name=n;document.head.appendChild(m);}m.content=c;}
+meta('theme-color','#07080a');
+meta('mobile-web-app-capable','yes');
+meta('apple-mobile-web-app-capable','yes');
+meta('apple-mobile-web-app-status-bar-style','black-translucent');
+meta('apple-mobile-web-app-title','PH HUB');
+meta('application-name','PH HUB');
+meta('msapplication-TileColor','#07080a');
+(function(){
+  var l=document.querySelector('link[rel="manifest"]');
+  if(!l){l=document.createElement('link');l.rel='manifest';document.head.appendChild(l);}
+  l.href='manifest.webmanifest';
+  var f=document.querySelector('link[rel="icon"]');
+  if(!f){f=document.createElement('link');f.rel='icon';document.head.appendChild(f);}
+  f.type='image/svg+xml';f.href='icon.svg';
+  try{
+    var c=document.createElement('canvas');c.width=c.height=180;var g=c.getContext('2d');
+    var bg=g.createLinearGradient(0,0,180,180);bg.addColorStop(0,'#15181e');bg.addColorStop(1,'#07080a');
+    g.fillStyle=bg;g.fillRect(0,0,180,180);
+    var gl=g.createRadialGradient(50,30,0,50,30,150);gl.addColorStop(0,'rgba(255,122,31,.34)');gl.addColorStop(1,'rgba(255,122,31,0)');
+    g.fillStyle=gl;g.fillRect(0,0,180,180);
+    var or=g.createLinearGradient(40,40,140,140);or.addColorStop(0,'#ffb066');or.addColorStop(.5,'#ff7a1f');or.addColorStop(1,'#e04000');
+    g.strokeStyle=or;g.lineWidth=4;g.globalAlpha=.5;g.beginPath();g.arc(90,90,46,0,6.283);g.stroke();g.globalAlpha=1;
+    g.fillStyle=or;g.font='900 62px Oswald, Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillText('PH',90,94);
+    var a=document.querySelector('link[rel="apple-touch-icon"]');
+    if(!a){a=document.createElement('link');a.rel='apple-touch-icon';document.head.appendChild(a);}
+    a.href=c.toDataURL('image/png');
+  }catch(e){}
+})();
+
+/* ── 3. service worker ── */
+var swOK=false;
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(reg){
+    swReg=reg;swOK=true;paintState();
+    reg.addEventListener('updatefound',function(){
+      var nw=reg.installing;if(!nw)return;
+      nw.addEventListener('statechange',function(){
+        if(nw.state==='installed'&&navigator.serviceWorker.controller){
+          say('Доступно обновление приложения',false,'Обновить',function(){
+            try{nw.postMessage('SKIP_WAITING');}catch(e){}
+            setTimeout(function(){location.reload();},400);
+          },true);
+        }
+      });
+    });
+    if(reg.waiting&&navigator.serviceWorker.controller){
+      say('Новая версия готова',false,'Обновить',function(){try{reg.waiting.postMessage('SKIP_WAITING');}catch(e){}setTimeout(function(){location.reload();},400);},true);
+    }
+  }).catch(function(){swOK=false;paintState();});
+  var reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(reloaded)return;reloaded=true;location.reload();
+  });
+}else{paintState();}
+
+/* ── 4. сеть ── */
+var net=document.createElement('div');net.id='ilNet';
+net.innerHTML='<i class="fas fa-wifi"></i> Нет сети — данные не отправляются';
+document.body.appendChild(net);
+function netPaint(){net.classList.toggle('on',!navigator.onLine);}
+addEventListener('online',function(){netPaint();say('Сеть восстановлена',false,null,null,true);});
+addEventListener('offline',netPaint);
+netPaint();
+
+/* ── 5. кнопка в шапке ── */
+function mountBtn(){
+  var hr=document.querySelector('.hdr-right');if(!hr||H('ilBtn'))return;
+  var b=document.createElement('button');b.id='ilBtn';b.type='button';
+  b.title='Установить приложение на телефон или ПК';
+  b.innerHTML='<i class="fas fa-download"></i>';
+  b.addEventListener('click',function(){bl(1080);hap('light');openGuide();});
+  hr.insertBefore(b,hr.firstChild);
+}
+addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();deferred=e;
+  var b=H('ilBtn');if(b)b.classList.add('ready');
+  paintState();
+  if(!isStandalone&&!localStorage.getItem('ilPromptSeen')){
+    localStorage.setItem('ilPromptSeen','1');
+    setTimeout(function(){say('📲 Установи PH HUB как приложение',false,'Как?',openGuide,true);},2600);
+  }
+});
+addEventListener('appinstalled',function(){
+  deferred=null;isStandalone=true;document.body.classList.add('il-standalone');
+  var b=H('ilBtn');if(b)b.classList.remove('ready');
+  closeGuide();sfxOk();say('✅ PH HUB установлен — ищи иконку на рабочем столе',false,null,null,true);
+});
+function sfxOk(){try{if(typeof starSound==='function')starSound();else if(typeof pickSound==='function')pickSound();}catch(e){}}
+
+/* ── 6. гид по установке ── */
+var PERKS='<div class="il-perks">'+
+ '<div class="il-perk a"><i class="fas fa-bolt"></i><span>Запуск в 2–3 раза быстрее</span></div>'+
+ '<div class="il-perk b"><i class="fas fa-expand"></i><span>Полный экран без браузера</span></div>'+
+ '<div class="il-perk c"><i class="fas fa-wifi"></i><span>Работает при слабой сети</span></div>'+
+ '<div class="il-perk d"><i class="fas fa-house"></i><span>Иконка на рабочем столе</span></div></div>';
+
+var PANES={
+ android:'<div class="il-step"><span class="il-n">1</span><div class="t"><b>Открой в Chrome</b>Если ты внутри Telegram — нажми «Открыть в браузере» ниже.</div></div>'+
+  '<div class="il-step"><span class="il-n">2</span><div class="t"><b>Меню ⋮ справа сверху</b>Выбери <code>Установить приложение</code> или <code>Добавить на главный экран</code>.</div></div>'+
+  '<div class="il-step"><span class="il-n">3</span><div class="t"><b>Подтверди</b>Иконка PH HUB появится рядом с остальными приложениями.</div></div>',
+ ios:'<div class="il-step"><span class="il-n">1</span><div class="t"><b>Открой в Safari</b>Chrome на iPhone не устанавливает сайты — нужен именно Safari.</div></div>'+
+  '<div class="il-step"><span class="il-n">2</span><div class="t"><b>Кнопка «Поделиться»</b>Квадрат со стрелкой вверх внизу экрана.</div></div>'+
+  '<div class="il-step"><span class="il-n">3</span><div class="t"><b>«На экран Домой»</b>Прокрути список вниз, выбери этот пункт и нажми «Добавить».</div></div>'+
+  '<div class="il-note warn"><i class="fas fa-circle-info"></i><div>После установки открывай лигу <b>с иконки</b>, а не через браузер — так работает полный экран и быстрый кэш.</div></div>',
+ windows:'<div class="il-step"><span class="il-n">1</span><div class="t"><b>Chrome или Edge</b>Открой эту страницу в браузере на ПК.</div></div>'+
+  '<div class="il-step"><span class="il-n">2</span><div class="t"><b>Иконка установки</b>В адресной строке справа значок <code>⊕</code> / монитор со стрелкой. Нажми его.</div></div>'+
+  '<div class="il-step"><span class="il-n">3</span><div class="t"><b>«Установить»</b>Приложение появится в меню Пуск и на рабочем столе, открывается отдельным окном.</div></div>'+
+  '<div class="il-note"><i class="fas fa-keyboard"></i><div>В Edge: меню <b>⋯ → Приложения → Установить этот сайт как приложение</b>.</div></div>',
+ mac:'<div class="il-step"><span class="il-n">1</span><div class="t"><b>Chrome или Edge</b>Safari на macOS умеет добавлять сайты в Dock через «Файл → Добавить в Dock».</div></div>'+
+  '<div class="il-step"><span class="il-n">2</span><div class="t"><b>Иконка ⊕ в адресной строке</b>Нажми и выбери «Установить».</div></div>'+
+  '<div class="il-step"><span class="il-n">3</span><div class="t"><b>Готово</b>PH HUB появится в Launchpad и Dock как обычное приложение.</div></div>'
+};
+var TABS=[['android','fa-android','Android','fab'],['ios','fa-apple','iPhone','fab'],['windows','fa-windows','Windows','fab'],['mac','fa-laptop','macOS','fas']];
+
+function ensureGuide(){
+  if(H('ilScrim'))return;
+  var s=document.createElement('div');s.id='ilScrim';
+  var tabs=TABS.map(function(t){
+    return '<button type="button" data-p="'+t[0]+'" class="'+(t[0]===platform?'on':'')+'"><i class="'+t[3]+' '+t[1]+'"></i><span>'+t[2]+'</span></button>';
+  }).join('');
+  var panes=TABS.map(function(t){
+    return '<div class="il-pane'+(t[0]===platform?' on':'')+'" data-pane="'+t[0]+'">'+PANES[t[0]]+'</div>';
+  }).join('');
+  s.innerHTML='<div id="ilCard">'+
+   '<div class="il-hero"><button class="il-x" type="button" id="ilX"><i class="fas fa-xmark"></i></button>'+
+   '<div class="il-hrow"><div class="il-mark">PH</div><div><h2>Установить PH HUB</h2>'+
+   '<p>Отдельное приложение на телефон и компьютер — без браузера и без Telegram.</p></div></div></div>'+
+   '<div class="il-body">'+PERKS+
+   '<div class="il-state" id="ilState"><span class="dot"></span><span id="ilStateTx">Проверяем…</span></div>'+
+   '<button class="il-btn pri" id="ilInstall" type="button"><i class="fas fa-download"></i> Установить сейчас</button>'+
+   '<div class="il-tabs" id="ilTabs" style="margin-top:14px">'+tabs+'</div>'+panes+
+   '<div class="il-grid" style="margin-top:14px">'+
+   '<button class="il-btn cy" id="ilBrowser" type="button"><i class="fas fa-arrow-up-right-from-square"></i> Открыть в браузере</button>'+
+   '<button class="il-btn" id="ilCopy" type="button"><i class="fas fa-link"></i> Скопировать ссылку</button>'+
+   '</div>'+
+   '<div class="il-note" style="margin-top:12px"><i class="fas fa-shield-halved"></i><div>Вход и прогресс сохраняются: тот же аккаунт, ELO, инвентарь и друзья. Данные лежат в базе лиги, а не в браузере.</div></div>'+
+   '</div></div>';
+  document.body.appendChild(s);
+  s.addEventListener('click',function(e){if(e.target===s)closeGuide();});
+  H('ilX').onclick=closeGuide;
+  H('ilTabs').addEventListener('click',function(e){
+    var b=e.target.closest('[data-p]');if(!b)return;
+    Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
+    Array.prototype.forEach.call(s.querySelectorAll('.il-pane'),function(p){p.classList.toggle('on',p.dataset.pane===b.dataset.p);});
+    bl(940);hap();
+  });
+  H('ilInstall').onclick=doInstall;
+  H('ilBrowser').onclick=openBrowser;
+  H('ilCopy').onclick=function(){
+    var u=location.origin+location.pathname;
+    try{if(typeof copyText==='function'){copyText(u,'Ссылка скопирована');}else{navigator.clipboard.writeText(u);say('Ссылка скопирована');}}catch(e){}
+    bl(1320);hap('light');
+  };
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeGuide();});
+}
+function paintState(){
+  var st=H('ilState'),tx=H('ilStateTx'),btn=H('ilInstall');
+  if(!st)return;
+  if(isStandalone){
+    st.className='il-state ok';tx.textContent='Приложение уже установлено и запущено';
+    if(btn){btn.disabled=true;btn.innerHTML='<i class="fas fa-check"></i> Установлено';}
+  }else if(deferred){
+    st.className='il-state ok';tx.textContent='Устройство готово к установке в один клик';
+    if(btn){btn.disabled=false;btn.innerHTML='<i class="fas fa-download"></i> Установить сейчас';}
+  }else if(inTelegram){
+    st.className='il-state wait';tx.textContent='Открыто внутри Telegram — сначала перейди в браузер';
+    if(btn){btn.disabled=true;btn.innerHTML='<i class="fab fa-telegram"></i> Недоступно внутри Telegram';}
+  }else{
+    st.className='il-state';tx.textContent=swOK?'Кэш готов · установка через меню браузера':'Установка через меню браузера';
+    if(btn){btn.disabled=true;btn.innerHTML='<i class="fas fa-list"></i> Следуй инструкции ниже';}
+  }
+}
+function openGuide(){ensureGuide();paintState();H('ilScrim').classList.add('on');}
+function closeGuide(){var s=H('ilScrim');if(s)s.classList.remove('on');}
+async function doInstall(){
+  if(!deferred){openGuide();return;}
+  hap('medium');
+  try{
+    deferred.prompt();
+    var res=await deferred.userChoice;
+    deferred=null;
+    if(res&&res.outcome==='accepted'){closeGuide();}
+    else{paintState();say('Установку можно завершить позже через меню браузера');}
+  }catch(e){paintState();}
+}
+function openBrowser(){
+  var u=location.origin+location.pathname;
+  hap('light');
+  try{
+    if(inTelegram&&window.tg&&tg.openLink){tg.openLink(u);return;}
+  }catch(e){}
+  window.open(u,'_blank','noopener');
+}
+window.phInstallGuide=openGuide;
+
+/* ── 7. ярлыки манифеста → разделы ── */
+function routeHash(){
+  var h=(location.hash||'').replace('#','');
+  if(!h)return;
+  var map={play:'play',ladder:'ladder',tour:'tour',team:'team',friends:'friends',shop:'shop',profile:'profile'};
+  if(map[h]&&typeof showSection==='function'){try{showSection(map[h]);}catch(e){}}
+}
+addEventListener('hashchange',routeHash);
+
+/* ── 8. запуск ── */
+var tries=0;
+(function boot(){
+  if(document.querySelector('.hdr-right')){mountBtn();routeHash();return;}
+  if(++tries<80)setTimeout(boot,200);
+})();
+setTimeout(mountBtn,1200);
+setTimeout(function(){if(!isStandalone&&!inTelegram&&!deferred&&swOK&&!localStorage.getItem('ilHintSeen')){
+  localStorage.setItem('ilHintSeen','1');
+  say('💡 Установи PH HUB — иконка ⊕ в адресной строке',false,'Инструкция',openGuide,true);
+}},5200);
+})();
+</script>
 </body>
 </html>
