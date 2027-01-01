@@ -1,0 +1,27 @@
+{
+  "id": "placeholder-hub",
+  "name": "PLACEHOLDER HUB — лига Placeholder Shooter",
+  "short_name": "PH HUB",
+  "description": "Матчмейкинг 1v1 / 2v2 / 5v5, уровни ELO, турниры с призами в Telegram Stars, команды, ладдер, магазин и кейсы лиги Placeholder Shooter.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#07080a",
+  "theme_color": "#07080a",
+  "categories": ["games", "sports", "social"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Найти матч", "short_name": "Матч", "description": "Открыть очередь матчмейкинга", "url": "./index.html#play" },
+    { "name": "Турниры", "short_name": "Турниры", "description": "Сетки и призы в Stars", "url": "./index.html#tour" },
+    { "name": "Ладдер", "short_name": "Ладдер", "description": "Рейтинг сезона", "url": "./index.html#ladder" },
+    { "name": "Магазин", "short_name": "Магазин", "description": "Рамки, баннеры, Stars", "url": "./index.html#shop" }
+  ]
+}
