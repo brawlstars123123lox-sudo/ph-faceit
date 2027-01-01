@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'desktop/**'
+      - 'icon.svg'
       - '.github/workflows/desktop.yml'
 
 permissions:
@@ -24,13 +25,52 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Prepare icon pipeline
+        shell: bash
+        run: |
+          mkdir -p desktop/assets desktop/scripts
+          cp -f icon.svg desktop/assets/icon.svg
+          cat > desktop/scripts/patch.js <<'EOF'
+          'use strict';
+          const fs = require('fs');
+          const p = JSON.parse(fs.readFileSync('desktop/package.json', 'utf8'));
+          p.build = p.build || {};
+          p.build.win = Object.assign({}, p.build.win, { icon: 'assets/icon.ico' });
+          p.devDependencies = Object.assign({}, p.devDependencies, {
+            'sharp': '0.33.4',
+            'png-to-ico': '2.1.8'
+          });
+          fs.writeFileSync('desktop/package.json', JSON.stringify(p, null, 2));
+          console.log('package.json patched: win.icon = assets/icon.ico');
+          EOF
+          cat > desktop/scripts/ico.js <<'EOF'
+          'use strict';
+          const fs = require('fs');
+          const path = require('path');
+          const sharp = require('sharp');
+          const pngToIco = require('png-to-ico');
+          const root = path.join(__dirname, '..', 'assets');
+          const src = path.join(root, 'icon.svg');
+          (async () => {
+            const base = await sharp(src, { density: 512 }).resize(1024, 1024).png().toBuffer();
+            const sizes = [256, 128, 64, 48, 32, 24, 16];
+            const bufs = [];
+            for (const s of sizes) bufs.push(await sharp(base).resize(s, s).png().toBuffer());
+            fs.writeFileSync(path.join(root, 'icon.ico'), await pngToIco(bufs));
+            fs.writeFileSync(path.join(root, 'icon.png'), bufs[0]);
+            fs.writeFileSync(path.join(root, 'tray.png'), bufs[4]);
+            console.log('icons ready from icon.svg');
+          })().catch(e => { console.error(e); process.exit(1); });
+          EOF
+          node desktop/scripts/patch.js
+
       - name: Install
         working-directory: desktop
         run: npm install --no-audit --no-fund
 
       - name: Icons
         working-directory: desktop
-        run: npm run icons
+        run: node scripts/ico.js
 
       - name: Build
         working-directory: desktop
