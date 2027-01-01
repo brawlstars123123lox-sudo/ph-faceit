@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:transparent;overflow:hidden;font-family:Inter,'Segoe UI',sans-serif}
+.stage{position:absolute;inset:0;border-radius:26px;overflow:hidden;-webkit-app-region:drag;
+ background:radial-gradient(120% 90% at 20% -10%,rgba(255,106,31,.16),transparent 58%),
+ radial-gradient(100% 80% at 92% 8%,rgba(34,211,238,.12),transparent 58%),
+ radial-gradient(120% 90% at 50% 118%,rgba(155,123,255,.12),transparent 62%),
+ linear-gradient(180deg,#0a0d12,#04060a);
+ border:1px solid rgba(255,255,255,.10);box-shadow:0 30px 90px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.07);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 30px;color:#f3f5f8}
+.grain{position:absolute;inset:0;opacity:.05;pointer-events:none;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.orb{position:absolute;border-radius:50%;filter:blur(46px);pointer-events:none}
+.o1{width:230px;height:230px;left:-60px;top:-40px;background:rgba(255,106,31,.22);animation:d1 13s ease-in-out infinite alternate}
+.o2{width:200px;height:200px;right:-50px;bottom:20px;background:rgba(34,211,238,.16);animation:d2 16s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(40px,50px) scale(1.15)}}
+@keyframes d2{to{transform:translate(-36px,-40px) scale(1.2)}}
+.mark{position:relative;width:300px;height:170px;display:flex;align-items:center;justify-content:center;animation:up .7s cubic-bezier(.22,1,.36,1) both}
+.mark svg{width:100%;height:100%;filter:drop-shadow(0 10px 30px rgba(0,0,0,.7)) drop-shadow(0 0 26px rgba(190,215,240,.16))}
+@keyframes up{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+.word{margin-top:6px;font:700 19px Oswald,Inter,sans-serif;letter-spacing:.34em;color:#e9eff6;text-indent:.34em;animation:up .7s .1s cubic-bezier(.22,1,.36,1) both}
+.sub{margin-top:8px;font-size:12px;color:#8d97a4;letter-spacing:.02em;animation:up .7s .16s cubic-bezier(.22,1,.36,1) both}
+.track{margin-top:26px;width:250px;height:4px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;position:relative;animation:up .7s .22s cubic-bezier(.22,1,.36,1) both}
+.track i{position:absolute;top:0;bottom:0;width:44%;border-radius:99px;background:linear-gradient(90deg,transparent,#ff8a3d,#ffc800,#22d3ee,transparent);animation:run 1.5s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes run{0%{left:-46%}100%{left:102%}}
+.st{margin-top:13px;font-size:11.5px;font-weight:700;color:#9aa5b2;min-height:16px;letter-spacing:.02em}
+.tags{position:absolute;bottom:22px;display:flex;gap:7px}
+.tag{font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:99px;
+ border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.045);color:#7f8a97}
+.tag.hi{color:#ffd08a;border-color:rgba(255,200,0,.35);background:rgba(255,200,0,.08)}
+.x{-webkit-app-region:no-drag;position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:9px;border:1px solid rgba(255,255,255,.12);
+ background:rgba(255,255,255,.05);color:#8d97a4;cursor:pointer;font:700 13px Inter,sans-serif}
+.x:hover{color:#fff;background:rgba(255,85,102,.18);border-color:rgba(255,85,102,.4)}
+</style></head><body>
+<div class="stage">
+ <div class="grain"></div><div class="orb o1"></div><div class="orb o2"></div>
+ <button class="x" onclick="PHDesktop.close()">✕</button>
+ <div class="mark">
+  <svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <linearGradient id="c" gradientUnits="userSpaceOnUse" x1="110" y1="228" x2="620" y2="500">
+     <stop offset="0" stop-color="#fff"/><stop offset=".16" stop-color="#f4f8fc"/><stop offset=".34" stop-color="#ccd6e0"/>
+     <stop offset=".46" stop-color="#fff"/><stop offset=".58" stop-color="#a9b5c2"/><stop offset=".74" stop-color="#798593"/>
+     <stop offset=".88" stop-color="#9fabb8"/><stop offset="1" stop-color="#e3e9ef"/>
+    </linearGradient>
+    <linearGradient id="s" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="150" y2="0">
+     <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+     <animateTransform attributeName="gradientTransform" type="translate" values="-40 0;700 0;700 0" keyTimes="0;0.55;1" dur="3.4s" repeatCount="indefinite"/>
+    </linearGradient>
+    <g id="p">
+     <path fill-rule="evenodd" d="M64 274L350 260L402 292L392 340L344 376L254 384L224 424L104 452L176 336L126 316Z M246 296L330 292L352 312L340 338L300 352L250 356L268 320Z"/>
+     <path d="M444 234L482 250L410 424L356 498L372 410L340 398L404 262Z"/>
+     <path d="M592 234L630 250L566 404L512 448L540 356L562 300Z"/>
+     <path d="M396 310L668 316L616 344L392 346Z"/>
+    </g>
+   </defs>
+   <use href="#p" fill="url(#c)"/><use href="#p" fill="url(#s)"/>
+  </svg>
+ </div>
+ <div class="word">PLACEHOLDER HUB</div>
+ <div class="sub">Лига Placeholder Shooter · настольный клиент</div>
+ <div class="track"><i></i></div>
+ <div class="st" id="st">Запуск клиента…</div>
+ <div class="tags"><span class="tag hi">Сезон 1</span><span class="tag">Replay 2026</span><span class="tag" id="ver">v1.0.0</span></div>
+</div>
+<script>
+try{document.getElementById('ver').textContent='v'+PHDesktop.version;PHDesktop.onStatus(t=>{document.getElementById('st').textContent=t;});}catch(e){}
+</script></body></html>
