@@ -28,6 +28,10 @@ jobs:
         working-directory: desktop
         run: npm install --no-audit --no-fund
 
+      - name: Icons
+        working-directory: desktop
+        run: npm run icons
+
       - name: Build
         working-directory: desktop
         env:
@@ -46,6 +50,5 @@ jobs:
           name: PH HUB для ПК · сборка ${{ github.run_number }}
           files: desktop/dist/*.exe
           body: |
-            PH HUB для Windows.
+            PH HUB для Windows с фирменной иконкой.
             PH-HUB-Setup — установка с ярлыком. PH-HUB-Portable — запуск без установки.
-            Обновления лиги прилетают в приложение сами.
