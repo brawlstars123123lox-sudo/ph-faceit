@@ -2,17 +2,32 @@
   "name": "ph-hub-desktop",
   "productName": "PH HUB",
   "version": "1.0.0",
+  "description": "PLACEHOLDER HUB — настольный клиент лиги Placeholder Shooter",
+  "author": "Placeholder League",
+  "license": "MIT",
   "main": "main.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brawlstars123123lox-sudo/ph-faceit.git"
+  },
   "scripts": { "start": "electron .", "dist": "electron-builder --win --publish never" },
   "devDependencies": { "electron": "31.3.1", "electron-builder": "24.13.3" },
   "build": {
     "appId": "ph.hub.desktop",
     "productName": "PH HUB",
+    "copyright": "Placeholder League",
     "asar": true,
     "npmRebuild": false,
     "forceCodeSigning": false,
     "directories": { "output": "dist" },
     "files": ["main.js", "preload.js", "splash.html", "offline.html", "package.json"],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "brawlstars123123lox-sudo",
+        "repo": "ph-faceit"
+      }
+    ],
     "win": { "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }] },
     "portable": { "artifactName": "PH-HUB-Portable-${version}.exe" },
     "nsis": {
