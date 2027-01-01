@@ -2,35 +2,18 @@
   "name": "ph-hub-desktop",
   "productName": "PH HUB",
   "version": "1.0.0",
-  "description": "PLACEHOLDER HUB — лига Placeholder Shooter",
-  "author": "Placeholder League",
-  "license": "MIT",
   "main": "main.js",
-  "scripts": {
-    "start": "electron .",
-    "icons": "node scripts/icons.js",
-    "dist": "electron-builder --win --publish never"
-  },
-  "devDependencies": {
-    "electron": "31.3.1",
-    "electron-builder": "24.13.3",
-    "sharp": "0.33.4",
-    "png-to-ico": "2.1.8"
-  },
+  "scripts": { "start": "electron .", "dist": "electron-builder --win --publish never" },
+  "devDependencies": { "electron": "31.3.1", "electron-builder": "24.13.3" },
   "build": {
     "appId": "ph.hub.desktop",
     "productName": "PH HUB",
-    "copyright": "Placeholder League",
     "asar": true,
-    "compression": "normal",
-    "directories": { "buildResources": "assets", "output": "dist" },
-    "files": ["main.js", "preload.js", "splash.html", "offline.html", "inject/**", "assets/**", "package.json"],
-    "win": {
-      "icon": "assets/icon.ico",
-      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }],
-      "artifactName": "PH-HUB-Setup-${version}.${ext}",
-      "legalTrademarks": "PLACEHOLDER HUB"
-    },
+    "npmRebuild": false,
+    "forceCodeSigning": false,
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "splash.html", "offline.html", "package.json"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }] },
     "portable": { "artifactName": "PH-HUB-Portable-${version}.exe" },
     "nsis": {
       "oneClick": false,
@@ -39,10 +22,7 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "PH HUB",
-      "installerIcon": "assets/icon.ico",
-      "uninstallerIcon": "assets/icon.ico",
-      "installerHeaderIcon": "assets/icon.ico",
-      "deleteAppDataOnUninstall": false
+      "artifactName": "PH-HUB-Setup-${version}.exe"
     }
   }
 }
