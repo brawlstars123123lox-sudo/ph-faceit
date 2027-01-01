@@ -20210,5 +20210,94 @@ new MutationObserver(function(){if(q)return;q=true;requestAnimationFrame(functio
 setInterval(paint,1500);
 })();
 </script>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+PLACEHOLDER HUB · NAME FIX · ник из базы, а не «Игрок»
+• Вне Telegram код больше не показывает заглушку: ник читается из таблицы
+  users сразу после загрузки профиля и подставляется в шапку, пати, профиль.
+• Если ник в базе уже перетёрт заглушкой — он восстанавливается из истории
+  (матчи → комментарии → заявки в турниры → приглашения пати) и пишется обратно.
+• syncUser() больше не может записать «Игрок» в базу: заглушка подменяется
+  реальным ником из кэша ещё до ответа базы.
+• Гостю (вне Telegram, без аккаунта) один раз предлагается ввести свой ник.
+═══════════════════════════════════════════════════════════════════════════ -->
+<script>
+(function(){
+'use strict';
+if(window.__phNameFix)return;window.__phNameFix=1;
+var BAD=['игрок','player','user','—','-','?','null','undefined',''];
+function bad(n){n=String(n==null?'':n).trim();return !n||BAD.indexOf(n.toLowerCase())>=0;}
+function cacheGet(){try{return localStorage.getItem('phRealName_'+TG_ID)||'';}catch(e){return '';}}
+function cacheSet(n){try{localStorage.setItem('phRealName_'+TG_ID,n);}catch(e){}}
+/* мгновенная подстановка из кэша — ещё до ответа базы */
+var REAL=cacheGet();
+if(REAL&&bad(profile.username))profile.username=REAL;
+function repaint(){
+ try{renderHeader();}catch(e){}
+ try{renderParty();}catch(e){}
+ try{renderProfile();}catch(e){}
+ try{renderFriends();}catch(e){}
+ try{if(typeof applyLadderSearch==='function')applyLadderSearch(($('ladderSearch')||{}).value||'');}catch(e){}
+}
+async function recoverName(){
+ var id=String(TG_ID);
+ try{var m=await sb.from('matches').select('username').eq('user_id',id).order('created_at',{ascending:false}).limit(1);
+  if(m.data&&m.data[0]&&!bad(m.data[0].username))return m.data[0].username;}catch(e){}
+ try{var c=await sb.from('profile_comments').select('author_name').eq('author_id',id).order('created_at',{ascending:false}).limit(1);
+  if(c.data&&c.data[0]&&!bad(c.data[0].author_name))return c.data[0].author_name;}catch(e){}
+ try{var t=await sb.from('tournament_entries').select('username').eq('user_id',id).limit(1);
+  if(t.data&&t.data[0]&&!bad(t.data[0].username))return t.data[0].username;}catch(e){}
+ try{var p=await sb.from('party_invites').select('from_name').eq('from_id',id).limit(1);
+  if(p.data&&p.data[0]&&!bad(p.data[0].from_name))return p.data[0].from_name;}catch(e){}
+ return null;
+}
+async function fixName(){
+ if(!sb)return;
+ var id=String(TG_ID),row=null;
+ try{var r=await sb.from('users').select('username').eq('id',id).single();row=r.data;}catch(e){}
+ if(!row){guestName();return;}
+ var name=null,healed=false;
+ if(!bad(row.username))name=row.username;
+ else{
+  name=await recoverName();
+  if(name){healed=true;try{await sb.from('users').update({username:name,updated_at:new Date().toISOString()}).eq('id',id);}catch(e){}}
+ }
+ if(!name)return;
+ REAL=name;cacheSet(name);
+ if(profile.username!==name){profile.username=name;try{saveLocal();}catch(e){}repaint();}
+ if(healed)toast('Ник восстановлен из истории: '+name,false,null,null,true);
+}
+function guestName(){
+ if(String(TG_ID).charAt(0)!=='g')return;
+ try{if(localStorage.getItem('phGuestNamed_'+TG_ID))return;localStorage.setItem('phGuestNamed_'+TG_ID,'1');}catch(e){}
+ var n=prompt('Гостевой режим: как тебя называть в лиге?');
+ if(!n)return;
+ n=n.trim().slice(0,24);if(!n)return;
+ profile.username=n;REAL=n;cacheSet(n);
+ try{saveLocal();}catch(e){}
+ try{sb.from('users').update({username:n}).eq('id',TG_ID).then(function(){});}catch(e){}
+ repaint();
+}
+/* заглушка не должна попасть в базу */
+var _su=window.syncUser;
+if(typeof _su==='function'){
+ window.syncUser=async function(){
+  try{if(bad(profile.username)&&REAL)profile.username=REAL;}catch(e){}
+  return _su.apply(this,arguments);
+ };
+}
+/* ник подтягивается после загрузки профиля */
+var _lp=window.loadProfile;
+if(typeof _lp==='function'){
+ window.loadProfile=async function(){
+  var r=await _lp.apply(this,arguments);
+  try{await fixName();}catch(e){}
+  return r;
+ };
+}
+setInterval(function(){try{if(REAL&&bad(profile.username)){profile.username=REAL;repaint();}}catch(e){}},5000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')fixName();});
+setTimeout(fixName,1200);setTimeout(fixName,3500);setTimeout(fixName,8000);
+})();
+</script>
 </body>
 </html>
