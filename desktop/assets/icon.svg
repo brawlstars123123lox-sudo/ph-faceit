@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12161d"/><stop offset=".55" stop-color="#080a0e"/><stop offset="1" stop-color="#04060a"/>
+    </linearGradient>
+    <radialGradient id="halo" cx=".42" cy=".34" r=".72">
+      <stop offset="0" stop-color="#2a3340" stop-opacity=".55"/><stop offset="1" stop-color="#2a3340" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="chrome" gradientUnits="userSpaceOnUse" x1="110" y1="228" x2="620" y2="500">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".16" stop-color="#f4f8fc"/><stop offset=".34" stop-color="#ccd6e0"/>
+      <stop offset=".46" stop-color="#ffffff"/><stop offset=".58" stop-color="#a9b5c2"/><stop offset=".74" stop-color="#798593"/>
+      <stop offset=".88" stop-color="#9fabb8"/><stop offset="1" stop-color="#e3e9ef"/>
+    </linearGradient>
+    <linearGradient id="gloss" gradientUnits="userSpaceOnUse" x1="0" y1="228" x2="0" y2="418">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".8"/><stop offset=".45" stop-color="#ffffff" stop-opacity=".12"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <g id="ph">
+      <path fill-rule="evenodd" d="M64 274L350 260L402 292L392 340L344 376L254 384L224 424L104 452L176 336L126 316Z M246 296L330 292L352 312L340 338L300 352L250 356L268 320Z"/>
+      <path d="M444 234L482 250L410 424L356 498L372 410L340 398L404 262Z"/>
+      <path d="M592 234L630 250L566 404L512 448L540 356L562 300Z"/>
+      <path d="M396 310L668 316L616 344L392 346Z"/>
+    </g>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="228" fill="url(#halo)"/>
+  <rect x="5" y="5" width="1014" height="1014" rx="224" fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width="4"/>
+  <g transform="translate(512 512) scale(1.2) translate(-366 -366)">
+    <use href="#ph" xlink:href="#ph" fill="url(#chrome)"/>
+    <use href="#ph" xlink:href="#ph" fill="url(#gloss)"/>
+  </g>
+</svg>
