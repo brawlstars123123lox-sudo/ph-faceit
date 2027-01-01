@@ -1,0 +1,21 @@
+body.ph-desktop{overscroll-behavior:none}
+body.ph-desktop ::-webkit-scrollbar{width:10px;height:10px}
+body.ph-desktop ::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px}
+body.ph-desktop ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#cfd8e2,#7c8895);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+body.ph-desktop ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#fff,#9fabb8);background-clip:padding-box}
+body.ph-desktop header,body.ph-desktop #hdr{-webkit-app-region:drag;min-height:44px}
+body.ph-desktop header button,body.ph-desktop header a,body.ph-desktop header input,body.ph-desktop header select,
+body.ph-desktop #hdr button,body.ph-desktop #hdr a,body.ph-desktop #hdr input,
+body.ph-desktop .hdr-right,body.ph-desktop .hright,body.ph-desktop .balance-chip,body.ph-desktop .chipbal,
+body.ph-desktop #acctBtn,body.ph-desktop #acChip{-webkit-app-region:no-drag}
+body.ph-win header .hdr-right,body.ph-win header .hright,body.ph-win #hdr .hright{padding-right:136px!important}
+body.ph-win #nyGar,body.ph-win #ilNet{right:140px!important}
+body.ph-mac header,body.ph-mac #hdr{padding-left:88px!important}
+body.ph-desktop #ilBtn,body.ph-desktop #installBtn{display:none!important}
+.ph-mark{background:#05070a!important;color:transparent!important;position:relative;overflow:hidden;
+ border:1px solid rgba(255,255,255,.10)!important;box-shadow:0 0 16px rgba(190,215,240,.10)!important}
+.ph-mark svg{width:100%;height:100%;display:block}
+.ph-mark::after{content:'';position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.34) 49%,transparent 58%);
+ transform:translateX(-130%);animation:phSheen 7s ease-in-out infinite}
+@keyframes phSheen{0%,74%{transform:translateX(-130%)}90%,100%{transform:translateX(130%)}}
