@@ -190,7 +190,8 @@ function createWindow() {
 }
 function makeTray() {
   try {
-    const img = nativeImage.createFromDataURL(TRAY_PNG);
+    const trayFile = path.join(__dirname, 'assets', 'tray.png');
+    const img = fs.existsSync(trayFile) ? nativeImage.createFromPath(trayFile) : nativeImage.createFromDataURL(TRAY_PNG);
     tray = new Tray(img);
     tray.setToolTip('PH HUB — лига Placeholder Shooter');
     tray.setContextMenu(Menu.buildFromTemplate([
